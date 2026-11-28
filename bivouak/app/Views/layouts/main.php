@@ -1,3 +1,10 @@
+<?php
+/**
+ * Variables fournies par Controller::render()
+ * @var string $content  HTML de la vue
+ * @var string $title    titre de la page
+ */
+?>
 <!doctype html>
 <html lang="fr">
 <head>
