@@ -1,6 +1,6 @@
 # Tests
 
-Responsable : Taha.
+Responsable : Taha El Mouadan.
 
 - `Unitaires/` : règles métier isolées (RG9 chevauchement de dates, RG10 période, RG11 montant, RG20 notes, RG21 publication).
 - `Fonctionnels/` : un scénario par cas d'utilisation (CU1 à CU21), à dérouler avant chaque livrable.

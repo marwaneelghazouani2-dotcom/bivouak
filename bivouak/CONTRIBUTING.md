@@ -12,7 +12,7 @@ Règle d'or : **une branche par personne, et chacun ne modifie que ses propres f
 | `feature/espace-public` | Lina |
 | `feature/espaces` | Lamiae |
 | `feature/comptes-reservations` | Ilyass |
-| `feature/annonces-admin` | Taha |
+| `feature/annonces-admin` | Taha El Mouadan |
 
 ## Première fois
 
@@ -42,7 +42,7 @@ git push
 Dès qu'une fonctionnalité marche (au moins 2 fois par semaine) :
 
 1. Sur GitHub, **Pull Request** de votre branche vers `develop`.
-2. Relecture par le binôme : Ilyass ↔ Taha (back-end), Lina ↔ Lamiae (front-end) ; Marouane relit l'agent.
+2. Relecture par le binôme : Ilyass ↔ Taha El Mouadan (back-end), Lina ↔ Lamiae (front-end) ; Marouane relit l'agent.
 3. Fusion avec **« Create a merge commit »** (pas « Squash », car la branche continue de vivre).
 4. **Ne supprimez pas** votre branche : vous continuez à travailler dessus, après un `git pull origin develop`.
 

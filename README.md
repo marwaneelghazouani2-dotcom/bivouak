@@ -15,7 +15,7 @@ Projet Programmation Web Avancée – École Centrale Casablanca, 2026.
 | Lina Belcadi | Front-end | Espace public : accueil, recherche, carte, fiche annonce |
 | Lamiae Aharram | Front-end | Espaces client, partenaire, admin ; formulaires ; messagerie |
 | Ilyass Cherradi | Back-end | Comptes, 2FA, réservations, demandes, disponibilités |
-| Taha | Back-end · Tests et sécurité | Annonces, premium, recherche, administration, tests |
+| Taha El Mouadan | Back-end · Tests et sécurité | Annonces, premium, recherche, administration, tests |
 
 ## Démarrage avec Docker (recommandé)
 

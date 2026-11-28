@@ -83,7 +83,7 @@ config/routes/comptes-reservations.php
 database/01_comptes.sql   database/03_reservations.sql
 ```
 
-## Taha – back-end, tests et sécurité · `feature/annonces-admin`
+## Taha El Mouadan – back-end, tests et sécurité · `feature/annonces-admin`
 
 Annonces (CU8, CU9), premium (CU10), recherche et carte côté serveur (CU1), administration (CU18 à CU21), tests, relecture sécurité.
 
@@ -105,7 +105,7 @@ tests/*
 ## Comment les fichiers s'emboîtent sans se toucher
 
 - **Routes** : chacun a son fichier dans `config/routes/`, assemblés automatiquement par `public/index.php`.
-- **Base de données** : un fichier SQL par membre, exécutés dans l'ordre 01 → 05. Une clé étrangère ne vise qu'une table d'un fichier précédent : `ANNONCE` (02, Taha) référence `PARTENAIRE` (01, Ilyass). Les données de démonstration (INSERT) s'ajoutent à la fin de son propre fichier.
+- **Base de données** : un fichier SQL par membre, exécutés dans l'ordre 01 → 05. Une clé étrangère ne vise qu'une table d'un fichier précédent : `ANNONCE` (02, Taha El Mouadan) référence `PARTENAIRE` (01, Ilyass). Les données de démonstration (INSERT) s'ajoutent à la fin de son propre fichier.
 - **CSS et JavaScript** : le gabarit (Lina) charge les fichiers que chaque vue déclare en première ligne :
   `<?php $styles = ['espaces.css']; $scripts = ['reservation.js']; ?>`
 - **Interface et serveur** : la vue appartient au front-end, le contrôleur au back-end. Ils se mettent d'accord sur les variables passées à la vue et sur le **format JSON** de chaque route `/api/` avant de coder. Exemple pour `GET /api/annonces` : `[{ "id": 1, "titre": "...", "prix_jour": 80, "ville": "Marrakech", "lat": 31.63, "lng": -8.01, "note": 4.9, "photo": "...", "proprietaire": { "surnom": "...", "note": 4.8 } }]`.
@@ -113,7 +113,7 @@ tests/*
 
 ## Ordre de travail
 
-| Période | Marouane | Lina | Lamiae | Ilyass | Taha |
+| Période | Marouane | Lina | Lamiae | Ilyass | Taha El Mouadan |
 | --- | --- | --- | --- | --- | --- |
 | **Jour 1 (28 nov.)** | Base importée, Docker prêt pour tous | Charte, gabarit, header et footer | Formulaires inscription et connexion | Modèles Client, Partenaire, Administrateur | Modèles Annonce, Categorie, Photo |
 | **Alpha (→ 4 déc.)** | Mailer + Mailpit, tables de l'agent | Accueil, page de recherche (données fictives) | Espace partenaire, formulaire d'annonce | Inscription, connexion, 2FA | Création et modification d'annonces, API de recherche |
