@@ -1,5 +1,0 @@
-# Toutes les requêtes passent par index.php, sauf les fichiers existants (CSS, JS, images)
-RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.php [QSA,L]

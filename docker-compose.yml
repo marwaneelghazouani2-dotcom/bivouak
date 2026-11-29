@@ -1,0 +1,58 @@
+services:
+  # Application Laravel (PHP 8.3 + Apache) : http://localhost:8080
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - db
+
+  # Base de données MariaDB : les fichiers database/sql/*.sql sont exécutés à la création
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/sql:/docker-entrypoint-initdb.d:ro
+
+  # phpMyAdmin : http://localhost:8081
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+
+  # Boîte mail de test (emails de l'agent) : http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+  # Agent spécialisé : planificateur Laravel (routes/console.php)
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    entrypoint: []
+    command: sh -c "until [ -f vendor/autoload.php ]; do sleep 5; done; php artisan schedule:work"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - app
+      - db
+
+volumes:
+  db_data:
