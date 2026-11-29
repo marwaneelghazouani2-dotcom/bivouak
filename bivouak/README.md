@@ -11,9 +11,9 @@ Projet Programmation Web Avancée – École Centrale Casablanca, 2026.
 
 | Membre | Rôle | Domaines principaux |
 | --- | --- | --- |
-| Marouane El Ghazouani | Chef de projet | Agent (emails, évaluations, notifications), messagerie, hébergement, coordination |
-| Lina Belcadi | Front-end | Espace public : accueil, recherche, carte, fiche annonce |
-| Lamiae Aharram | Front-end | Espaces client, partenaire, admin ; formulaires ; messagerie |
+| Marouane El Ghazouani | Chef de projet | Agent, messagerie et évaluations (serveur), Docker, hébergement, rapport |
+| Lina Belcadi | Front-end | Charte, espace public, carte, pages de connexion, interface de messagerie |
+| Lamiae Aharram | Front-end | Espaces client, partenaire, admin ; favoris, notifications, factures |
 | Ilyass Cherradi | Back-end | Comptes, 2FA, réservations, demandes, disponibilités |
 | Taha | Back-end · Tests et sécurité | Annonces, premium, recherche, administration, tests |
 

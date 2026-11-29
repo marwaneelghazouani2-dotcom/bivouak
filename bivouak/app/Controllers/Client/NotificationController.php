@@ -5,7 +5,7 @@ use App\Core\Controller;
 
 /**
  * CU7 · BF-13 · RG23
- * Propriétaire : Marouane
+ * Propriétaire : Lamiae
  */
 class NotificationController extends Controller
 {

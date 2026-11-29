@@ -3,7 +3,7 @@ namespace App\Agent;
 
 /**
  * CU17 · BF-45 · RG23 : nouvelles annonces et modifications
- * Propriétaire : Marouane
+ * Propriétaire : Lamiae
  */
 class NotificationClients implements Tache
 {

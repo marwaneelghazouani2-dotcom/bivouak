@@ -6,7 +6,7 @@ use App\Core\Model;
 /**
  * Factures PDF après la location (BF-48)
  * Table : FACTURE · clé primaire : id_facture
- * Propriétaire : Marouane
+ * Propriétaire : Lamiae
  */
 class Facture extends Model
 {

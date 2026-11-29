@@ -1,5 +1,5 @@
 -- ====================================================================
--- Agent et messagerie : CONVERSATION, MESSAGE, NOTIFICATION, EVALUATION_CLIENT, EVALUATION_PARTENAIRE, FACTURE, JOURNAL_EMAIL
+-- Agent et messagerie : CONVERSATION, MESSAGE, EVALUATION_CLIENT, EVALUATION_PARTENAIRE, JOURNAL_EMAIL
 -- Propriétaire : Marouane
 -- Extrait de la base « Location de matériel de loisirs » (MCD/MLD validé, 18 tables, RG1 à RG24).
 -- Les fichiers database/01 à 05 s'exécutent dans l'ordre : une clé étrangère ne vise
@@ -28,18 +28,6 @@ CREATE TABLE MESSAGE (
     FOREIGN KEY (id_conversation) REFERENCES CONVERSATION(id_conversation) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE NOTIFICATION (
-    id_notification INT AUTO_INCREMENT PRIMARY KEY,
-    id_client INT NOT NULL,
-    id_annonce INT,
-    type VARCHAR(50) NOT NULL,
-    contenu TEXT NOT NULL,
-    date_envoi TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    lue BOOLEAN DEFAULT FALSE,
-    FOREIGN KEY (id_client) REFERENCES CLIENT(id_client) ON DELETE CASCADE,
-    FOREIGN KEY (id_annonce) REFERENCES ANNONCE(id_annonce) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
 CREATE TABLE EVALUATION_CLIENT (
     id_eval_client INT AUTO_INCREMENT PRIMARY KEY,
     id_reservation INT NOT NULL UNIQUE,
@@ -64,16 +52,6 @@ CREATE TABLE EVALUATION_PARTENAIRE (
     date_publication DATETIME,
     FOREIGN KEY (id_reservation) REFERENCES RESERVATION(id_reservation) ON DELETE CASCADE,
     CHECK (note_client BETWEEN 1 AND 5)
-) ENGINE=InnoDB;
-
-CREATE TABLE FACTURE (
-    id_facture INT AUTO_INCREMENT PRIMARY KEY,
-    id_reservation INT NOT NULL UNIQUE,
-    numero VARCHAR(50) NOT NULL UNIQUE,
-    date_emission DATE NOT NULL,
-    montant DECIMAL(10,2) NOT NULL,
-    chemin_pdf VARCHAR(255) NOT NULL,
-    FOREIGN KEY (id_reservation) REFERENCES RESERVATION(id_reservation) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 CREATE TABLE JOURNAL_EMAIL (

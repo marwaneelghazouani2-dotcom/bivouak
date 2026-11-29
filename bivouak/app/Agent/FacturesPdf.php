@@ -3,7 +3,7 @@ namespace App\Agent;
 
 /**
  * BF-48 (priorité basse) : facture PDF après la location
- * Propriétaire : Marouane
+ * Propriétaire : Lamiae
  */
 class FacturesPdf implements Tache
 {

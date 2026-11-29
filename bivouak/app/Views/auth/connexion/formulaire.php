@@ -1,4 +1,4 @@
-<?php /* Se connecter — CU3 · BF-04, BF-50 · RG1, RG3 — Propriétaire : Lamiae */ ?>
+<?php /* Se connecter — CU3 · BF-04, BF-50 · RG1, RG3 — Propriétaire : Lina */ ?>
 <?php /** @var string $title Fourni par Controller::render() */ ?>
 <?php $styles = ['espaces.css']; ?>
 <h1><?= e($title) ?></h1>

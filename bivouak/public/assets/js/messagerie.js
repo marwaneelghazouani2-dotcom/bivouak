@@ -1,1 +1,1 @@
-// CU5 · BF-11 : envoi et rafraîchissement des messages — Propriétaire : Lamiae
+// CU5 · BF-11 : envoi et rafraîchissement des messages — Propriétaire : Lina

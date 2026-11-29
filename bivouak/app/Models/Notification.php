@@ -6,7 +6,7 @@ use App\Core\Model;
 /**
  * Notifications envoyées aux clients (BF-13, BF-45, RG23)
  * Table : NOTIFICATION · clé primaire : id_notification
- * Propriétaire : Marouane
+ * Propriétaire : Lamiae
  */
 class Notification extends Model
 {
