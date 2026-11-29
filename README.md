@@ -14,6 +14,9 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
+Sous Windows, le plus simple : `powershell -ExecutionPolicy Bypass -File .\demarrer.ps1`
+(il choisit un autre port si 8080, 8081, 8025 ou 3307 est déjà pris, puis affiche les adresses).
+
 | Service | Adresse |
 |---|---|
 | Site | http://localhost:8080 |
