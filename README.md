@@ -3,7 +3,7 @@
 Projet de Programmation Web Avancée (ECC). Application **Laravel 13** (modèle MVC) avec appels **AJAX**,
 base **MariaDB**, et un agent automatique (tâches planifiées et emails).
 
-Équipe : Marouane El Ghazouani (chef de projet), Lina Belcadi, Lamiae Aharram, Ilyass Cherradi, Taha.
+Équipe : Marouane El Ghazouani (chef de projet), Lina Belcadi, Lamiae Aharram, Ilyass Cherradi, Taha El Mouadan.
 
 ## Lancer le projet
 
