@@ -1,11 +1,13 @@
 services:
+  # Ports modifiables dans .env (APP_PORT, PMA_PORT, MAILPIT_PORT, DB_FORWARD_PORT) si l'un est déjà pris
+
   # Application Laravel (PHP 8.3 + Apache) : http://localhost:8080
   app:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
     ports:
-      - "8080:80"
+      - "${APP_PORT:-8080}:80"
     volumes:
       - ./:/var/www/html
     depends_on:
@@ -20,7 +22,7 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     ports:
-      - "3307:3306"
+      - "${DB_FORWARD_PORT:-3307}:3306"
     volumes:
       - db_data:/var/lib/mysql
       - ./database/sql:/docker-entrypoint-initdb.d:ro
@@ -29,7 +31,7 @@ services:
   phpmyadmin:
     image: phpmyadmin:5
     ports:
-      - "8081:80"
+      - "${PMA_PORT:-8081}:80"
     environment:
       PMA_HOST: db
     depends_on:
@@ -39,7 +41,7 @@ services:
   mailpit:
     image: axllent/mailpit
     ports:
-      - "8025:8025"
+      - "${MAILPIT_PORT:-8025}:8025"
 
   # Agent spécialisé : planificateur Laravel (routes/console.php)
   scheduler:
