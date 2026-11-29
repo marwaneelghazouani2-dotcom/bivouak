@@ -27,7 +27,7 @@ foreach ($cle in $defauts.Keys) {
     $l = $lignes | Where-Object { $_ -match "^$cle=(\d+)" } | Select-Object -First 1
     $port = if ($l) { [int]($l -replace "^$cle=", '') } else { $defauts[$cle] }
     $depart = $port
-    while (-not (Test-PortLibre $port)) { $port++ }
+    while (-not (Test-PortLibre $port) -or $choisis.ContainsValue($port)) { $port++ }
     if ($port -ne $depart) { Write-Host "Port $depart deja pris -> $cle=$port" -ForegroundColor Yellow }
     Set-Variable-Env $cle $port
     $choisis[$cle] = $port
