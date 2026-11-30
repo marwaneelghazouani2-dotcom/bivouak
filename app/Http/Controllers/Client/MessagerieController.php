@@ -2,34 +2,59 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\MessagerieBaseController;
+use App\Models\Annonce;
+use App\Models\Conversation;
+use App\Models\Message;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 /**
- * CU5 · BF-11, BF-40 · RG15
+ * Messagerie côté client — CU5 · BF-11, BF-40 · RG15
+ * index(), messages() et envoyer() sont hérités de MessagerieBaseController.
  * Propriétaire : Marouane
  */
-class MessagerieController extends Controller
+class MessagerieController extends MessagerieBaseController
 {
-    /** GET /client/messages — Messages */
-    public function index(): View
+    protected function expediteur(): string
     {
-        return view('client.messagerie', ['titre' => 'Messages']);
+        return Message::EXPEDITEUR_CLIENT;
     }
 
-    /** GET /api/client/conversations/{id}/messages — Messages d'une conversation */
-    public function messages(Request $request, string $id): JsonResponse
+    /** Le client ne voit que ses propres conversations. */
+    protected function conversationsAutorisees(): Builder
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Messages d\'une conversation (CU5)'], 501);
+        return Conversation::where('id_client', auth('client')->id());
     }
 
-    /** POST /api/client/conversations/{id}/messages — Envoyer un message */
-    public function envoyer(Request $request, string $id): JsonResponse
+    protected function vue(): string
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Envoyer un message (CU5)'], 501);
+        return 'client.messagerie';
+    }
+
+    /**
+     * POST /api/client/conversations — démarrer (ou retrouver) la conversation sur une annonce.
+     * Appelé depuis la fiche d'une annonce (bouton « Contacter le partenaire »).
+     */
+    public function demarrer(Request $request): JsonResponse
+    {
+        $donnees = $request->validate(['id_annonce' => ['required', 'integer']]);
+
+        $annonce = Annonce::where('id_annonce', $donnees['id_annonce'])
+            ->where('statut', Annonce::STATUT_ACTIVE)
+            ->firstOrFail();
+
+        // Une seule conversation par client et par annonce (UNIQUE dans la table)
+        $conversation = Conversation::firstOrCreate([
+            'id_client' => auth('client')->id(),
+            'id_annonce' => $annonce->id_annonce,
+        ]);
+
+        return response()->json([
+            'ok' => true,
+            'id_conversation' => $conversation->id_conversation,
+            'url' => route('client.messages', ['conversation' => $conversation->id_conversation]),
+        ], $conversation->wasRecentlyCreated ? 201 : 200);
     }
 }

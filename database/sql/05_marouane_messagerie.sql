@@ -50,3 +50,9 @@ CREATE TABLE JOURNAL_EMAIL (
     statut_envoi ENUM('envoye','echec','en_attente') DEFAULT 'en_attente',
     FOREIGN KEY (id_reservation) REFERENCES RESERVATION(id_reservation) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+-- Données de démonstration : Mehdi (client 1) écrit au partenaire de l'annonce 1 (Youssef)
+INSERT INTO CONVERSATION (id_client, id_annonce) VALUES (1, 1);
+INSERT INTO MESSAGE (id_conversation, num_message, contenu, expediteur_type) VALUES
+ (1, 1, 'Bonjour, la tente est-elle disponible le week-end du 12 décembre ?', 'CLIENT'),
+ (1, 2, 'Bonjour Mehdi, oui elle est libre à ces dates.', 'PARTENAIRE');
