@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Partenaire;
 
+use App\Models\Categorie;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -20,10 +21,13 @@ class AnnonceController extends Controller
         return view('partenaire.annonces.index', ['titre' => 'Mes annonces']);
     }
 
-    /** GET /partenaire/annonces/creer — Déposer une annonce */
+        /** GET /partenaire/annonces/creer — Déposer une annonce */
     public function creer(): View
     {
-        return view('partenaire.annonces.formulaire', ['titre' => 'Déposer une annonce']);
+        return view('partenaire.annonces.formulaire', [
+            'titre' => 'Déposer une annonce',
+            'categories' => Categorie::all(),
+        ]);
     }
 
     /** POST /partenaire/annonces — Déposer une annonce */
