@@ -14,6 +14,9 @@ class ReclamationController extends Controller
     /** GET /admin/reclamations — Réclamations */
     public function index(): View
     {
-        return view('admin.reclamations', ['titre' => 'Réclamations']);
+        return view('admin.reclamations', [
+            'titre' => 'Réclamations',
+            'reclamations' => [],
+        ]);
     }
 }

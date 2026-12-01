@@ -1,2 +1,59 @@
 /* Styles communs aux espaces client, partenaire, admin et aux formulaires — Propriétaire : Lamiae.
    Utiliser les variables de style.css : var(--vert), var(--orange), var(--marron)… */
+.admin-page { padding: 32px 0 16px; }
+.admin-page__header { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
+.admin-page__header h1 { margin: 4px 0 0; font-size: clamp(2rem, 5vw, 3.25rem); }
+.admin-page__eyebrow { margin: 0; color: var(--marron); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.alerte-erreur { background: #fbe9e5; color: #8a2818; }
+.categorie-layout { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 24px; align-items: start; }
+.categorie-formulaire { padding: 20px; background: var(--beige); border-radius: 12px; }
+.categorie-formulaire h2 { margin-top: 0; }
+.categorie-formulaire form { display: grid; gap: 10px; }
+.categorie-formulaire input, .categorie-formulaire textarea { width: 100%; border: 1px solid #bbb; border-radius: 8px; padding: 10px 12px; font: inherit; }
+.categorie-formulaire textarea { resize: vertical; }
+.categorie-formulaire__actions { display: flex; gap: 8px; margin-top: 8px; }
+.categorie-tableau { border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+.categorie-tableau__entete { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 12px 16px; background: var(--vert); color: #fff; font-weight: 700; }
+.categorie-ligne { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 16px; border-bottom: 1px solid #eee; }
+.categorie-ligne:last-child { border-bottom: 0; }
+.categorie-ligne strong { color: var(--vert); }
+.categorie-description { margin: 6px 0 0; color: #536159; }
+.categorie-actions { display: flex; gap: 8px; }
+.btn-danger { background: #a83d32; }
+.categorie-vide { padding: 16px; margin: 0; }
+.dashboard-cartes { display: grid; grid-template-columns: repeat(5, minmax(140px, 1fr)); gap: 16px; }
+.dashboard-carte { display: grid; gap: 6px; min-height: 120px; padding: 20px; background: var(--beige); border-radius: 12px; }
+.dashboard-carte strong { font-size: 2.25rem; color: var(--vert); }
+.admin-raccourcis { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.compte-groupes { display: grid; gap: 24px; }
+.compte-groupe { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+.compte-groupe h2 { margin-top: 0; }
+.compte-ligne, .moderation-ligne { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #eee; }
+.compte-ligne:last-child, .moderation-ligne:last-child { border-bottom: 0; }
+.compte-ligne div, .moderation-ligne div { display: grid; gap: 3px; }
+.compte-ligne span, .moderation-ligne span { color: #536159; }
+.statut-compte { padding: 5px 9px; border-radius: 999px; background: var(--vert-clair); }
+.statut-bloque { background: #fbe9e5; color: #8a2818; }
+.moderation-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.moderation-grille > section { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+.etat-vide { padding: 24px; background: var(--beige); border-radius: 12px; }
+.evaluation-page { max-width: 760px; margin: 32px auto; }
+.evaluation-formulaire { display: grid; gap: 18px; padding: 24px; background: var(--beige); border-radius: 12px; }
+.evaluation-formulaire fieldset { border: 0; padding: 0; }
+.evaluation-formulaire legend { margin-bottom: 10px; font-weight: 700; }
+.evaluation-formulaire textarea { width: 100%; padding: 12px; border: 1px solid #bbb; border-radius: 8px; font: inherit; resize: vertical; }
+.notation { display: flex; gap: 8px; }
+.notation input { position: absolute; opacity: 0; }
+.notation label span { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #bbb; border-radius: 50%; background: #fff; cursor: pointer; }
+.notation input:checked + span { background: var(--vert); color: #fff; border-color: var(--vert); }
+.notation input:focus-visible + span { outline: 3px solid rgba(196, 80, 27, .35); }
+
+@media (max-width: 760px) {
+  .admin-page__header { align-items: stretch; flex-direction: column; }
+  .categorie-layout { grid-template-columns: 1fr; }
+  .categorie-ligne, .categorie-tableau__entete { grid-template-columns: 1fr; }
+  .categorie-actions { flex-wrap: wrap; }
+  .dashboard-cartes { grid-template-columns: repeat(2, 1fr); }
+  .moderation-grille { grid-template-columns: 1fr; }
+  .compte-ligne, .moderation-ligne { grid-template-columns: 1fr; }
+}

@@ -18,5 +18,17 @@ class EvaluationPartenaire extends Model
     public const PUBLICATION_EN_ATTENTE = 'En attente';
     public const PUBLICATION_PUBLIE = 'Publie';
     public const PUBLICATION_MASQUE = 'Masque';
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+
+    protected $fillable = [
+        'id_reservation',
+        'note_client',
+        'commentaire',
+        'statut_publication',
+        'date_publication',
+    ];
+
+    public function reservation()
+    {
+        return $this->belongsTo(Reservation::class, 'id_reservation', 'id_reservation');
+    }
 }
