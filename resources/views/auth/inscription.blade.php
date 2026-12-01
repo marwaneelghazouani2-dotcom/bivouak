@@ -12,7 +12,7 @@
     </ul>
 @endif
 
-<form method="POST" action="{{ route('inscription.enregistrer') }}">
+<form method="POST" action="{{ $type === 'partenaire' ? route('inscription.partenaire.enregistrer') : route('inscription.enregistrer') }}">
     @csrf
     <input type="text" name="surnom" value="{{ old('surnom') }}" placeholder="Surnom" required>
     <input type="text" name="nom_complet" value="{{ old('nom_complet') }}" placeholder="Nom complet" required>
@@ -23,4 +23,10 @@
     <input type="password" name="mot_de_passe_confirmation" placeholder="Confirmer le mot de passe" required>
     <button type="submit">Créer mon compte</button>
 </form>
+
+@if ($type === 'client')
+    <p>Vous êtes partenaire ? <a href="{{ route('inscription.partenaire') }}">Créer un compte partenaire</a></p>
+@else
+    <p>Vous êtes client ? <a href="{{ route('inscription') }}">Créer un compte client</a></p>
+@endif
 @endsection

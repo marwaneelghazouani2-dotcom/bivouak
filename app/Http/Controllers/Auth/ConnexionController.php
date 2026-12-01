@@ -9,13 +9,20 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use App\Services\DeuxFacteurs;
+use App\Models\Administrateur;
+use App\Models\Partenaire;
 
 /**
  * CU3 · BF-04, BF-50 · RG1, RG3
  * Propriétaire : Ilyass
  */
 class ConnexionController extends Controller
-{
+{   
+        private const COMPTES = [
+        'client'     => Client::class,
+        'partenaire' => Partenaire::class,
+        'admin'      => Administrateur::class,
+    ];
     /** GET /connexion — Se connecter */
     public function formulaire(): View
     {
@@ -23,22 +30,36 @@ class ConnexionController extends Controller
     }
 
     /** POST /connexion — Se connecter */
+       /** POST /connexion */
+        /** POST /connexion */
     public function verifier(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'email' => 'required|email',
+            'email'        => 'required|email',
             'mot_de_passe' => 'required|string',
         ]);
-        $client = Client::where('email', $data['email'])->first();
-        if (!$client || !Hash::check($data['mot_de_passe'], $client->mot_de_passe_hash)) {
-            return back()->withErrors(['email' => 'Identifiants invalides.'])->withInput($request->only('email'));
-        }
-        if($client->statut === Client::STATUT_BLOQUE) {
-            return back()->withErrors(['email' => 'Votre compte est bloqué.'])->withInput($request->only('email'));
-        }
-               DeuxFacteurs::envoyer('client', $client->id_client, $client->email);
 
-        return redirect()->route('connexion.code');
+        foreach (self::COMPTES as $type => $modele) {
+            $compte = $modele::where('email', $data['email'])->first();
+
+            if (! $compte || ! Hash::check($data['mot_de_passe'], $compte->mot_de_passe_hash)) {
+                continue;
+            }
+
+            if (($compte->statut_compte ?? null) === 'bloque') {
+                return back()
+                    ->withErrors(['email' => 'Ce compte est bloqué.'])
+                    ->withInput($request->only('email'));
+            }
+
+            DeuxFacteurs::envoyer($type, $compte->getKey(), $compte->email);
+
+            return redirect()->route('connexion.code');
+        }
+
+        return back()
+            ->withErrors(['email' => 'Email ou mot de passe incorrect.'])
+            ->withInput($request->only('email'));
     }
 
     /** GET /connexion/verification — Vérification en deux étapes */
@@ -61,7 +82,8 @@ class ConnexionController extends Controller
         if ($etat === 'ok') {
             $info=DeuxFacteurs::donnees();
             DeuxFacteurs::effacer();
-            Auth::guard($info['garde'])->login(Client::find($info['id']));
+            $modele = self::COMPTES[$info['garde']];
+            Auth::guard($info['garde'])->login($modele::find($info['id']));
             $request->session()->regenerate();
         return redirect()->route('accueil');
     }

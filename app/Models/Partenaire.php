@@ -25,5 +25,12 @@ class Partenaire extends Authenticatable
 
     public const STATUT_ACTIF = 'actif';
     public const STATUT_BLOQUE = 'bloque';
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+       protected $fillable = [
+        'surnom',
+        'email',
+        'mot_de_passe_hash',
+        'nom_complet',
+        'telephone',
+        'adresse',
+    ];
 }
