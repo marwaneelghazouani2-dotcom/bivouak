@@ -37,6 +37,10 @@
 .moderation-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .moderation-grille > section { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
 .etat-vide { padding: 24px; background: var(--beige); border-radius: 12px; }
+.reclamation-liste { display: grid; gap: 12px; }
+.reclamation-ligne { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 16px; border: 1px solid #ddd; border-radius: 12px; }
+.reclamation-ligne div { display: grid; gap: 5px; }
+.reclamation-ligne p { margin: 0; }
 .evaluation-page { max-width: 760px; margin: 32px auto; }
 .evaluation-formulaire { display: grid; gap: 18px; padding: 24px; background: var(--beige); border-radius: 12px; }
 .evaluation-formulaire fieldset { border: 0; padding: 0; }
@@ -56,4 +60,5 @@
   .dashboard-cartes { grid-template-columns: repeat(2, 1fr); }
   .moderation-grille { grid-template-columns: 1fr; }
   .compte-ligne, .moderation-ligne { grid-template-columns: 1fr; }
+  .reclamation-ligne { grid-template-columns: 1fr; }
 }

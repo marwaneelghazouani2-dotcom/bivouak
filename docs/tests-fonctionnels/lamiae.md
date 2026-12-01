@@ -16,5 +16,6 @@ Cocher, et noter le problème dans la PR si un test échoue.
 | [ ] | CU15 Exécuter `agent:evaluations` : formulaire initial puis relances J+2/J+5 | |
 | [ ] | CU16 Exécuter `agent:publication-avis` : publication après accord ou délai | |
 | [ ] | BF-48 Exécuter `agent:factures` : facture unique créée pour chaque réservation terminée | |
+| [ ] | BF-55 Consulter et traiter une réclamation ; le statut passe à « traitée » | |
 
 Tests automatiques : `php artisan test --filter=Lamiae`

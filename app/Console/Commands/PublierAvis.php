@@ -31,9 +31,7 @@ class PublierAvis extends Command
                 ? \Illuminate\Support\Carbon::parse($reservation->date_fin)->addDays(7)
                 : now();
 
-            if ($reservation
-                && $reservation->statut === Reservation::STATUT_TERMINEE
-                && ($partenaireARepondu || now()->greaterThanOrEqualTo($dateLimite))) {
+            if ($partenaireARepondu || now()->greaterThanOrEqualTo($dateLimite)) {
                 $evaluation->statut_publication = EvaluationClient::PUBLICATION_PUBLIE;
                 $evaluation->date_publication = now();
                 $evaluation->save();
@@ -50,9 +48,7 @@ class PublierAvis extends Command
                 ? \Illuminate\Support\Carbon::parse($reservation->date_fin)->addDays(7)
                 : now();
 
-            if ($reservation
-                && $reservation->statut === Reservation::STATUT_TERMINEE
-                && ($clientARepondu || now()->greaterThanOrEqualTo($dateLimite))) {
+            if ($clientARepondu || now()->greaterThanOrEqualTo($dateLimite)) {
                 $evaluation->statut_publication = EvaluationPartenaire::PUBLICATION_PUBLIE;
                 $evaluation->date_publication = now();
                 $evaluation->save();

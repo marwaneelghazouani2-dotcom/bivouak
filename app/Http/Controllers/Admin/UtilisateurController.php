@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ActionModeration;
 use App\Models\Client;
 use App\Models\Partenaire;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
 
 /**
  * CU19 · BF-52 · RG3
@@ -39,20 +39,11 @@ class UtilisateurController extends Controller
         $compte->statut_compte = 'bloque';
         $compte->save();
 
-        if ($compte instanceof Partenaire) {
-            Annonce::query()
+        if (strtolower($type) === 'partenaire') {
+            DB::table('ANNONCE')
                 ->where('id_partenaire', $compte->id_partenaire)
-                ->where('statut', 'Active')
                 ->update(['statut' => 'Archivee']);
         }
-
-        ActionModeration::create([
-            'id_admin' => $request->user('admin')->id_admin,
-            'type_action' => 'Bloquer compte',
-            'cible_type' => $compte instanceof Client ? 'client' : 'partenaire',
-            'cible_id' => (int) $compte->getKey(),
-            'motif' => $motif !== '' ? $motif : null,
-        ]);
 
         return response()->json([
             'ok' => true,

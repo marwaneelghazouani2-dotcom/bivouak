@@ -135,5 +135,22 @@ document.addEventListener('DOMContentLoaded', () => {
           document.querySelector('#moderation-erreur').hidden = false;
         });
     });
+
+    document.querySelectorAll('.bouton-traiter-reclamation').forEach((bouton) => {
+        bouton.addEventListener('click', () => {
+          const traitement = window.prompt('Commentaire de traitement') || '';
+          if (!window.confirm('Marquer cette réclamation comme traitée ?')) return;
+
+          api('POST', `api/admin/reclamations/${bouton.dataset.id}/traiter`, {
+            statut: 'traitee',
+            traitement
+          })
+            .then(() => window.location.reload())
+            .catch((result) => {
+              document.querySelector('#moderation-erreur')?.replaceChildren();
+              window.alert(result.data?.message || 'Impossible de traiter la réclamation.');
+            });
+        });
+    });
   });
 });

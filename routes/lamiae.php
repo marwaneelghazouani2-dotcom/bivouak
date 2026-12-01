@@ -26,6 +26,7 @@ Route::get('/admin/moderation', [ModerationController::class, 'index'])->name('a
 Route::post('/api/admin/annonces/{id}/supprimer', [ModerationController::class, 'supprimerAnnonce'])->name('api.admin.annonces.supprimer')->middleware('auth:admin');
 Route::post('/api/admin/avis/{type}/{id}/masquer', [ModerationController::class, 'masquerAvis'])->name('api.admin.avis.masquer')->middleware('auth:admin');
 Route::get('/admin/reclamations', [ReclamationController::class, 'index'])->name('admin.reclamations')->middleware('auth:admin');
+Route::post('/api/admin/reclamations/{id}/traiter', [ReclamationController::class, 'traiter'])->name('api.admin.reclamations.traiter')->middleware('auth:admin');
 Route::get('/client/evaluations/{reservationId}', [EvaluationController::class, 'formulaire'])->name('client.evaluations')->middleware('auth:client');
 Route::post('/api/client/evaluations', [EvaluationController::class, 'enregistrer'])->name('api.client.evaluations')->middleware('auth:client');
 Route::post('/api/partenaire/evaluations', [EvaluationClientController::class, 'enregistrer'])->name('api.partenaire.evaluations')->middleware('auth:partenaire');

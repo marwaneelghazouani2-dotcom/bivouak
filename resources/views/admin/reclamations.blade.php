@@ -13,6 +13,21 @@
         <h1 id="titre-reclamations">{{ $titre }}</h1>
         @if (count($reclamations) === 0)
             <p class="etat-vide">Aucune réclamation enregistrée pour le moment.</p>
+        @else
+            <div class="reclamation-liste">
+                @foreach ($reclamations as $reclamation)
+                    <article class="reclamation-ligne">
+                        <div>
+                            <strong>{{ $reclamation->objet }}</strong>
+                            <span>{{ $reclamation->statut }} · {{ $reclamation->date_creation }}</span>
+                            <p>{{ $reclamation->description }}</p>
+                        </div>
+                        @if ($reclamation->statut !== 'traitee')
+                            <button class="btn bouton-traiter-reclamation" type="button" data-id="{{ $reclamation->id_reclamation }}">Traiter</button>
+                        @endif
+                    </article>
+                @endforeach
+            </div>
         @endif
     </section>
 @endsection

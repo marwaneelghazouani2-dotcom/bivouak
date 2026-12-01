@@ -5,9 +5,7 @@
     <p>Le délai J+{{ $donnees['jours'] ?? 2 }} est arrivé. Merci de prendre quelques instants pour partager votre retour.</p>
     @if (! empty($donnees['reservation']))
         <p>
-            <a href="{{ url(($donnees['role'] ?? 'client') === 'partenaire'
-                ? '/partenaire/evaluations/'.$donnees['reservation']->id_reservation
-                : '/client/evaluations/'.$donnees['reservation']->id_reservation) }}"
+            <a href="{{ url('/client/evaluations/'.$donnees['reservation']->id_reservation) }}"
                style="display:inline-block;background:#C4501B;color:white;padding:12px 18px;border-radius:8px;text-decoration:none">
                 Donner mon avis
             </a>

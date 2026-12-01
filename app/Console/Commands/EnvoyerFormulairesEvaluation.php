@@ -56,7 +56,7 @@ class EnvoyerFormulairesEvaluation extends Command
                         Mail::to($partenaire->email)->send(new FormulaireEvaluationMail([
                             'reservation' => $reservation,
                             'destinataire' => $partenaire->nom_complet,
-                            'role' => 'partenaire',
+                            'mode' => 'partenaire',
                         ]));
                         $this->journaliser($reservation->id_reservation, $partenaire->email, 'formulaire_evaluation', 'Évaluez votre client');
                         $envoyes++;
@@ -69,17 +69,14 @@ class EnvoyerFormulairesEvaluation extends Command
                 }
             }
 
-            $evaluationClientExiste = EvaluationClient::query()->where('id_reservation', $reservation->id_reservation)->exists();
-            $evaluationPartenaireExiste = EvaluationPartenaire::query()->where('id_reservation', $reservation->id_reservation)->exists();
-
-            if (! $evaluationClientExiste && in_array($joursDepuisFin, [2, 5], true)) {
-                $nombreRelancesClient = DB::table('JOURNAL_EMAIL')
+            $evaluationExiste = EvaluationClient::query()->where('id_reservation', $reservation->id_reservation)->exists();
+            if (! $evaluationExiste && in_array($joursDepuisFin, [2, 5], true)) {
+                $nombreRelances = DB::table('JOURNAL_EMAIL')
                     ->where('id_reservation', $reservation->id_reservation)
                     ->where('type_email', 'relance_evaluation')
-                    ->where('destinataire', $client->email)
                     ->count();
 
-                if (($joursDepuisFin === 2 && $nombreRelancesClient === 0) || ($joursDepuisFin === 5 && $nombreRelancesClient < 2)) {
+                if (($joursDepuisFin === 2 && $nombreRelances === 0) || ($joursDepuisFin === 5 && $nombreRelances < 2)) {
                     try {
                         Mail::to($client->email)->send(new RelanceEvaluationMail([
                             'reservation' => $reservation,
@@ -92,27 +89,28 @@ class EnvoyerFormulairesEvaluation extends Command
                         $this->error('Échec de relance pour la réservation '.$reservation->id_reservation);
                     }
                 }
-            }
 
-            if ($partenaire && ! $evaluationPartenaireExiste && in_array($joursDepuisFin, [2, 5], true)) {
-                $nombreRelancesPartenaire = DB::table('JOURNAL_EMAIL')
-                    ->where('id_reservation', $reservation->id_reservation)
-                    ->where('type_email', 'relance_evaluation')
-                    ->where('destinataire', $partenaire->email)
-                    ->count();
+                $evaluationPartenaireExiste = EvaluationPartenaire::query()->where('id_reservation', $reservation->id_reservation)->exists();
+                if ($partenaire && ! $evaluationPartenaireExiste && in_array($joursDepuisFin, [2, 5], true)) {
+                    $nombreRelancesPartenaire = DB::table('JOURNAL_EMAIL')
+                        ->where('id_reservation', $reservation->id_reservation)
+                        ->where('destinataire', $partenaire->email)
+                        ->where('type_email', 'relance_evaluation')
+                        ->count();
 
-                if (($joursDepuisFin === 2 && $nombreRelancesPartenaire === 0) || ($joursDepuisFin === 5 && $nombreRelancesPartenaire < 2)) {
-                    try {
-                        Mail::to($partenaire->email)->send(new RelanceEvaluationMail([
-                            'reservation' => $reservation,
-                            'destinataire' => $partenaire->nom_complet,
-                            'jours' => $joursDepuisFin,
-                            'role' => 'partenaire',
-                        ]));
-                        $this->journaliser($reservation->id_reservation, $partenaire->email, 'relance_evaluation', 'Rappel partenaire : votre avis est attendu');
-                        $envoyes++;
-                    } catch (\Throwable $exception) {
-                        $this->error('Échec de relance partenaire pour la réservation '.$reservation->id_reservation);
+                    if (($joursDepuisFin === 2 && $nombreRelancesPartenaire === 0) || ($joursDepuisFin === 5 && $nombreRelancesPartenaire < 2)) {
+                        try {
+                            Mail::to($partenaire->email)->send(new RelanceEvaluationMail([
+                                'reservation' => $reservation,
+                                'destinataire' => $partenaire->nom_complet,
+                                'mode' => 'partenaire',
+                                'jours' => $joursDepuisFin,
+                            ]));
+                            $this->journaliser($reservation->id_reservation, $partenaire->email, 'relance_evaluation', 'Rappel : évaluez votre client');
+                            $envoyes++;
+                        } catch (\Throwable $exception) {
+                            $this->error('Échec de relance partenaire pour la réservation '.$reservation->id_reservation);
+                        }
                     }
                 }
             }
