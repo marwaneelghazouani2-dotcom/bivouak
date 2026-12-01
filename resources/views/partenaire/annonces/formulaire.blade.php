@@ -13,5 +13,17 @@
 
 @section('contenu')
     <h1>{{ $titre }}</h1>
-    <p class="a-faire">Page à réaliser : CU8, CU9 · BF-20 à BF-24, BF-31 · RG4 à RG6, RG13.</p>
+    <form method="POST" action="{{ route('partenaire.annonces.enregistrer') }}" enctype="multipart/form-data">
+    @csrf
+
+    <input type="text" name="titre">
+
+    <select name="id_categorie">
+        @foreach ($categories as $categorie)
+            <option value="{{ $categorie->id_categorie }}">{{ $categorie->libelle }}</option>
+        @endforeach
+    </select>
+
+    <button type="submit">Déposer</button>
+</form>
 @endsection

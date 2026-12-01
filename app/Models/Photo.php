@@ -17,5 +17,15 @@ class Photo extends Model
     public $incrementing = false;
     public $timestamps = false;
 
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+        protected $fillable = [
+        'id_annonce',
+        'num_photo',
+        'url',
+        'est_principale',
+    ];
+
+    public function annonce()
+    {
+        return $this->belongsTo(Annonce::class, 'id_annonce', 'id_annonce');
+    }
 }
