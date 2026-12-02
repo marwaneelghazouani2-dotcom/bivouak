@@ -55,7 +55,7 @@ class AnnonceController extends Controller
 
         Annonce::create($donnees);
 
-        return redirect()->route('accueil');
+        return redirect()->route('partenaire.annonces')->with('succes', 'Annonce déposée');
     }
 
     /** GET /partenaire/annonces/{id}/modifier — Modifier une annonce */
