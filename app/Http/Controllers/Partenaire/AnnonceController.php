@@ -17,10 +17,13 @@ use Illuminate\View\View;
  */
 class AnnonceController extends Controller
 {
-    /** GET /partenaire/annonces — Mes annonces */
+        /** GET /partenaire/annonces — Mes annonces */
     public function index(): View
     {
-        return view('partenaire.annonces.index', ['titre' => 'Mes annonces']);
+        return view('partenaire.annonces.index', [
+            'titre' => 'Mes annonces',
+            'annonces' => Annonce::where('id_partenaire', Auth::guard('partenaire')->id())->get(),
+        ]);
     }
 
         /** GET /partenaire/annonces/creer — Déposer une annonce */

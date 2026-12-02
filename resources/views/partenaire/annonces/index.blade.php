@@ -17,4 +17,8 @@
     @if (session('succes'))
         <p>{{ session('succes') }}</p>
     @endif
+
+    @foreach ($annonces as $annonce)
+        <p>{{ $annonce->titre }} - {{ $annonce->ville }} - {{ $annonce->prix_jour }} MAD/jour</p>
+    @endforeach
 @endsection
