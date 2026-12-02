@@ -34,8 +34,19 @@ class AnnonceController extends Controller
     public function enregistrer(Request $request): RedirectResponse
     {
         $request->validate([
-            'titre'   => 'required|string|max:150',
-            'prix_jour' => 'required|numeric|gt:0',
+            'titre'            => 'required|string|max:150',
+            'prix_jour'        => 'required|numeric|gt:0',
+            'description'      => 'required|string',
+            'ville'            => 'required|string|max:100',
+            'latitude'         => 'required|numeric',
+            'longitude'        => 'required|numeric',
+            'date_debut_dispo' => 'required|date',
+            'date_fin_dispo'   => 'required|date|after_or_equal:date_debut_dispo',
+            'id_categorie'     => 'required|exists:CATEGORIE,id_categorie',
+            'zone_livraison'   => 'required_if:livraison_possible,1|nullable|string|max:255',
+            'tarif_livraison'  => 'required_if:livraison_possible,1|nullable|numeric|min:0',
+            'photos'           => 'nullable|array',
+            'photos.*'         => 'image|max:2048',
         ]);
         return redirect()->route('accueil');
     }
