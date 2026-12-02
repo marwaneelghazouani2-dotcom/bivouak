@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Partenaire;
 
+use App\Models\Annonce;
 use App\Models\Categorie;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
@@ -33,7 +35,7 @@ class AnnonceController extends Controller
     /** POST /partenaire/annonces — Déposer une annonce */
     public function enregistrer(Request $request): RedirectResponse
     {
-        $request->validate([
+        $donnees = $request->validate([
             'titre'            => 'required|string|max:150',
             'prix_jour'        => 'required|numeric|gt:0',
             'description'      => 'required|string',
@@ -48,6 +50,11 @@ class AnnonceController extends Controller
             'photos'           => 'nullable|array',
             'photos.*'         => 'image|max:2048',
         ]);
+        $donnees['id_partenaire']      = Auth::guard('partenaire')->id();
+        $donnees['livraison_possible'] = $request->boolean('livraison_possible');
+
+        Annonce::create($donnees);
+
         return redirect()->route('accueil');
     }
 
