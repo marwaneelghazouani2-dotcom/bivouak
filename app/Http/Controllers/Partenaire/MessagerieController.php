@@ -2,34 +2,33 @@
 
 namespace App\Http\Controllers\Partenaire;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use App\Http\Controllers\MessagerieBaseController;
+use App\Models\Conversation;
+use App\Models\Message;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * CU5 · BF-11, BF-40 · RG15
+ * Messagerie côté partenaire — CU5 · BF-11, BF-40 · RG15
+ * index(), messages() et envoyer() sont hérités de MessagerieBaseController.
  * Propriétaire : Marouane
  */
-class MessagerieController extends Controller
+class MessagerieController extends MessagerieBaseController
 {
-    /** GET /partenaire/messages — Messages */
-    public function index(): View
+    protected function expediteur(): string
     {
-        return view('partenaire.messagerie', ['titre' => 'Messages']);
+        return Message::EXPEDITEUR_PARTENAIRE;
     }
 
-    /** GET /api/partenaire/conversations/{id}/messages — Messages d'une conversation */
-    public function messages(Request $request, string $id): JsonResponse
+    /** Le partenaire voit les conversations qui portent sur SES annonces. */
+    protected function conversationsAutorisees(): Builder
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Messages d\'une conversation (CU5)'], 501);
+        return Conversation::whereHas('annonce', function (Builder $requete) {
+            $requete->where('id_partenaire', auth('partenaire')->id());
+        });
     }
 
-    /** POST /api/partenaire/conversations/{id}/messages — Envoyer un message */
-    public function envoyer(Request $request, string $id): JsonResponse
+    protected function vue(): string
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Envoyer un message (CU5)'], 501);
+        return 'partenaire.messagerie';
     }
 }
