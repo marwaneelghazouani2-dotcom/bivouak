@@ -19,18 +19,24 @@ use Illuminate\View\View;
 class ReservationController extends Controller
 {
     /** GET /client/reservations — Mes réservations */
-    public function index(): View
+       public function index(): View
     {
-       $reservations = Reservation::with('annonce')
+        $reservations = Reservation::with('annonce')
             ->where('id_client', Auth::guard('client')->id())
             ->orderByDesc('date_demande')
             ->get();
 
+        $annonces = Annonce::where('statut', 'Active')
+            ->orderBy('titre')
+            ->get(['id_annonce', 'titre', 'prix_jour', 'livraison_possible', 'tarif_livraison', 'date_debut_dispo', 'date_fin_dispo']);
+
         return view('client.reservations', [
             'titre'        => 'Mes réservations',
             'reservations' => $reservations,
+            'annonces'     => $annonces,
         ]);
     }
+    
 
     /** POST /api/client/reservations/montant — Calcul du montant (RG11) */
     public function calculerMontant(Request $request): JsonResponse
