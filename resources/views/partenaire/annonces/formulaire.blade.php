@@ -16,13 +16,47 @@
     <form method="POST" action="{{ route('partenaire.annonces.enregistrer') }}" enctype="multipart/form-data">
     @csrf
 
-    <input type="text" name="titre">
+    <label>Titre</label>
+    <input type="text" name="titre"><br>
 
+    <label>Description</label>
+    <textarea name="description"></textarea><br>
+
+    <label>Prix par jour</label>
+    <input type="number" step="0.01" name="prix_jour"><br>
+
+    <label>Ville</label>
+    <input type="text" name="ville"><br>
+
+    <label>Latitude</label>
+    <input type="number" step="any" name="latitude"><br>
+
+    <label>Longitude</label>
+    <input type="number" step="any" name="longitude"><br>
+
+    <label>Disponible à partir du</label>
+    <input type="date" name="date_debut_dispo"><br>
+
+    <label>Disponible jusqu'au</label>
+    <input type="date" name="date_fin_dispo"><br>
+
+    <input type="checkbox" value="1" name="livraison_possible"> <label>Livraison possible</label><br>
+
+    <label>Zone de livraison</label>
+    <input type="text" name="zone_livraison"><br>
+
+    <label>Tarif de livraison</label>
+    <input type="number" step="0.01" name="tarif_livraison"><br>
+
+    <label>Photos</label>
+    <input type="file" name="photos[]" multiple><br>
+
+    <label>Catégorie</label>
     <select name="id_categorie">
-        @foreach ($categories as $categorie)
-            <option value="{{ $categorie->id_categorie }}">{{ $categorie->libelle }}</option>
-        @endforeach
-    </select>
+    @foreach ($categories as $categorie)
+        <option value="{{ $categorie->id_categorie }}">{{ $categorie->libelle }}</option>
+    @endforeach
+    </select><br>
 
     <button type="submit">Déposer</button>
 </form>

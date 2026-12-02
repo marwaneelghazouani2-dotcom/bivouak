@@ -33,7 +33,10 @@ class AnnonceController extends Controller
     /** POST /partenaire/annonces — Déposer une annonce */
     public function enregistrer(Request $request): RedirectResponse
     {
-        // TODO : valider avec $request->validate([...]), traiter, puis rediriger
+        $request->validate([
+            'titre'   => 'required|string|max:150',
+            'prix_jour' => 'required|numeric|gt:0',
+        ]);
         return redirect()->route('accueil');
     }
 
