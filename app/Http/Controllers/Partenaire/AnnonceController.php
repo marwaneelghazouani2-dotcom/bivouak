@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Partenaire;
 
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\Photo;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -56,7 +57,17 @@ class AnnonceController extends Controller
         $donnees['id_partenaire']      = Auth::guard('partenaire')->id();
         $donnees['livraison_possible'] = $request->boolean('livraison_possible');
 
-        Annonce::create($donnees);
+        $annonce = Annonce::create($donnees);
+
+        foreach ($request->file('photos', []) as $i => $fichier) {
+            $chemin = $fichier->store('annonces', 'public');
+            Photo::create([
+                'id_annonce'     => $annonce->id_annonce,
+                'num_photo'      => $i + 1,
+                'url'            => $chemin,
+                'est_principale' => $i === 0,
+            ]);
+        }
 
         return redirect()->route('partenaire.annonces')->with('succes', 'Annonce déposée');
     }
