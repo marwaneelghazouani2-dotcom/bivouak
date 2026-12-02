@@ -21,3 +21,5 @@ Route::get('/client/reservations', [ReservationController::class, 'index'])->nam
 Route::post('/api/client/reservations/montant', [ReservationController::class, 'calculerMontant'])->name('api.client.reservations.montant')->middleware('auth:client');
 Route::post('/api/client/reservations', [ReservationController::class, 'enregistrer'])->name('api.client.reservations.enregistrer')->middleware('auth:client');
 Route::post('/api/client/reservations/{id}/annuler', [ReservationController::class, 'annuler'])->name('api.client.reservations.annuler')->middleware('auth:client');
+Route::get('/inscription/partenaire', [InscriptionController::class, 'formulairePartenaire'])->name('inscription.partenaire')->middleware('guest:client,partenaire,admin');
+Route::post('/inscription/partenaire', [InscriptionController::class, 'enregistrerPartenaire'])->name('inscription.partenaire.enregistrer')->middleware('guest:client,partenaire,admin');

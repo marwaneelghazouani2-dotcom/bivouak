@@ -25,5 +25,8 @@ class Client extends Authenticatable
 
     public const STATUT_ACTIF = 'actif';
     public const STATUT_BLOQUE = 'bloque';
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+       protected $fillable = [
+    'surnom', 'nom_complet', 'email', 'telephone', 'adresse',
+    'mot_de_passe_hash',   
+];
 }

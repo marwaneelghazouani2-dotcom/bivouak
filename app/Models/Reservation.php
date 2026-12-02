@@ -21,5 +21,24 @@ class Reservation extends Model
     public const STATUT_TERMINEE = 'Terminee';
     public const STATUT_REFUSEE = 'Refusee';
     public const STATUT_ANNULEE = 'Annulee';
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+        protected $fillable = [
+        'id_client',
+        'id_annonce',
+        'date_debut',
+        'date_fin',
+        'avec_livraison',
+        'frais_livraison',
+        'prix_jour_applique',
+        'statut',
+    ];
+
+    public function client()
+    {
+        return $this->belongsTo(Client::class, 'id_client', 'id_client');
+    }
+
+    public function annonce()
+    {
+        return $this->belongsTo(Annonce::class, 'id_annonce', 'id_annonce');
+    }
 }
