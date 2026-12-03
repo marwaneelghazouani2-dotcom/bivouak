@@ -17,44 +17,56 @@
     @csrf
 
     <label>Titre</label>
-    <input type="text" name="titre"><br>
+    <input type="text" name="titre" value="{{ old('titre') }}"><br>
+    @error('titre') <div>{{ $message }}</div> @enderror
 
     <label>Description</label>
-    <textarea name="description"></textarea><br>
+    <textarea name="description">{{ old('description') }}</textarea><br>
+    @error('description') <div>{{ $message }}</div> @enderror
 
     <label>Prix par jour</label>
-    <input type="number" step="0.01" name="prix_jour"><br>
+    <input type="number" step="0.01" name="prix_jour" value="{{ old('prix_jour') }}"><br>
+    @error('prix_jour') <div>{{ $message }}</div> @enderror
 
     <label>Ville</label>
-    <input type="text" name="ville"><br>
+    <input type="text" name="ville" value="{{ old('ville') }}"><br>
+    @error('ville') <div>{{ $message }}</div> @enderror
 
     <label>Latitude</label>
-    <input type="number" step="any" name="latitude"><br>
+    <input type="number" step="any" name="latitude" value="{{ old('latitude') }}"><br>
+    @error('latitude') <div>{{ $message }}</div> @enderror
 
     <label>Longitude</label>
-    <input type="number" step="any" name="longitude"><br>
+    <input type="number" step="any" name="longitude" value="{{ old('longitude') }}"><br>
+    @error('longitude') <div>{{ $message }}</div> @enderror
 
     <label>Disponible à partir du</label>
-    <input type="date" name="date_debut_dispo"><br>
+    <input type="date" name="date_debut_dispo" value="{{ old('date_debut_dispo') }}"><br>
+    @error('date_debut_dispo') <div>{{ $message }}</div> @enderror
 
     <label>Disponible jusqu'au</label>
-    <input type="date" name="date_fin_dispo"><br>
+    <input type="date" name="date_fin_dispo" value="{{ old('date_fin_dispo') }}"><br>
+    @error('date_fin_dispo') <div>{{ $message }}</div> @enderror
 
-    <input type="checkbox" value="1" name="livraison_possible"> <label>Livraison possible</label><br>
+    <input type="checkbox" value="1" name="livraison_possible" {{ old('livraison_possible') ? 'checked' : '' }}> <label>Livraison possible</label><br>
 
     <label>Zone de livraison</label>
-    <input type="text" name="zone_livraison"><br>
+    <input type="text" name="zone_livraison" value="{{ old('zone_livraison') }}"><br>
+    @error('zone_livraison') <div>{{ $message }}</div> @enderror
 
     <label>Tarif de livraison</label>
-    <input type="number" step="0.01" name="tarif_livraison"><br>
+    <input type="number" step="0.01" name="tarif_livraison" value="{{ old('tarif_livraison') }}"><br>
+    @error('tarif_livraison') <div>{{ $message }}</div> @enderror
 
     <label>Photos</label>
     <input type="file" name="photos[]" multiple><br>
+    @error('photos') <div>{{ $message }}</div> @enderror
+    @error('photos.*') <div>{{ $message }}</div> @enderror
 
     <label>Catégorie</label>
     <select name="id_categorie">
     @foreach ($categories as $categorie)
-        <option value="{{ $categorie->id_categorie }}">{{ $categorie->libelle }}</option>
+        <option value="{{ $categorie->id_categorie }}" {{ old('id_categorie') == $categorie->id_categorie ? 'selected' : '' }}>{{ $categorie->libelle }}</option>
     @endforeach
     </select><br>
 
