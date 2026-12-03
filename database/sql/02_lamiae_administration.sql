@@ -24,20 +24,6 @@ CREATE TABLE ACTION_MODERATION (
     FOREIGN KEY (id_admin) REFERENCES ADMINISTRATEUR(id_admin) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
-CREATE TABLE RECLAMATION (
-    id_reclamation INT AUTO_INCREMENT PRIMARY KEY,
-    auteur_type ENUM('client','partenaire') NOT NULL,
-    auteur_id INT NOT NULL,
-    objet VARCHAR(150) NOT NULL,
-    description TEXT NOT NULL,
-    statut ENUM('ouverte','en_cours','traitee') DEFAULT 'ouverte',
-    traitement TEXT,
-    id_admin INT,
-    date_creation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    date_traitement DATETIME,
-    FOREIGN KEY (id_admin) REFERENCES ADMINISTRATEUR(id_admin) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
 -- Catégories de départ (BF-51)
 
 INSERT INTO CATEGORIE (libelle, description) VALUES

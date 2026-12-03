@@ -15,16 +15,5 @@ class ActionModeration extends Model
     protected $primaryKey = 'id_action';
     public $timestamps = false;
 
-    protected $fillable = [
-        'id_admin',
-        'type_action',
-        'cible_type',
-        'cible_id',
-        'motif',
-    ];
-
-    public function administrateur()
-    {
-        return $this->belongsTo(Administrateur::class, 'id_admin', 'id_admin');
-    }
+    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
 }

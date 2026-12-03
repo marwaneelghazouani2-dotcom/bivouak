@@ -28,9 +28,6 @@ class RelanceEvaluationMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.relance-evaluation',
-            with: ['donnees' => $this->donnees],
-        );
+        return new Content(view: 'emails.relance-evaluation');
     }
 }

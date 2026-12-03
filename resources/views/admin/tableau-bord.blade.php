@@ -8,23 +8,6 @@
 @endpush
 
 @section('contenu')
-    <section class="admin-page" aria-labelledby="titre-dashboard">
-        <p class="admin-page__eyebrow">Administration · CU21</p>
-        <h1 id="titre-dashboard">{{ $titre }}</h1>
-
-        <div class="dashboard-cartes">
-            @foreach ($statistiques as $libelle => $valeur)
-                <article class="dashboard-carte">
-                    <strong>{{ $valeur }}</strong>
-                    <span>{{ ucfirst($libelle) }}</span>
-                </article>
-            @endforeach
-        </div>
-
-        <nav class="admin-raccourcis" aria-label="Accès rapides">
-            <a class="btn" href="{{ route('admin.categories') }}">Gérer les catégories</a>
-            <a class="btn" href="{{ route('admin.utilisateurs') }}">Gérer les utilisateurs</a>
-            <a class="btn" href="{{ route('admin.moderation') }}">Modérer</a>
-        </nav>
-    </section>
+    <h1>{{ $titre }}</h1>
+    <p class="a-faire">Page à réaliser : CU21 · BF-54.</p>
 @endsection

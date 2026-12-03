@@ -28,9 +28,6 @@ class FormulaireEvaluationMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.formulaire-evaluation',
-            with: ['donnees' => $this->donnees],
-        );
+        return new Content(view: 'emails.formulaire-evaluation');
     }
 }
