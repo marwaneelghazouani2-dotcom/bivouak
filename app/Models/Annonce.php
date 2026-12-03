@@ -18,5 +18,31 @@ class Annonce extends Model
     public const STATUT_ACTIVE = 'Active';
     public const STATUT_ARCHIVEE = 'Archivee';
     public const STATUT_SUPPRIMEE = 'Supprimee';
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+
+    protected $fillable = [
+        'id_partenaire',
+        'id_categorie',
+        'titre',
+        'description',
+        'prix_jour',
+        'ville',
+        'latitude',
+        'longitude',
+        'adresse_exacte',
+        'date_debut_dispo',
+        'date_fin_dispo',
+        'livraison_possible',
+        'zone_livraison',
+        'tarif_livraison',
+    ];
+    
+    public function partenaire()
+    {
+        return $this->belongsTo(Partenaire::class, 'id_partenaire', 'id_partenaire');
+    }
+    
+    public function photos()
+    {
+        return $this->hasMany(Photo::class, 'id_annonce', 'id_annonce');
+    }
 }
