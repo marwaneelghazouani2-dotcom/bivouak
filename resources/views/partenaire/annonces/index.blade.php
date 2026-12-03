@@ -5,6 +5,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/espaces.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/partenaire.css') }}">
 @endpush
 
 @push('scripts')
