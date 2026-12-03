@@ -12,18 +12,15 @@
     <script src="{{ asset('js/partenaire-annonces.js') }}"></script>
 @endpush
 
-<div class="page-partenaire">
-    <h1>{{ $titre }}</h1>
+@section('contenu')
+    <div class="page-partenaire">
+        <h1>{{ $titre }}</h1>
 
-    @foreach ($annonces as $annonce)
-        <div class="carte">
-            <strong>{{ $annonce->titre }}</strong><br>
-            {{ $annonce->ville }} · {{ $annonce->prix_jour }} MAD/jour
-         </div>
-    @endforeach
-</div>
-
-    @foreach ($annonces as $annonce)
-        <p>{{ $annonce->titre }} - {{ $annonce->ville }} - {{ $annonce->prix_jour }} MAD/jour</p>
-    @endforeach
+        @foreach ($annonces as $annonce)
+            <div class="carte">
+                <strong>{{ $annonce->titre }}</strong><br>
+                {{ $annonce->ville }} · {{ $annonce->prix_jour }} MAD/jour
+            </div>
+        @endforeach
+    </div>
 @endsection
