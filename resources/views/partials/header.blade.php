@@ -2,7 +2,7 @@
 <header class="site-header">
     <div class="container header-inner">
         <a class="logo" href="{{ route('accueil') }}">Bivouak</a>
-        <nav class="nav">
+        <nav class="nav" aria-label="Navigation principale">
             <a href="{{ route('recherche') }}">Explorer</a>
             @auth('client')
                 <a href="{{ route('client.reservations') }}">Mes réservations</a>
