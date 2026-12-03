@@ -16,5 +16,3 @@ Cocher, et noter le problème dans la PR si un test échoue.
 | [ ] | Sécurité : ouvrir /partenaire/annonces/<id d'un autre>/modifier → 403 | Prévu pour la bêta |
 
 Tests automatiques : `php artisan test --filter=Taha`
-
-Tests automatiques : `php artisan test --filter=Taha`
