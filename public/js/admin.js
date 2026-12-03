@@ -1,1 +1,92 @@
 // CU18 à CU21 · catégories, comptes, modération — Propriétaire : Lamiae
+
+document.addEventListener('DOMContentLoaded', () => {
+  const liste = document.querySelector('#liste-categories');
+  const formulaire = document.querySelector('#categorie-formulaire');
+  const form = document.querySelector('#form-categorie');
+  const titreFormulaire = document.querySelector('#categorie-formulaire-titre');
+  const idInput = document.querySelector('#categorie-id');
+  const libelleInput = document.querySelector('#categorie-libelle');
+  const descriptionInput = document.querySelector('#categorie-description');
+  const erreur = document.querySelector('#categorie-erreur');
+  const enregistrer = document.querySelector('#categorie-enregistrer');
+
+  if (!liste || !formulaire || !form) return;
+
+  function afficherErreur(message) {
+    erreur.textContent = message;
+    erreur.hidden = false;
+  }
+
+  function effacerErreur() {
+    erreur.textContent = '';
+    erreur.hidden = true;
+  }
+
+  function ouvrirAjout() {
+    effacerErreur();
+    titreFormulaire.textContent = 'Nouvelle catégorie';
+    idInput.value = '';
+    libelleInput.value = '';
+    descriptionInput.value = '';
+    formulaire.hidden = false;
+    libelleInput.focus();
+  }
+
+  function fermerFormulaire() {
+    formulaire.hidden = true;
+    effacerErreur();
+  }
+
+  document.querySelector('#bouton-ajouter-categorie')?.addEventListener('click', ouvrirAjout);
+  document.querySelector('#categorie-annuler')?.addEventListener('click', fermerFormulaire);
+
+  liste.addEventListener('click', (event) => {
+    const bouton = event.target.closest('button');
+    if (!bouton) return;
+
+    if (bouton.matches('.bouton-modifier')) {
+      const ligne = bouton.closest('.categorie-ligne');
+      effacerErreur();
+      titreFormulaire.textContent = 'Modifier la catégorie';
+      idInput.value = bouton.dataset.id;
+      libelleInput.value = ligne.querySelector('.categorie-libelle').textContent.trim();
+      descriptionInput.value = ligne.querySelector('.categorie-description')?.textContent.trim() || '';
+      formulaire.hidden = false;
+      libelleInput.focus();
+      return;
+    }
+
+    if (!bouton.matches('.bouton-supprimer') || !window.confirm('Supprimer définitivement cette catégorie ?')) return;
+
+    effacerErreur();
+    bouton.disabled = true;
+    api('POST', `api/admin/categories/${encodeURIComponent(bouton.dataset.id)}/supprimer`)
+      .then(() => window.location.reload())
+      .catch((result) => {
+        afficherErreur(result.data?.message || 'Impossible de supprimer la catégorie.');
+        bouton.disabled = false;
+      });
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    effacerErreur();
+    enregistrer.disabled = true;
+
+    const id = idInput.value;
+    const chemin = id ? `api/admin/categories/${encodeURIComponent(id)}` : 'api/admin/categories';
+    const body = {
+      libelle: libelleInput.value,
+      description: descriptionInput.value
+    };
+
+    api('POST', chemin, body)
+      .then(() => window.location.reload())
+      .catch((result) => {
+        const erreurs = result.data?.errors;
+        afficherErreur(erreurs ? Object.values(erreurs).flat().join(' ') : result.data?.message || 'Impossible d’enregistrer la catégorie.');
+        enregistrer.disabled = false;
+      });
+  });
+});
