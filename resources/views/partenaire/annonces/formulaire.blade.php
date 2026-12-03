@@ -69,6 +69,7 @@
         <option value="{{ $categorie->id_categorie }}" {{ old('id_categorie') == $categorie->id_categorie ? 'selected' : '' }}>{{ $categorie->libelle }}</option>
     @endforeach
     </select><br>
+    @error('id_categorie') <div>{{ $message }}</div> @enderror
 
     <button type="submit">Déposer</button>
 </form>
