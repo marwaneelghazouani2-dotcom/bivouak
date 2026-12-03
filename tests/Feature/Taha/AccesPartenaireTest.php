@@ -14,4 +14,14 @@ class AccesPartenaireTest extends TestCase
     {
         $this->get('/partenaire/annonces')->assertRedirect('/connexion');
     }
+
+    public function test_un_visiteur_ne_voit_pas_le_formulaire_de_depot(): void
+    {
+        $this->get('/partenaire/annonces/creer')->assertRedirect('/connexion');
+    }
+
+    public function test_un_visiteur_ne_peut_pas_deposer_une_annonce(): void
+    {
+        $this->post('/partenaire/annonces', ['titre' => 'Test'])->assertRedirect('/connexion');
+    }
 }

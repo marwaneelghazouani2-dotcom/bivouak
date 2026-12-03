@@ -1,0 +1,14 @@
+/* Pages partenaire : formulaires, listes, cartes. Propriétaire : Taha */
+.page-partenaire { max-width: 640px; margin: 0 auto; }
+.page-partenaire .champ { margin-bottom: 1rem; }
+.page-partenaire label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.page-partenaire input[type="text"],
+.page-partenaire input[type="number"],
+.page-partenaire input[type="date"],
+.page-partenaire textarea,
+.page-partenaire select { width: 100%; padding: .5rem; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+.page-partenaire .case { display: flex; align-items: center; gap: .5rem; }
+.page-partenaire .case label { margin: 0; }
+.page-partenaire button { background: var(--vert); color: #fff; border: 0; padding: .6rem 1.2rem; border-radius: 6px; cursor: pointer; }
+.page-partenaire .erreur { color: #b00020; font-size: .9rem; }
+.page-partenaire .carte { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }

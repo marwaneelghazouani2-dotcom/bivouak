@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Partenaire;
 
+use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\Photo;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
@@ -15,10 +18,13 @@ use Illuminate\View\View;
  */
 class AnnonceController extends Controller
 {
-    /** GET /partenaire/annonces — Mes annonces */
+        /** GET /partenaire/annonces — Mes annonces */
     public function index(): View
     {
-        return view('partenaire.annonces.index', ['titre' => 'Mes annonces']);
+        return view('partenaire.annonces.index', [
+            'titre' => 'Mes annonces',
+            'annonces' => Annonce::where('id_partenaire', Auth::guard('partenaire')->id())->get(),
+        ]);
     }
 
         /** GET /partenaire/annonces/creer — Déposer une annonce */
@@ -33,8 +39,37 @@ class AnnonceController extends Controller
     /** POST /partenaire/annonces — Déposer une annonce */
     public function enregistrer(Request $request): RedirectResponse
     {
-        // TODO : valider avec $request->validate([...]), traiter, puis rediriger
-        return redirect()->route('accueil');
+        $donnees = $request->validate([
+            'titre'            => 'required|string|max:150',
+            'prix_jour'        => 'required|numeric|gt:0',
+            'description'      => 'required|string',
+            'ville'            => 'required|string|max:100',
+            'latitude'         => 'required|numeric',
+            'longitude'        => 'required|numeric',
+            'date_debut_dispo' => 'required|date',
+            'date_fin_dispo'   => 'required|date|after_or_equal:date_debut_dispo',
+            'id_categorie'     => 'required|exists:CATEGORIE,id_categorie',
+            'zone_livraison'   => 'required_if:livraison_possible,1|nullable|string|max:255',
+            'tarif_livraison'  => 'required_if:livraison_possible,1|nullable|numeric|min:0',
+            'photos'           => 'nullable|array',
+            'photos.*'         => 'image|max:2048',
+        ]);
+        $donnees['id_partenaire']      = Auth::guard('partenaire')->id();
+        $donnees['livraison_possible'] = $request->boolean('livraison_possible');
+
+        $annonce = Annonce::create($donnees);
+
+        foreach ($request->file('photos', []) as $i => $fichier) {
+            $chemin = $fichier->store('annonces', 'public');
+            Photo::create([
+                'id_annonce'     => $annonce->id_annonce,
+                'num_photo'      => $i + 1,
+                'url'            => $chemin,
+                'est_principale' => $i === 0,
+            ]);
+        }
+
+        return redirect()->route('partenaire.annonces')->with('succes', 'Annonce déposée');
     }
 
     /** GET /partenaire/annonces/{id}/modifier — Modifier une annonce */
