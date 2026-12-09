@@ -7,7 +7,7 @@ if (blocMessagerie) {
   const espace = blocMessagerie.dataset.espace;            // 'client' ou 'partenaire'
   const zoneMessages = document.getElementById('messages');
   const formulaire = document.getElementById('form-message');
-  const champ = document.getElementById('contenu');
+  const champ = document.getElementById('message-contenu');
   const zoneErreur = document.getElementById('erreur-message');
   let conversationActive = null;
 

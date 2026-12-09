@@ -35,7 +35,7 @@
                     <p class="vide">Choisissez une conversation.</p>
                 </div>
                 <form id="form-message" hidden>
-                    <textarea id="contenu" name="contenu" maxlength="1000" required placeholder="Votre message"></textarea>
+                    <textarea id="message-contenu" name="contenu" maxlength="1000" required placeholder="Votre message"></textarea>
                     <p id="erreur-message" class="erreur" hidden></p>
                     <button type="submit" class="btn">Envoyer</button>
                 </form>
