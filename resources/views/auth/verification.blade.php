@@ -9,5 +9,19 @@
 
 @section('contenu')
     <h1>{{ $titre }}</h1>
-    <p class="a-faire">Page à réaliser : CU3 · BF-04, BF-50 · RG1, RG3.</p>
+    <p>Un code à 6 chiffres vient de vous être envoyé par email.</p>
+
+    @if ($errors->any())
+        <ul>
+            @foreach ($errors->all() as $erreur)
+                <li>{{ $erreur }}</li>
+            @endforeach
+        </ul>
+    @endif
+
+    <form method="POST" action="{{ route('connexion.code.verifier') }}">
+        @csrf
+        <input type="text" name="code" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres" required autofocus>
+        <button type="submit">Valider</button>
+    </form>
 @endsection

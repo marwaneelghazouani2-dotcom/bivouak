@@ -1,0 +1,18 @@
+/* Messagerie (CU5) — Propriétaire : Marouane. Couleurs : variables de style.css */
+.messagerie { display: grid; grid-template-columns: 260px 1fr; gap: 16px; min-height: 420px; }
+.conversations { list-style: none; margin: 0; padding: 0; border-right: 1px solid #ddd; }
+.conversation { display: block; width: 100%; text-align: left; padding: 12px; border: 0; border-bottom: 1px solid #eee;
+  background: #fff; cursor: pointer; font: inherit; }
+.conversation span { display: block; font-size: .85rem; color: #666; }
+.conversation.active { background: var(--vert-clair); }
+.fil { display: flex; flex-direction: column; gap: 12px; }
+.messages { flex: 1; max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; background: var(--beige); border-radius: 8px; }
+.message { max-width: 70%; padding: 8px 12px; border-radius: 12px; background: #fff; }
+.message.moi { align-self: flex-end; background: var(--vert); color: #fff; }
+.message p { margin: 0; }
+.message small { display: block; font-size: .75rem; opacity: .7; margin-top: 4px; }
+.vide { color: #666; }
+#form-message textarea { width: 100%; min-height: 70px; padding: 8px; font: inherit; }
+.erreur { color: var(--orange); margin: 4px 0; }
+@media (max-width: 700px) { .messagerie { grid-template-columns: 1fr; } }

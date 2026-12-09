@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/client/messages', [ClientMessagerieController::class, 'index'])->name('client.messages')->middleware('auth:client');
 Route::get('/api/client/conversations/{id}/messages', [ClientMessagerieController::class, 'messages'])->name('api.client.messages')->middleware('auth:client');
+Route::post('/api/client/conversations', [ClientMessagerieController::class, 'demarrer'])->name('api.client.conversations.demarrer')->middleware('auth:client');
 Route::post('/api/client/conversations/{id}/messages', [ClientMessagerieController::class, 'envoyer'])->name('api.client.messages.envoyer')->middleware('auth:client');
 Route::get('/partenaire/messages', [PartenaireMessagerieController::class, 'index'])->name('partenaire.messages')->middleware('auth:partenaire');
 Route::get('/api/partenaire/conversations/{id}/messages', [PartenaireMessagerieController::class, 'messages'])->name('api.partenaire.messages')->middleware('auth:partenaire');

@@ -10,10 +10,10 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     @stack('styles')
 </head>
-<body>
+<body class="@yield('body_class')">
     @include('partials.header')
 
-    <main class="container">
+    <main class="container main-content" id="contenu">
         @if (session('succes'))
             <p class="alerte alerte-succes">{{ session('succes') }}</p>
         @endif

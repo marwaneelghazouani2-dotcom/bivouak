@@ -15,5 +15,5 @@ class Categorie extends Model
     protected $primaryKey = 'id_categorie';
     public $timestamps = false;
 
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+    protected $fillable = ['libelle', 'description'];
 }

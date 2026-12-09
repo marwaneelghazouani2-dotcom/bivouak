@@ -12,6 +12,52 @@
 @endpush
 
 @section('contenu')
-    <h1>{{ $titre }}</h1>
-    <p class="a-faire">Page à réaliser : CU18 · BF-51.</p>
+    <section class="admin-page categorie-page" aria-labelledby="titre-categories">
+        <div class="categorie-entete">
+            <h1 id="titre-categories">{{ $titre }}</h1>
+            <button class="btn" type="button" id="bouton-ajouter-categorie">Ajouter une catégorie</button>
+        </div>
+
+        <p id="categorie-erreur" class="categorie-erreur" role="alert" aria-live="polite" hidden></p>
+
+        <div class="categorie-layout">
+            <aside class="categorie-formulaire" id="categorie-formulaire" hidden>
+                <h2 id="categorie-formulaire-titre">Nouvelle catégorie</h2>
+                <form id="form-categorie">
+                    @csrf
+                    <input type="hidden" id="categorie-id" value="">
+
+                    <label for="categorie-libelle">Libellé</label>
+                    <input id="categorie-libelle" name="libelle" type="text" maxlength="100" required>
+
+                    <label for="categorie-description">Description</label>
+                    <textarea id="categorie-description" name="description" rows="5"></textarea>
+
+                    <div class="categorie-formulaire__actions">
+                        <button class="btn" type="submit" id="categorie-enregistrer">Enregistrer</button>
+                        <button class="btn btn-secondaire" type="button" id="categorie-annuler">Annuler</button>
+                    </div>
+                </form>
+            </aside>
+
+            <div class="categorie-liste" id="liste-categories" aria-label="Catégories enregistrées">
+                @forelse ($categories as $categorie)
+                    <article class="categorie-ligne" data-id="{{ $categorie->id_categorie }}">
+                        <div>
+                            <h2 class="categorie-libelle">{{ $categorie->libelle }}</h2>
+                            @if ($categorie->description)
+                                <p class="categorie-description">{{ $categorie->description }}</p>
+                            @endif
+                        </div>
+                        <div class="categorie-actions">
+                            <button class="btn btn-secondaire bouton-modifier" type="button" data-id="{{ $categorie->id_categorie }}">Modifier</button>
+                            <button class="btn btn-danger bouton-supprimer" type="button" data-id="{{ $categorie->id_categorie }}">Supprimer</button>
+                        </div>
+                    </article>
+                @empty
+                    <p class="categorie-vide">Aucune catégorie enregistrée.</p>
+                @endforelse
+            </div>
+        </div>
+    </section>
 @endsection

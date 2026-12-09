@@ -45,7 +45,8 @@ CREATE TABLE ADMINISTRATEUR (
 -- Comptes de démonstration (mot de passe : motdepasse)
 
 INSERT INTO CLIENT (surnom, email, mot_de_passe_hash, nom_complet, telephone) VALUES
- ('Mehdi_L', 'mehdi@bivouak.test', '$2y$10$kF0B93/jyFH71XtpA4Zss.3rdM9Jk80SrDYLSSRrWlnsmzOdJHppi', 'Mehdi Client', '+212600000001');
+ ('Mehdi_L', 'mehdi@bivouak.test', '$2y$10$kF0B93/jyFH71XtpA4Zss.3rdM9Jk80SrDYLSSRrWlnsmzOdJHppi', 'Mehdi Client', '+212600000001'),
+ ('Sara_B', 'sara@bivouak.test', '$2y$10$kF0B93/jyFH71XtpA4Zss.3rdM9Jk80SrDYLSSRrWlnsmzOdJHppi', 'Sara Cliente', '+212600000003');
 
 INSERT INTO PARTENAIRE (surnom, email, mot_de_passe_hash, nom_complet, telephone) VALUES
  ('Youssef_A', 'youssef@bivouak.test', '$2y$10$kF0B93/jyFH71XtpA4Zss.3rdM9Jk80SrDYLSSRrWlnsmzOdJHppi', 'Youssef Partenaire', '+212600000002');

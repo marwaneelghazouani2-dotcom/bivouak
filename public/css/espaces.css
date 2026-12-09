@@ -1,2 +1,30 @@
 /* Styles communs aux espaces client, partenaire, admin et aux formulaires — Propriétaire : Lamiae.
    Utiliser les variables de style.css : var(--vert), var(--orange), var(--marron)… */
+
+.categorie-page { padding: 32px 0 16px; }
+.categorie-entete { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 24px; }
+.categorie-entete h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.25rem); }
+.categorie-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.categorie-formulaire { padding: 20px; background: var(--beige); border-radius: 12px; }
+.categorie-formulaire h2 { margin-top: 0; }
+.categorie-formulaire form { display: grid; gap: 10px; }
+.categorie-formulaire input, .categorie-formulaire textarea { width: 100%; border: 1px solid #bbb; border-radius: 8px; padding: 10px 12px; font: inherit; }
+.categorie-formulaire textarea { resize: vertical; }
+.categorie-formulaire input:focus-visible, .categorie-formulaire textarea:focus-visible { outline: 3px solid rgba(196, 80, 27, .35); outline-offset: 2px; }
+.categorie-formulaire__actions, .categorie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.categorie-formulaire__actions { margin-top: 8px; }
+.categorie-liste { border: 1px solid #ddd; border-radius: 12px; overflow: hidden; }
+.categorie-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px; border-bottom: 1px solid #eee; }
+.categorie-ligne:last-child { border-bottom: 0; }
+.categorie-ligne h2 { margin: 0; color: var(--vert); font-size: 1.15rem; }
+.categorie-description { margin: 6px 0 0; color: #536159; }
+.categorie-vide { padding: 16px; margin: 0; }
+.categorie-erreur { margin: 0 0 16px; padding: 12px 16px; border-radius: 8px; background: #fbe9e5; color: #8a2818; }
+.categorie-actions .btn-danger { background: #a83d32; }
+.categorie-actions button:disabled, .categorie-formulaire button:disabled { cursor: wait; opacity: .65; }
+
+@media (max-width: 760px) {
+  .categorie-entete { align-items: stretch; flex-direction: column; }
+  .categorie-layout { grid-template-columns: 1fr; }
+  .categorie-ligne { grid-template-columns: 1fr; }
+}
