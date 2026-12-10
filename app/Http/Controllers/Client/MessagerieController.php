@@ -7,6 +7,7 @@ use App\Models\Annonce;
 use App\Models\Conversation;
 use App\Models\Message;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -31,6 +32,12 @@ class MessagerieController extends MessagerieBaseController
     protected function vue(): string
     {
         return 'client.messagerie';
+    }
+
+    /** Le client connecté. */
+    protected function compte(): Model
+    {
+        return auth('client')->user();
     }
 
     /**
