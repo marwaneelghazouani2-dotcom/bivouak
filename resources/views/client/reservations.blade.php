@@ -23,7 +23,7 @@
     <button type="submit">Réserver</button>
 </form>
 <p id="resultat" role="status"></p>
-<p id="resultat" role="status"></p>
+
 
 <h2>Mes réservations</h2>
 @forelse ($reservations as $r)
@@ -101,9 +101,11 @@ form.avec_livraison.addEventListener('change', majMontant);
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  const bouton = form.querySelector('button[type="submit"]');
+  bouton.disabled = true;                 // un seul envoi, même si on clique plusieurs fois
   api('POST', 'api/client/reservations', lireFormulaire())
     .then(() => window.location.reload())
-    .catch(afficherErreur);
+    .catch(err => { bouton.disabled = false; afficherErreur(err); });
 });
 
 document.querySelectorAll('.btn-annuler').forEach(btn => {
