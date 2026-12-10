@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Lina;
 
+use App\Models\Client;
+use App\Models\Favori;
+use App\Models\Partenaire;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 /**
@@ -10,6 +14,8 @@ use Tests\TestCase;
  */
 class PagesPubliquesTest extends TestCase
 {
+    use DatabaseTransactions;
+
     public function test_l_accueil_et_la_recherche_s_affichent(): void
     {
         $this->get('/')->assertOk();
@@ -34,5 +40,54 @@ class PagesPubliquesTest extends TestCase
     public function test_une_date_de_debut_seule_est_refusee(): void
     {
         $this->getJson('/api/annonces?date_debut=2026-12-10')->assertStatus(422);
+    }
+
+    public function test_la_fiche_et_l_api_des_dates_s_affichent(): void
+    {
+        $this->get('/annonces/1')
+            ->assertOk()
+            ->assertSee('Tente 4 places Quechua')
+            ->assertDontSee('adresse_exacte');
+
+        $this->getJson('/api/annonces/1/disponibilites')
+            ->assertOk()
+            ->assertJsonStructure([
+                'ok',
+                'date_debut_dispo',
+                'date_fin_dispo',
+                'dates_disponibles',
+                'periodes_indisponibles',
+            ]);
+    }
+
+    public function test_un_favori_peut_etre_ajoute_puis_retiré(): void
+    {
+        $client = Client::where('email', 'mehdi@bivouak.test')->firstOrFail();
+        Favori::where('id_client', $client->id_client)
+            ->where('id_annonce', 1)
+            ->delete();
+
+        $this->actingAs($client, 'client')
+            ->postJson('/api/client/favoris/1')
+            ->assertOk()
+            ->assertJson(['ok' => true, 'favori' => true]);
+
+        $this->postJson('/api/client/favoris/1')
+            ->assertOk()
+            ->assertJson(['ok' => true, 'favori' => false]);
+    }
+
+    public function test_le_tableau_de_bord_et_le_profil_s_affichent(): void
+    {
+        $partenaire = Partenaire::where('email', 'youssef@bivouak.test')->firstOrFail();
+
+        $this->actingAs($partenaire, 'partenaire')
+            ->get('/partenaire')
+            ->assertOk()
+            ->assertSee('Espace partenaire');
+
+        $this->get('/partenaire/profil')
+            ->assertOk()
+            ->assertSee($partenaire->nom_complet);
     }
 }

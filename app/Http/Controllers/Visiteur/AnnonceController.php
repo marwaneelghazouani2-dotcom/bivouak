@@ -3,8 +3,13 @@
 namespace App\Http\Controllers\Visiteur;
 
 use App\Http\Controllers\Controller;
+use App\Models\Annonce;
+use App\Models\Categorie;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -16,13 +21,97 @@ class AnnonceController extends Controller
     /** GET /annonces/{id} — Détail d'une annonce */
     public function afficher(string $id): View
     {
-        return view('visiteur.annonce', ['titre' => 'Détail d\'une annonce']);
+        $annonce = Annonce::from('V_ANNONCE_VISIBLE')
+            ->where('id_annonce', $id)
+            ->with(['photos', 'partenaire'])
+            ->firstOrFail();
+
+        return view('visiteur.annonce', [
+            'titre'     => $annonce->titre,
+            'annonce'   => $annonce,
+            'photos'    => $annonce->photos,
+            'categorie' => Categorie::find($annonce->id_categorie),
+        ]);
     }
 
     /** GET /api/annonces/{id}/disponibilites — Dates disponibles */
     public function disponibilites(Request $request, string $id): JsonResponse
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Dates disponibles (CU1)'], 501);
+        $donnees = $request->validate([
+            'date_debut' => 'nullable|date|required_with:date_fin',
+            'date_fin'   => 'nullable|date|required_with:date_debut|after_or_equal:date_debut',
+        ]);
+
+        $annonce = Annonce::from('V_ANNONCE_VISIBLE')
+            ->where('id_annonce', $id)
+            ->firstOrFail();
+
+        $debut = Carbon::parse($donnees['date_debut'] ?? $annonce->date_debut_dispo);
+        $fin = Carbon::parse($donnees['date_fin'] ?? $annonce->date_fin_dispo);
+        $debutAnnonce = Carbon::parse($annonce->date_debut_dispo);
+        $finAnnonce = Carbon::parse($annonce->date_fin_dispo);
+
+        if ($debut->lt($debutAnnonce) || $fin->gt($finAnnonce)) {
+            return response()->json([
+                'message' => 'La période demandée dépasse les dates de disponibilité.',
+                'errors'  => [
+                    'date_debut' => ['La période doit rester dans les dates de disponibilité de l’annonce.'],
+                ],
+            ], 422);
+        }
+
+        $periodesBloquees = DB::table('PERIODE_INDISPONIBLE')
+            ->where('id_annonce', $annonce->id_annonce)
+            ->where('date_debut', '<=', $fin->toDateString())
+            ->where('date_fin', '>=', $debut->toDateString())
+            ->select(['date_debut', 'date_fin', 'motif'])
+            ->get()
+            ->map(fn ($periode) => [
+                'date_debut' => $periode->date_debut,
+                'date_fin'   => $periode->date_fin,
+                'motif'      => $periode->motif,
+            ])
+            ->all();
+
+        $reservations = DB::table('RESERVATION')
+            ->where('id_annonce', $annonce->id_annonce)
+            ->whereIn('statut', ['En attente', 'Confirmee', 'En cours', 'Terminee'])
+            ->where('date_debut', '<=', $fin->toDateString())
+            ->where('date_fin', '>=', $debut->toDateString())
+            ->select(['date_debut', 'date_fin'])
+            ->get()
+            ->map(fn ($reservation) => [
+                'date_debut' => $reservation->date_debut,
+                'date_fin'   => $reservation->date_fin,
+                'motif'      => 'Réservation',
+            ])
+            ->all();
+
+        $periodesIndisponibles = collect([...$periodesBloquees, ...$reservations])
+            ->sortBy('date_debut')
+            ->values()
+            ->all();
+
+        $datesDisponibles = [];
+        foreach (CarbonPeriod::create($debut, $fin) as $date) {
+            $jour = $date->toDateString();
+            $indisponible = collect($periodesIndisponibles)->contains(
+                fn ($periode) => $jour >= $periode['date_debut'] && $jour <= $periode['date_fin']
+            );
+
+            if (!$indisponible) {
+                $datesDisponibles[] = $jour;
+            }
+        }
+
+        return response()->json([
+            'ok'                     => true,
+            'date_debut_dispo'       => $annonce->date_debut_dispo,
+            'date_fin_dispo'         => $annonce->date_fin_dispo,
+            'date_debut'             => $debut->toDateString(),
+            'date_fin'               => $fin->toDateString(),
+            'dates_disponibles'      => $datesDisponibles,
+            'periodes_indisponibles' => $periodesIndisponibles,
+        ]);
     }
 }

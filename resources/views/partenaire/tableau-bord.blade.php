@@ -8,6 +8,37 @@
 @endpush
 
 @section('contenu')
-    <h1>{{ $titre }}</h1>
-    <p class="a-faire">Page à réaliser : BF-26.</p>
+    <div class="page-partenaire">
+        <h1>{{ $titre }}</h1>
+
+        <section class="grille" aria-label="Chiffres du partenaire">
+            <article class="carte"><strong>{{ $chiffres['annonces'] }}</strong><br>Annonces</article>
+            <article class="carte"><strong>{{ $chiffres['annonces_actives'] }}</strong><br>Annonces actives</article>
+            <article class="carte"><strong>{{ $chiffres['reservations'] }}</strong><br>Réservations</article>
+            <article class="carte"><strong>{{ $chiffres['reservations_attente'] }}</strong><br>Demandes en attente</article>
+            <article class="carte"><strong>{{ $chiffres['reservations_terminees'] }}</strong><br>Locations terminées</article>
+        </section>
+
+        <h2>Mes annonces</h2>
+        @forelse ($annonces as $annonce)
+            <article class="carte">
+                <strong>{{ $annonce->titre }}</strong>
+                · {{ $annonce->ville }}
+                · {{ $annonce->statut }}
+            </article>
+        @empty
+            <p>Vous n'avez pas encore publié d'annonce.</p>
+        @endforelse
+
+        <h2>Dernières réservations</h2>
+        @forelse ($reservations as $reservation)
+            <article class="carte">
+                Réservation #{{ $reservation->id_reservation }}
+                · {{ $reservation->date_debut }} au {{ $reservation->date_fin }}
+                · {{ $reservation->statut }}
+            </article>
+        @empty
+            <p>Aucune réservation pour le moment.</p>
+        @endforelse
+    </div>
 @endsection
