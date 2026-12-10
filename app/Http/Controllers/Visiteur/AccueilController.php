@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Visiteur;
 
 use App\Http\Controllers\Controller;
+use App\Models\Annonce;
 use Illuminate\View\View;
 
 /**
@@ -14,6 +15,15 @@ class AccueilController extends Controller
     /** GET / — Accueil */
     public function index(): View
     {
-        return view('visiteur.accueil', ['titre' => 'Accueil']);
+        $annonces = Annonce::from('V_ANNONCE_PREMIUM_ACTIVE')
+            ->with('photos')
+            ->orderByDesc('premium_jusqu_au')
+            ->limit(6)
+            ->get();
+
+        return view('visiteur.accueil', [
+            'titre'    => 'Accueil',
+            'annonces' => $annonces,
+        ]);
     }
 }

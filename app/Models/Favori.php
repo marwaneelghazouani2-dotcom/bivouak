@@ -17,5 +17,15 @@ class Favori extends Model
     public $incrementing = false;
     public $timestamps = false;
 
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+    protected $fillable = ['id_client', 'id_annonce'];
+
+    public function client()
+    {
+        return $this->belongsTo(Client::class, 'id_client', 'id_client');
+    }
+
+    public function annonce()
+    {
+        return $this->belongsTo(Annonce::class, 'id_annonce', 'id_annonce');
+    }
 }
