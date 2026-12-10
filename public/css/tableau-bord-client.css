@@ -1,0 +1,197 @@
+/* Tableau de bord du client — inspiré des cartes topographiques et des crêtes au soleil couchant
+   Propriétaire : Marouane. Couleurs de la charte : variables de style.css */
+
+/* ---------- La page entière : aucun fond blanc, la carte va d'un bord à l'autre ---------- */
+body.page-tdb {
+  overflow-x: clip;                /* la carte pleine largeur ne doit pas créer de défilement horizontal */
+  background: #A9B19C url('../img/tableau-bord/topo-clair.svg') 0 0 / 600px auto repeat fixed;
+}
+body.page-tdb .main-content { padding-block: 0 56px; }
+body.page-tdb .site-header { border-bottom: 0; }
+body.page-tdb .site-footer { margin-top: 0; }
+.tdb {
+  --foret: #1B2A1A;          /* fond de carte sombre */
+  --courbe: #E8E2C4;         /* lignes de niveau */
+  --sauge: #A9B19C;          /* fond clair */
+  --sauge-fonce: #6F7B63;
+  --ambre: #C8955A;          /* lumière dorée sur les crêtes */
+  --brume: #EFEBE0;
+  display: grid;
+  gap: 36px;
+}
+
+/* ---------- La carte (en-tête) ---------- */
+.tdb-carte {
+  position: relative;
+  overflow: hidden;
+  margin-inline: calc(50% - 50vw);  /* sort du conteneur : pleine largeur, sans coins */
+  padding: 64px calc(50vw - 50%) 200px;   /* le texte reste aligné sur le reste de la page */
+  color: var(--brume);
+  background: var(--foret) url('../img/tableau-bord/topo-sombre.svg') center / cover no-repeat;
+}
+.tdb-carte::after {                /* colline au premier plan, de la couleur de la page : la carte se fond dedans */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 56px;
+  background: #A9B19C url('../img/tableau-bord/topo-clair.svg') 0 0 / 600px auto repeat fixed;
+  clip-path: polygon(0 70%, 7% 52%, 15% 64%, 24% 38%, 33% 58%, 43% 44%, 52% 66%, 61% 40%, 70% 60%, 79% 30%,
+    88% 54%, 95% 42%, 100% 50%, 100% 100%, 0 100%);
+}
+.tdb-carte::before {               /* voile pour garder le texte lisible */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgb(27 42 26 / 92%) 0%, rgb(27 42 26 / 70%) 45%, rgb(27 42 26 / 30%) 100%);
+}
+.tdb-carte > * { position: relative; }
+.tdb-coordonnees {
+  margin: 0 0 10px;
+  font: 600 .78rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ambre);
+}
+.tdb-carte h1 { margin: 0; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.05; letter-spacing: -.02em; }
+.tdb-sous-titre { margin: 8px 0 28px; max-width: 46ch; color: rgb(239 235 224 / 80%); }
+
+.tdb-prochaine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 24px;
+  max-width: 620px;
+  padding: 20px 22px;
+  border: 1px solid rgb(232 226 196 / 25%);
+  border-radius: 14px;
+  background: rgb(27 42 26 / 55%);
+  backdrop-filter: blur(6px);
+}
+.tdb-etiquette {
+  grid-column: 1 / -1;
+  font: 600 .72rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgb(239 235 224 / 65%);
+}
+.tdb-prochaine--vide { grid-template-columns: 1fr; max-width: 480px; }
+.tdb-prochaine h2 { margin: 4px 0 0; font-size: 1.35rem; color: var(--blanc); }
+.tdb-prochaine p { margin: 0; color: rgb(239 235 224 / 85%); }
+.tdb-decompte {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: center;
+  text-align: right;
+  font: 800 2.4rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ambre);
+}
+.tdb-decompte small { display: block; margin-top: 4px; font: 600 .7rem/1 system-ui, sans-serif; letter-spacing: .1em;
+  text-transform: uppercase; color: rgb(239 235 224 / 65%); }
+.tdb-prochaine__bas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+.tdb-lien-clair { color: var(--courbe); font-weight: 600; }
+.tdb-lien-clair:hover { color: var(--ambre); }
+
+/* Crête de montagne en bas de la carte */
+.tdb-crete { position: absolute; left: 0; right: 0; bottom: 30px; width: 100%; height: 170px; display: block; pointer-events: none; }
+
+/* ---------- Statuts ---------- */
+.statut { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.statut--en-attente { background: #F3E3C8; color: #7A4B2A; }
+.statut--confirmee { background: #DCEADF; color: var(--vert); }
+.statut--en-cours { background: var(--ambre); color: #2B1D10; }
+
+/* ---------- Les relevés (compteurs) ---------- */
+.tdb-releves { padding: 0; }       /* posé directement sur le fond topo de la page */
+.tdb-releves h2, .tdb-panneau h2 { margin: 0 0 16px; font-size: 1.1rem; color: var(--foret); }
+.tdb-releves h2 { font: 700 .8rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .16em;
+  text-transform: uppercase; }
+.tdb-balises { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.balise {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 18px 18px 16px;
+  border-radius: 14px;
+  background: rgb(244 239 230 / 92%);
+  color: var(--foret);
+  text-decoration: none;
+  box-shadow: 0 2px 0 rgb(27 42 26 / 12%);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.balise:hover, .balise:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 20px rgb(27 42 26 / 18%); }
+.balise__repere { font: 600 .68rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em;
+  color: var(--sauge-fonce); }
+.balise__valeur { font: 800 2.2rem/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--vert); }
+.balise__libelle { font-weight: 600; }
+.balise--alerte .balise__valeur { color: var(--orange); }
+.balise--alerte::after {           /* petit point orange : il y a du nouveau */
+  content: '';
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 4px rgb(196 80 27 / 18%);
+}
+
+/* ---------- Panneaux du bas ---------- */
+.tdb-grille { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; }
+.tdb-panneau { padding: 22px 24px; border-radius: 18px; background: rgb(244 239 230 / 94%);
+  box-shadow: 0 2px 0 rgb(27 42 26 / 12%); }
+.tdb-sorties { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tdb-sortie {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 55%);
+}
+.tdb-sortie__date { min-width: 56px; padding: 6px 8px; border-radius: 10px; background: var(--foret); color: var(--courbe);
+  text-align: center; font: 700 1.1rem/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.tdb-sortie__date small { display: block; font: 600 .66rem/1.2 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.tdb-sortie strong { display: block; color: var(--vert); }
+.tdb-sortie div span { font-size: .88rem; color: #5b6660; }
+.tdb-vide { margin: 0; color: #5b6660; }
+
+.tdb-raccourcis { display: grid; gap: 8px; }
+.tdb-raccourci {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid rgb(27 42 26 / 14%);
+  border-radius: 12px;
+  color: var(--texte);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tdb-raccourci::after { content: '→'; color: var(--orange); transition: transform .15s ease; }
+.tdb-raccourci:hover { border-color: var(--vert); background: var(--vert-clair); }
+.tdb-raccourci:hover::after { transform: translateX(4px); }
+
+@media (max-width: 800px) {
+  .tdb-carte { padding-top: 36px; padding-bottom: 160px; }
+  .tdb-crete { height: 120px; bottom: 24px; }
+  .tdb-carte::after { height: 40px; }
+  .tdb-prochaine { grid-template-columns: 1fr; }
+  .tdb-decompte { grid-column: 1; grid-row: auto; text-align: left; }
+  .tdb-grille { grid-template-columns: 1fr; }
+  .tdb-balises { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .balise { padding: 14px; }
+  .balise__valeur { font-size: 1.8rem; }
+  .tdb-sortie { grid-template-columns: auto minmax(0, 1fr); }
+  .tdb-sortie .statut { grid-column: 2; justify-self: start; }
+  .tdb-coordonnees { letter-spacing: .08em; }
+}
+/* Sur téléphone, « fixed » n'est pas toujours pris en charge : fond uni, sans coupure */
+@media (max-width: 800px), (hover: none) {
+  body.page-tdb, .tdb-carte::after { background-image: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balise, .tdb-raccourci::after { transition: none; }
+}
