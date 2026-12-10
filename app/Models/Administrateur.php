@@ -21,7 +21,8 @@ class Administrateur extends Authenticatable
     // Pas de colonne « remember_token » : la case « Se souvenir de moi » est désactivée
     protected $rememberTokenName = '';
 
-    protected $hidden = ['mot_de_passe_hash', 'secret_2fa'];
+    // Les comptes administrateur sont créés par le script SQL : seuls ces champs sont modifiables
+    protected $fillable = ['email', 'mot_de_passe_hash', 'nom_complet'];
 
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+    protected $hidden = ['mot_de_passe_hash', 'secret_2fa'];
 }
