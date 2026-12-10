@@ -9,7 +9,13 @@ if (blocMessagerie) {
   const formulaire = document.getElementById('form-message');
   const champ = document.getElementById('message-contenu');
   const zoneErreur = document.getElementById('erreur-message');
+  const boutonEnvoyer = document.getElementById('bouton-envoyer');
+  const compteur = document.getElementById('compteur');
+  const enteteAvec = document.getElementById('fil-avec');
+  const enteteTitre = document.getElementById('fil-titre');
+  const lienAnnonce = document.getElementById('fil-lien');
   let conversationActive = null;
+  let dernierNumero = 0;                                    // pour ne redessiner que s'il y a du nouveau
 
   // Envoie une requête AJAX et appelle traiter(statut, réponse JSON) quand la réponse est arrivée
   function requete(methode, url, donnees, traiter) {
@@ -34,8 +40,31 @@ if (blocMessagerie) {
     return 'api/' + espace + '/conversations/' + conversationActive + '/messages';
   }
 
+  // « 2026-12-09 14:07:00 » -> { jour: '2026-12-09', heure: '14:07' }
+  function decouperDate(texte) {
+    const valeur = String(texte).replace('T', ' ');
+    return { jour: valeur.slice(0, 10), heure: valeur.slice(11, 16) };
+  }
+
+  // Libellé d'un jour : « Aujourd'hui », « Hier » ou « 09/12/2026 »
+  function libelleJour(jour) {
+    const aujourdHui = new Date();
+    const hier = new Date(Date.now() - 86400000);
+    const format = function (d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    };
+    if (jour === format(aujourdHui)) return "Aujourd'hui";
+    if (jour === format(hier)) return 'Hier';
+    return jour.slice(8, 10) + '/' + jour.slice(5, 7) + '/' + jour.slice(0, 4);
+  }
+
   // Affiche les messages. textContent (et jamais innerHTML) : le texte n'est pas interprété → pas de XSS
   function afficherMessages(messages, moi) {
+    const numero = messages.length ? messages[messages.length - 1].num_message : 0;
+    if (numero === dernierNumero && zoneMessages.dataset.charge === '1') return;   // rien de nouveau
+    dernierNumero = numero;
+    zoneMessages.dataset.charge = '1';
+
     zoneMessages.textContent = '';
     if (messages.length === 0) {
       const vide = document.createElement('p');
@@ -44,15 +73,25 @@ if (blocMessagerie) {
       zoneMessages.appendChild(vide);
       return;
     }
+
+    let jourPrecedent = '';
     messages.forEach(function (m) {
+      const date = decouperDate(m.date_envoi);
+      if (date.jour !== jourPrecedent) {                    // nouveau jour : un séparateur
+        const separateur = document.createElement('p');
+        separateur.className = 'separateur-jour';
+        separateur.textContent = libelleJour(date.jour);
+        zoneMessages.appendChild(separateur);
+        jourPrecedent = date.jour;
+      }
       const bulle = document.createElement('div');
       bulle.className = 'message' + (m.expediteur_type === moi ? ' moi' : '');
       const texte = document.createElement('p');
       texte.textContent = m.contenu;
-      const date = document.createElement('small');
-      date.textContent = String(m.date_envoi).slice(0, 16);
+      const heure = document.createElement('small');
+      heure.textContent = date.heure;
       bulle.appendChild(texte);
-      bulle.appendChild(date);
+      bulle.appendChild(heure);
       zoneMessages.appendChild(bulle);
     });
     zoneMessages.scrollTop = zoneMessages.scrollHeight;    // descendre au dernier message
@@ -71,10 +110,21 @@ if (blocMessagerie) {
   function ouvrirConversation(bouton) {
     document.querySelectorAll('.conversation').forEach(function (b) { b.classList.remove('active'); });
     bouton.classList.add('active');
+    const badge = bouton.querySelector('.badge-non-lus');
+    if (badge) badge.remove();                              // les messages vont être marqués comme lus
+
     conversationActive = bouton.dataset.id;
+    dernierNumero = 0;
+    zoneMessages.dataset.charge = '0';
+    enteteAvec.textContent = bouton.dataset.avec;
+    enteteTitre.textContent = bouton.dataset.titre;
+    lienAnnonce.href = bouton.dataset.lien;
+    lienAnnonce.hidden = false;
+
     formulaire.hidden = false;
     zoneErreur.hidden = true;
     chargerMessages();
+    champ.focus();
   }
 
   // Clic sur une conversation
@@ -82,26 +132,47 @@ if (blocMessagerie) {
     bouton.addEventListener('click', function () { ouvrirConversation(bouton); });
   });
 
+  // Compteur de caractères
+  champ.addEventListener('input', function () {
+    compteur.textContent = champ.value.length;
+  });
+
+  // Entrée = envoyer, Maj + Entrée = aller à la ligne
+  champ.addEventListener('keydown', function (evenement) {
+    if (evenement.key === 'Enter' && !evenement.shiftKey) {
+      evenement.preventDefault();
+      formulaire.requestSubmit();
+    }
+  });
+
+  function afficherErreur(texte) {
+    zoneErreur.textContent = texte;
+    zoneErreur.hidden = false;
+  }
+
   // Envoi d'un message sans recharger la page
   formulaire.addEventListener('submit', function (evenement) {
     evenement.preventDefault();
+    if (champ.value.trim() === '' || boutonEnvoyer.disabled) return;
     zoneErreur.hidden = true;
+    boutonEnvoyer.disabled = true;                          // un seul envoi à la fois
+    boutonEnvoyer.textContent = 'Envoi…';
+
     requete('POST', urlMessages(), { contenu: champ.value }, function (statut, reponse) {
+      boutonEnvoyer.disabled = false;
+      boutonEnvoyer.textContent = 'Envoyer';
       if (statut === 201) {
         champ.value = '';
+        compteur.textContent = '0';
         chargerMessages();
       } else if (statut === 429) {
-        zoneErreur.textContent = 'Trop de messages envoyés. Patientez une minute.';
-        zoneErreur.hidden = false;
+        afficherErreur('Trop de messages envoyés. Patientez une minute.');
       } else if (reponse && reponse.erreur) {
-        zoneErreur.textContent = reponse.erreur;            // compte bloqué, annonce archivée, envoi suspendu
-        zoneErreur.hidden = false;
+        afficherErreur(reponse.erreur);                     // compte bloqué, annonce archivée, envoi suspendu
       } else if (statut === 422 && reponse && reponse.errors) {
-        zoneErreur.textContent = reponse.errors.contenu[0];  // RG15 : coordonnées, lien ou autre application
-        zoneErreur.hidden = false;
+        afficherErreur(reponse.errors.contenu[0]);          // RG15 : coordonnées, lien ou autre application
       } else {
-        zoneErreur.textContent = 'Envoi impossible (erreur ' + statut + ').';
-        zoneErreur.hidden = false;
+        afficherErreur('Envoi impossible (erreur ' + statut + ').');
       }
     });
   });
@@ -111,7 +182,7 @@ if (blocMessagerie) {
     || document.querySelector('.conversation');
   if (aOuvrir) ouvrirConversation(aOuvrir);
 
-  // Nouveaux messages de l'autre personne : on recharge toutes les 5 secondes
+  // Nouveaux messages de l'autre personne : on vérifie toutes les 5 secondes
   setInterval(function () {
     if (conversationActive && !document.hidden) chargerMessages();
   }, 5000);

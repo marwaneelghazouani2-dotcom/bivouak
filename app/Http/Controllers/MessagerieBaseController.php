@@ -36,8 +36,14 @@ abstract class MessagerieBaseController extends Controller
     /** GET /…/messages — page avec la liste des conversations */
     public function index(): View
     {
+        $moi = $this->expediteur();
+
         $conversations = $this->conversationsAutorisees()
-            ->with(['annonce', 'client'])          // charge l'annonce et le client en une seule requête
+            ->with(['annonce.partenaire', 'client'])   // charge l'annonce, son partenaire et le client en une fois
+            ->withCount(['messages as non_lus' => function (Builder $requete) use ($moi) {
+                // nombre de messages de l'autre personne pas encore lus (badge dans la liste)
+                $requete->where('lu', false)->where('expediteur_type', '<>', $moi);
+            }])
             ->orderByDesc('date_creation')
             ->get();
 
