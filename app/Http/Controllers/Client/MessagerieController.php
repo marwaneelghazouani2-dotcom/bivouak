@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Models\Client;
 
 /**
  * Messagerie côté client — CU5 · BF-11, BF-40 · RG15
@@ -37,7 +38,7 @@ class MessagerieController extends MessagerieBaseController
     /** Le client connecté. */
     protected function compte(): Model
     {
-        return auth('client')->user();
+        return Client::findOrFail(auth('client')->id());
     }
 
     /**

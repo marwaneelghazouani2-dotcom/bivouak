@@ -90,8 +90,14 @@ if (blocMessagerie) {
       if (statut === 201) {
         champ.value = '';
         chargerMessages();
+      } else if (statut === 429) {
+        zoneErreur.textContent = 'Trop de messages envoyés. Patientez une minute.';
+        zoneErreur.hidden = false;
+      } else if (reponse && reponse.erreur) {
+        zoneErreur.textContent = reponse.erreur;            // compte bloqué, annonce archivée, envoi suspendu
+        zoneErreur.hidden = false;
       } else if (statut === 422 && reponse && reponse.errors) {
-        zoneErreur.textContent = reponse.errors.contenu[0];  // ex. : RG15, email ou téléphone refusé
+        zoneErreur.textContent = reponse.errors.contenu[0];  // RG15 : coordonnées, lien ou autre application
         zoneErreur.hidden = false;
       } else {
         zoneErreur.textContent = 'Envoi impossible (erreur ' + statut + ').';
