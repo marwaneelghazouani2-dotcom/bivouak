@@ -7,6 +7,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use App\Services\DeuxFacteurs;
 use App\Models\Administrateur;
@@ -30,14 +32,21 @@ class ConnexionController extends Controller
     }
 
     /** POST /connexion — Se connecter */
-       /** POST /connexion */
-        /** POST /connexion */
     public function verifier(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'email'        => 'required|email',
             'mot_de_passe' => 'required|string',
         ]);
+
+        // Limite de tentatives : 5 essais ratés par email et par adresse IP, puis 15 minutes d'attente
+        $cle = 'connexion:' . Str::lower($data['email']) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($cle, 5)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($cle) / 60);
+            return back()
+                ->withErrors(['email' => "Trop de tentatives. Réessayez dans $minutes minute(s)."])
+                ->withInput($request->only('email'));
+        }
 
         foreach (self::COMPTES as $type => $modele) {
             $compte = $modele::where('email', $data['email'])->first();
@@ -52,11 +61,13 @@ class ConnexionController extends Controller
                     ->withInput($request->only('email'));
             }
 
+            RateLimiter::clear($cle);          // bon mot de passe : le compteur repart à zéro
             DeuxFacteurs::envoyer($type, $compte->getKey(), $compte->email);
 
             return redirect()->route('connexion.code');
         }
 
+        RateLimiter::hit($cle, 900);          // un essai raté de plus, compté pendant 15 minutes (900 s)
         return back()
             ->withErrors(['email' => 'Email ou mot de passe incorrect.'])
             ->withInput($request->only('email'));
