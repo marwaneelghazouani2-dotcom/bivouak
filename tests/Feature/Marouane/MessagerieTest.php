@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Marouane;
 
+use App\Models\Annonce;
 use App\Models\Client;
 use App\Models\Message;
 use App\Models\Partenaire;
@@ -67,6 +68,78 @@ class MessagerieTest extends TestCase
     {
         $this->assertFalse(Message::contientCoordonnees('Du 2026-12-12 au 2026-12-15 pour 240 DH'));
         $this->assertTrue(Message::contientCoordonnees('+212 6 12 34 56 78'));
+    }
+
+    public function test_rg15_les_messages_deguises_sont_refuses(): void
+    {
+        $this->assertTrue(Message::contientCoordonnees('mehdi [at] gmail [dot] com'));
+        $this->assertTrue(Message::contientCoordonnees('m e h d i @ g m a i l . c o m'));
+        $this->assertTrue(Message::contientCoordonnees('zero six un deux trois quatre cinq six sept'));
+        $this->assertTrue(Message::contientCoordonnees('06  12 34 56 78'));
+        $this->assertTrue(Message::contientCoordonnees('٠٦١٢٣٤٥٦٧٨'));
+        $this->assertTrue(Message::contientCoordonnees('écris-moi sur wa.me/212612345678'));
+        $this->assertTrue(Message::contientCoordonnees('ajoute moi sur insta'));
+        // Les phrases normales restent acceptées
+        $this->assertFalse(Message::contientCoordonnees('Je prends un sac et deux tentes pour six personnes'));
+        $this->assertFalse(Message::contientCoordonnees('Disponible du 12/12/2026 au 15/12/2026 ?'));
+    }
+
+    public function test_rg15_un_numero_decoupe_en_plusieurs_messages_est_refuse(): void
+    {
+        $client = Client::find(1);
+        $this->actingAs($client, 'client')
+            ->postJson('/api/client/conversations/1/messages', ['contenu' => '06 12'])
+            ->assertCreated();                                   // seul, ce n'est pas un numéro
+        $this->actingAs($client, 'client')
+            ->postJson('/api/client/conversations/1/messages', ['contenu' => '34 56 78'])
+            ->assertStatus(422);                                 // avec le précédent : 10 chiffres
+    }
+
+    public function test_apres_3_tentatives_l_envoi_est_suspendu(): void
+    {
+        $client = Client::find(1);
+        for ($i = 1; $i <= 3; $i++) {
+            $this->actingAs($client, 'client')
+                ->postJson('/api/client/conversations/1/messages', ['contenu' => 'mehdi [at] gmail [dot] com'])
+                ->assertStatus(422);
+        }
+        $this->actingAs($client, 'client')
+            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Bonjour'])
+            ->assertForbidden();
+    }
+
+    public function test_un_compte_bloque_ne_peut_plus_ecrire(): void
+    {
+        $client = Client::find(1);
+        $client->statut_compte = Client::STATUT_BLOQUE;
+        $client->save();
+
+        $this->actingAs($client, 'client')
+            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Bonjour'])
+            ->assertForbidden()
+            ->assertJsonPath('erreur', 'Votre compte est bloqué.');
+    }
+
+    public function test_on_ne_peut_plus_ecrire_sur_une_annonce_archivee(): void
+    {
+        Annonce::where('id_annonce', 1)->update(['statut' => Annonce::STATUT_ARCHIVEE]);
+
+        $this->actingAs(Client::find(1), 'client')
+            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Bonjour'])
+            ->assertForbidden();
+    }
+
+    public function test_plus_de_10_messages_par_minute_est_refuse(): void
+    {
+        $client = Client::find(1);
+        for ($i = 1; $i <= 10; $i++) {
+            $this->actingAs($client, 'client')
+                ->postJson('/api/client/conversations/1/messages', ['contenu' => "Message $i"])
+                ->assertCreated();
+        }
+        $this->actingAs($client, 'client')
+            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Message 11'])
+            ->assertStatus(429);
     }
 
     public function test_le_partenaire_voit_et_repond(): void

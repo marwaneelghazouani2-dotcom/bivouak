@@ -7,19 +7,21 @@
 
 use App\Http\Controllers\Client\MessagerieController as ClientMessagerieController;
 use App\Http\Controllers\Client\NotificationController;
+use App\Http\Controllers\Client\TableauBordController as ClientTableauBordController;
 use App\Http\Controllers\Partenaire\MessagerieController as PartenaireMessagerieController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/client/messages', [ClientMessagerieController::class, 'index'])->name('client.messages')->middleware('auth:client');
 Route::get('/api/client/conversations/{id}/messages', [ClientMessagerieController::class, 'messages'])->name('api.client.messages')->middleware('auth:client');
-Route::post('/api/client/conversations', [ClientMessagerieController::class, 'demarrer'])->name('api.client.conversations.demarrer')->middleware('auth:client');
-Route::post('/api/client/conversations/{id}/messages', [ClientMessagerieController::class, 'envoyer'])->name('api.client.messages.envoyer')->middleware('auth:client');
+Route::post('/api/client/conversations', [ClientMessagerieController::class, 'demarrer'])->name('api.client.conversations.demarrer')->middleware(['auth:client', 'throttle:10,1']);
+Route::post('/api/client/conversations/{id}/messages', [ClientMessagerieController::class, 'envoyer'])->name('api.client.messages.envoyer')->middleware(['auth:client', 'throttle:10,1']);
 Route::get('/partenaire/messages', [PartenaireMessagerieController::class, 'index'])->name('partenaire.messages')->middleware('auth:partenaire');
 Route::get('/api/partenaire/conversations/{id}/messages', [PartenaireMessagerieController::class, 'messages'])->name('api.partenaire.messages')->middleware('auth:partenaire');
-Route::post('/api/partenaire/conversations/{id}/messages', [PartenaireMessagerieController::class, 'envoyer'])->name('api.partenaire.messages.envoyer')->middleware('auth:partenaire');
+Route::post('/api/partenaire/conversations/{id}/messages', [PartenaireMessagerieController::class, 'envoyer'])->name('api.partenaire.messages.envoyer')->middleware(['auth:partenaire', 'throttle:10,1']);
 Route::get('/client/notifications', [NotificationController::class, 'index'])->name('client.notifications')->middleware('auth:client');
 Route::post('/api/client/notifications', [NotificationController::class, 'mettreAJour'])->name('api.client.notifications')->middleware('auth:client');
+Route::get('/client', [ClientTableauBordController::class, 'index'])->name('client.tableau-bord')->middleware('auth:client');
 
 // Exemple AJAX à garder comme modèle (voir public/js/app.js), puis à supprimer
 Route::get('/api/ping', fn () => response()->json(['ok' => true, 'message' => 'Laravel + AJAX opérationnels', 'heure' => now()->format('H:i:s')]))->name('api.ping');
