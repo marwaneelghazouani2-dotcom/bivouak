@@ -12,6 +12,35 @@
 @endpush
 
 @section('contenu')
-    <h1>{{ $titre }}</h1>
-    <p class="a-faire">Page à réaliser : CU6 · BF-12 · RG19, RG20.</p>
+    <section class="evaluation-page" aria-labelledby="titre-evaluation">
+        <h1 id="titre-evaluation">{{ $titre }}</h1>
+        <p>Votre location : <strong>{{ $reservation->annonce->titre }}</strong> · {{ $reservation->date_debut }} au {{ $reservation->date_fin }}</p>
+        <p id="evaluation-message" role="status" aria-live="polite" hidden></p>
+
+        <form id="form-evaluation-client" data-endpoint="{{ route('api.client.evaluations', [], false) }}">
+            @csrf
+            <input type="hidden" name="id_reservation" value="{{ $reservation->id_reservation }}">
+
+            <label for="note-objet">État de l’objet (1 à 5)</label>
+            <select id="note-objet" name="note_objet" required>
+                <option value="">Choisir une note</option>
+                @for ($note = 1; $note <= 5; $note++)
+                    <option value="{{ $note }}">{{ $note }}/5</option>
+                @endfor
+            </select>
+
+            <label for="note-partenaire">Sympathie du partenaire (1 à 5)</label>
+            <select id="note-partenaire" name="note_partenaire" required>
+                <option value="">Choisir une note</option>
+                @for ($note = 1; $note <= 5; $note++)
+                    <option value="{{ $note }}">{{ $note }}/5</option>
+                @endfor
+            </select>
+
+            <label for="commentaire-evaluation">Commentaire (facultatif)</label>
+            <textarea id="commentaire-evaluation" name="commentaire" rows="6" maxlength="5000"></textarea>
+
+            <button class="btn" type="submit" id="envoyer-evaluation">Envoyer mon avis</button>
+        </form>
+    </section>
 @endsection

@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Partenaire;
 
 use App\Http\Controllers\Controller;
+use App\Models\EvaluationPartenaire;
+use App\Models\Reservation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * CU12 · BF-28 · RG19, RG20
@@ -15,7 +19,33 @@ class EvaluationClientController extends Controller
     /** POST /api/partenaire/evaluations — Évaluer un client */
     public function enregistrer(Request $request): JsonResponse
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Évaluer un client (CU12)'], 501);
+        $validated = $request->validate([
+            'id_reservation' => ['required', 'integer', 'min:1'],
+            'note_client' => ['required', 'integer', 'between:1,5'],
+            'commentaire' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        DB::transaction(function () use ($validated): void {
+            $reservation = Reservation::query()
+                ->where('statut', Reservation::STATUT_TERMINEE)
+                ->whereHas('annonce', fn ($query) => $query->where('id_partenaire', auth('partenaire')->id()))
+                ->lockForUpdate()
+                ->findOrFail($validated['id_reservation']);
+
+            if (EvaluationPartenaire::query()->where('id_reservation', $reservation->id_reservation)->exists()) {
+                throw ValidationException::withMessages([
+                    'id_reservation' => 'Cette réservation a déjà été évaluée.',
+                ]);
+            }
+
+            EvaluationPartenaire::query()->create([
+                'id_reservation' => $reservation->id_reservation,
+                'note_client' => $validated['note_client'],
+                'commentaire' => $validated['commentaire'] ?? null,
+                'statut_publication' => EvaluationPartenaire::PUBLICATION_EN_ATTENTE,
+            ]);
+        });
+
+        return response()->json(['ok' => true, 'message' => 'Votre évaluation du client a été enregistrée.'], 201);
     }
 }

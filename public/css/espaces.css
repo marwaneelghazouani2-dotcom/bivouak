@@ -23,8 +23,34 @@
 .categorie-actions .btn-danger { background: #a83d32; }
 .categorie-actions button:disabled, .categorie-formulaire button:disabled { cursor: wait; opacity: .65; }
 
+.admin-page { padding: 24px 0 16px; }
+.tableau-responsive { overflow-x: auto; }
+.tableau-admin { width: 100%; border-collapse: collapse; }
+.tableau-admin th, .tableau-admin td { padding: 12px 14px; border-bottom: 1px solid var(--bordure); text-align: left; }
+.tableau-admin th { background: var(--beige); }
+.tableau-admin tbody tr:nth-child(even) { background: #f7f8f6; }
+.tableau-admin button:disabled, .moderation-page button:disabled { cursor: wait; opacity: .65; }
+.btn-danger { background: #a83d32; }
+.utilisateurs-page input[type="search"] { min-width: 240px; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 8px; font: inherit; }
+.statistiques-admin { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+.statistique-admin { padding: 20px; border: 1px solid var(--bordure); border-radius: 12px; background: var(--beige); }
+.statistique-admin h2 { margin: 0; font-size: 1rem; }
+.statistique-admin p { margin: 8px 0 0; color: var(--vert); font-size: 2rem; font-weight: 800; }
+.statistique-admin small { color: #536159; }
+.moderation-section { margin-top: 28px; }
+.moderation-liste { display: grid; gap: 12px; }
+.moderation-ligne { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px; border: 1px solid var(--bordure); border-radius: 10px; background: var(--beige); }
+.moderation-ligne h3, .moderation-ligne p { margin: 0; }
+.moderation-ligne p + p { margin-top: 6px; }
+
 @media (max-width: 760px) {
   .categorie-entete { align-items: stretch; flex-direction: column; }
   .categorie-layout { grid-template-columns: 1fr; }
   .categorie-ligne { grid-template-columns: 1fr; }
+  .statistiques-admin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .moderation-ligne { align-items: stretch; flex-direction: column; }
+}
+
+@media (max-width: 480px) {
+  .statistiques-admin { grid-template-columns: 1fr; }
 }
