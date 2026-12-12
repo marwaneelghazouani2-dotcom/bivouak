@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Annonce (section 5.3, RG4 à RG7, cycle de vie 8.2). Recherche : vue V_ANNONCE_VISIBLE
@@ -12,7 +13,9 @@ use Illuminate\Database\Eloquent\Model;
 class Annonce extends Model
 {
     protected $table = 'ANNONCE';
+
     protected $primaryKey = 'id_annonce';
+
     public $timestamps = false;
 
     public const STATUT_ACTIVE = 'Active';
@@ -35,14 +38,40 @@ class Annonce extends Model
         'zone_livraison',
         'tarif_livraison',
     ];
-    
+
     public function partenaire()
     {
-        return $this->belongsTo(Partenaire::class, 'id_partenaire', 'id_partenaire');
+        return $this->belongsTo(
+            Partenaire::class,
+            'id_partenaire',
+            'id_partenaire'
+        );
     }
-    
+
     public function photos()
     {
-        return $this->hasMany(Photo::class, 'id_annonce', 'id_annonce');
+        return $this->hasMany(
+            Photo::class,
+            'id_annonce',
+            'id_annonce'
+        );
+    }
+
+    public function optionsPremium(): HasMany
+    {
+        return $this->hasMany(
+            OptionPremium::class,
+            'id_annonce',
+            'id_annonce'
+        );
+    }
+
+    public function periodesIndisponibles(): HasMany
+    {
+        return $this->hasMany(
+            PeriodeIndisponible::class,
+            'id_annonce',
+            'id_annonce'
+        );
     }
 }
