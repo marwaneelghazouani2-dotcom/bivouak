@@ -3,33 +3,100 @@
 namespace App\Http\Controllers\Partenaire;
 
 use App\Http\Controllers\Controller;
+use App\Models\Reservation;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
- * CU13 · BF-29 · RG14
- * Propriétaire : Taha
+ * CU13 - BF-29 - RG14
+ * Proprietaire : Taha
  */
 class DemandeController extends Controller
 {
-    /** GET /partenaire/demandes — Demandes de réservation */
+    /**
+     * GET /partenaire/demandes
+     * Afficher les demandes de reservation en attente.
+     */
     public function index(): View
     {
-        return view('partenaire.demandes', ['titre' => 'Demandes de réservation']);
+        $partenaireId = Auth::guard('partenaire')->id();
+
+        $demandes = Reservation::where(
+            'statut',
+            Reservation::STATUT_EN_ATTENTE
+        )
+            ->whereHas('annonce', function ($query) use ($partenaireId) {
+                $query->where('id_partenaire', $partenaireId);
+            })
+            ->with(['client', 'annonce'])
+            ->orderByDesc('date_demande')
+            ->get();
+
+        return view('partenaire.demandes', [
+            'titre' => 'Demandes de reservation',
+            'demandes' => $demandes,
+        ]);
     }
 
-    /** POST /api/partenaire/demandes/{id}/accepter — Accepter */
-    public function accepter(Request $request, string $id): JsonResponse
+    /**
+     * POST /api/partenaire/demandes/{id}/accepter
+     * Accepter une demande de reservation.
+     */
+    public function accepter(string $id): JsonResponse
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Accepter (CU13)'], 501);
+        $demande = $this->trouverDemandeDuPartenaire($id);
+
+        if ($demande->statut !== Reservation::STATUT_EN_ATTENTE) {
+            return response()->json([
+                'message' => 'Cette demande a deja ete traitee.',
+            ], 422);
+        }
+
+        $demande->statut = Reservation::STATUT_CONFIRMEE;
+        $demande->date_confirmation = now();
+        $demande->save();
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'La demande de reservation a ete acceptee.',
+            'statut' => $demande->statut,
+        ]);
     }
 
-    /** POST /api/partenaire/demandes/{id}/refuser — Refuser */
-    public function refuser(Request $request, string $id): JsonResponse
+    /**
+     * POST /api/partenaire/demandes/{id}/refuser
+     * Refuser une demande de reservation.
+     */
+    public function refuser(string $id): JsonResponse
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Refuser (CU13)'], 501);
+        $demande = $this->trouverDemandeDuPartenaire($id);
+
+        if ($demande->statut !== Reservation::STATUT_EN_ATTENTE) {
+            return response()->json([
+                'message' => 'Cette demande a deja ete traitee.',
+            ], 422);
+        }
+
+        $demande->statut = Reservation::STATUT_REFUSEE;
+        $demande->save();
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'La demande de reservation a ete refusee.',
+            'statut' => $demande->statut,
+        ]);
+    }
+
+    /**
+     * Retrouver une reservation appartenant au partenaire connecte.
+     */
+    private function trouverDemandeDuPartenaire(string $id): Reservation
+    {
+        $partenaireId = Auth::guard('partenaire')->id();
+
+        return Reservation::whereHas('annonce', function ($query) use ($partenaireId) {
+            $query->where('id_partenaire', $partenaireId);
+        })->findOrFail($id);
     }
 }
