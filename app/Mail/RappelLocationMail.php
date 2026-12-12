@@ -7,6 +7,11 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
+/**
+ * Rappel envoyé la veille du début et la veille de la fin d'une location (BF-47)
+ * Envoyé par l'agent EnvoyerRappels (php artisan agent:rappels)
+ * Propriétaire : Ilyass
+ */
 class RappelLocationMail extends Mailable
 {
     /** @param 'debut'|'fin' $moment */
@@ -26,14 +31,7 @@ class RappelLocationMail extends Mailable
 
     public function content(): Content
     {
-        $titre = e($this->reservation->annonce->titre ?? 'votre location');
-        $debut = e($this->reservation->date_debut);
-        $fin   = e($this->reservation->date_fin);
-
-        $phrase = $this->moment === 'debut'
-            ? "Votre location « {$titre} » commence demain ({$debut})."
-            : "Votre location « {$titre} » se termine demain ({$fin}). Pensez à rendre l'objet.";
-
-        return new Content(htmlString: "<p>Bonjour,</p><p>{$phrase}</p><p>L'équipe Bivouak</p>");
+        // Vue Blade : resources/views/emails/rappel-location.blade.php ($reservation et $moment y sont disponibles)
+        return new Content(view: 'emails.rappel-location');
     }
 }

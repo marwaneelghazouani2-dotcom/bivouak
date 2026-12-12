@@ -34,7 +34,8 @@
         <p>Du {{ $debut }} au {{ $fin }} · {{ $r->nbJours() }} jour(s) · {{ $r->montantTotal() }} MAD · Statut : {{ $r->libelleStatut() }}</p>
         @switch ($r->statut)
             @case ('En attente')
-                <p>En attente de la confirmation du partenaire.</p>
+                <p>En attente de la confirmation du partenaire, au plus tard le {{ $r->limiteReponse()->format('d/m à H\hi') }}.
+                   Sans réponse, la demande sera annulée automatiquement.</p>
                 @break
             @case ('Confirmee')
                 <p>Confirmée : la location commence le {{ $debut }}.</p>

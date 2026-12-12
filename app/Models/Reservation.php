@@ -33,6 +33,9 @@ class Reservation extends Model
         self::STATUT_ANNULEE    => 'Annulée',
     ];
 
+    /** Le partenaire a 24 h pour accepter ou refuser une demande (remarque du prof) */
+    public const DELAI_REPONSE_HEURES = 24;
+
     protected $fillable = [
         'id_client',
         'id_annonce',
@@ -43,6 +46,17 @@ class Reservation extends Model
         'prix_jour_applique',
         'statut',
     ];
+
+    /**
+     * date_demande est remplie par Laravel (fuseau Africa/Casablanca) et non par MariaDB (UTC),
+     * pour que le délai de 24 h soit calculé sur la même heure partout.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Reservation $reservation) {
+            $reservation->date_demande ??= now();
+        });
+    }
 
     public function client()
     {
@@ -96,6 +110,15 @@ class Reservation extends Model
             'a_venir'   => round($aVenir->sum(fn (Reservation $r) => $r->montantTotal()), 2),
             'par_mois'  => $parMois,
         ];
+    }
+
+    /** Date limite de réponse du partenaire : 24 h après la demande, et au plus tard le jour du début */
+    public function limiteReponse(): Carbon
+    {
+        $limite = Carbon::parse($this->date_demande)->addHours(self::DELAI_REPONSE_HEURES);
+        $debut = Carbon::parse($this->date_debut)->startOfDay();
+
+        return $limite->lt($debut) ? $limite : $debut;
     }
 
     /** Statut avec accents, pour l'affichage */
