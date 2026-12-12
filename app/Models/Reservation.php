@@ -66,6 +66,38 @@ class Reservation extends Model
         return round($this->nbJours() * (float) $this->prix_jour_applique + (float) $this->frais_livraison, 2);
     }
 
+    /**
+     * Gains d'un partenaire, pour son tableau de bord (fait par Lina).
+     * Une location rapporte quand elle est en cours ou terminée ; une location confirmée est « à venir ».
+     * Retour : ['total' => 400.0, 'locations' => 2, 'a_venir' => 160.0, 'par_mois' => ['2027-01' => 400.0, ...]]
+     */
+    public static function gainsPartenaire(int $idPartenaire): array
+    {
+        // Les réservations des annonces de ce partenaire qui comptent pour l'argent
+        $reservations = self::whereHas('annonce', function ($requete) use ($idPartenaire) {
+                $requete->where('id_partenaire', $idPartenaire);
+            })
+            ->whereIn('statut', [self::STATUT_CONFIRMEE, self::STATUT_EN_COURS, self::STATUT_TERMINEE])
+            ->get();
+
+        $gagnees = $reservations->whereIn('statut', [self::STATUT_EN_COURS, self::STATUT_TERMINEE]);
+        $aVenir = $reservations->where('statut', self::STATUT_CONFIRMEE);
+
+        // Gains par mois de début de location, du plus ancien au plus récent
+        $parMois = $gagnees
+            ->groupBy(fn (Reservation $r) => Carbon::parse($r->date_debut)->format('Y-m'))
+            ->map(fn ($groupe) => round($groupe->sum(fn (Reservation $r) => $r->montantTotal()), 2))
+            ->sortKeys()
+            ->all();
+
+        return [
+            'total'     => round($gagnees->sum(fn (Reservation $r) => $r->montantTotal()), 2),
+            'locations' => $gagnees->count(),
+            'a_venir'   => round($aVenir->sum(fn (Reservation $r) => $r->montantTotal()), 2),
+            'par_mois'  => $parMois,
+        ];
+    }
+
     /** Statut avec accents, pour l'affichage */
     public function libelleStatut(): string
     {
