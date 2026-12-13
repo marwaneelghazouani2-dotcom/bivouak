@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\CodeConnexionMail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
@@ -25,12 +26,11 @@ class DeuxFacteurs
             'essais'    => 0,
         ]);
 
-        Mail::raw(
-            "Votre code de connexion Bivouak : $code\nValable " . self::DUREE_MINUTES . " minutes.",
-            function ($message) use ($email) {
-                $message->to($email)->subject('Code de connexion Bivouak');
-            }
-        );
+        // Email mis en forme : resources/views/emails/code-connexion.blade.php (visible dans Mailpit)
+        Mail::to($email)->send(new CodeConnexionMail([
+            'code'    => $code,
+            'minutes' => self::DUREE_MINUTES,
+        ]));
     }
     public static function enAttente(): bool
     {
@@ -69,4 +69,3 @@ class DeuxFacteurs
         return 'invalide';
     }
 }
-

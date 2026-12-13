@@ -63,16 +63,22 @@ class ReservationController extends Controller
         $detail = $this->detail($annonce, $data['date_debut'], $data['date_fin'], $livraison);
 
         try {
-            $reservation = Reservation::create([
-                'id_client'          => Auth::guard('client')->id(),
-                'id_annonce'         => $annonce->id_annonce,
-                'date_debut'         => $data['date_debut'],
-                'date_fin'           => $data['date_fin'],
-                'avec_livraison'     => $livraison,
-                'frais_livraison'    => $detail['frais_livraison'],
-                'prix_jour_applique' => $annonce->prix_jour,
-                'statut'             => Reservation::STATUT_EN_ATTENTE,
-            ]);
+            // Transaction + verrou sur l'annonce : deux demandes envoyées en même temps passent
+            // l'une après l'autre, et le trigger RG9 voit donc la première (aucune double réservation)
+            $reservation = DB::transaction(function () use ($annonce, $data, $livraison, $detail) {
+                Annonce::where('id_annonce', $annonce->id_annonce)->lockForUpdate()->first();
+
+                return Reservation::create([
+                    'id_client'          => Auth::guard('client')->id(),
+                    'id_annonce'         => $annonce->id_annonce,
+                    'date_debut'         => $data['date_debut'],
+                    'date_fin'           => $data['date_fin'],
+                    'avec_livraison'     => $livraison,
+                    'frais_livraison'    => $detail['frais_livraison'],
+                    'prix_jour_applique' => $annonce->prix_jour,
+                    'statut'             => Reservation::STATUT_EN_ATTENTE,
+                ]);
+            });
         } catch (QueryException $e) {
             // 45000 = règle métier refusée par un trigger (RG9, RG10, RG13, BF-30)
             if (($e->errorInfo[0] ?? null) === '45000') {
