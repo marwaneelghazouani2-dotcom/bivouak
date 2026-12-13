@@ -25,6 +25,14 @@ class ConnexionController extends Controller
         'partenaire' => Partenaire::class,
         'admin'      => Administrateur::class,
     ];
+
+    /** Page d'arrivée après la connexion : le tableau de bord de chaque type de compte */
+    private const TABLEAUX_DE_BORD = [
+        'client'     => 'client.tableau-bord',
+        'partenaire' => 'partenaire.tableau-bord',
+        'admin'      => 'admin.tableau-bord',
+    ];
+
     /** GET /connexion — Se connecter */
     public function formulaire(): View
     {
@@ -96,14 +104,14 @@ class ConnexionController extends Controller
             $modele = self::COMPTES[$info['garde']];
             Auth::guard($info['garde'])->login($modele::find($info['id']));
             $request->session()->regenerate();
-        return redirect()->route('accueil');
-    }
-    if($etat !== 'invalide') {
-        DEUXFacteurs::effacer();
-        return redirect()->route('connexion')->withErrors(['code' => 'Le code de vérification a expiré ou a été bloqué. Veuillez vous reconnecter.']);
-        
-    }
-    return back()->withErrors(['code' => 'Code incorrect.']);
+            // Chaque compte arrive sur son tableau de bord (client, partenaire ou admin)
+            return redirect()->route(self::TABLEAUX_DE_BORD[$info['garde']]);
+        }
+        if($etat !== 'invalide') {
+            DEUXFacteurs::effacer();
+            return redirect()->route('connexion')->withErrors(['code' => 'Le code de vérification a expiré ou a été bloqué. Veuillez vous reconnecter.']);
+        }
+        return back()->withErrors(['code' => 'Code incorrect.']);
     }
 
     /** POST /deconnexion — Déconnexion */

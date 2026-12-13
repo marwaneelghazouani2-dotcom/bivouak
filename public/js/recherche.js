@@ -111,4 +111,9 @@ form.addEventListener('submit', e => {
 btnPrecedente.addEventListener('click', () => { if (pageCourante > 1) { pageCourante--; chercher(); } });
 btnSuivante.addEventListener('click', () => { pageCourante++; chercher(); });
 
-chercher(); // affichage initial : toutes les annonces
+// Filtres reçus dans l'adresse (ex. barre de recherche de l'accueil : /recherche?ville=Imlil)
+new URLSearchParams(window.location.search).forEach((valeur, nom) => {
+  if (form.elements[nom]) form.elements[nom].value = valeur;
+});
+
+chercher(); // affichage initial : toutes les annonces, ou celles des filtres reçus

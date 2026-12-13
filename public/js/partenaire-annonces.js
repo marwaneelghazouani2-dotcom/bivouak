@@ -106,12 +106,13 @@ document.addEventListener('click', async function (event) {
 
         if (action === 'archiver') {
             if (statut) {
-                statut.textContent = 'Archivee';
+                statut.textContent = 'Archivée';
+                statut.className = 'statut statut--archivee';
             }
 
             const nouveauBouton = creerBoutonAnnonce(
                 'reactiver',
-                'Reactiver',
+                'Réactiver',
                 url.replace('/archiver', '/reactiver')
             );
 
@@ -120,6 +121,7 @@ document.addEventListener('click', async function (event) {
         } else if (action === 'reactiver') {
             if (statut) {
                 statut.textContent = 'Active';
+                statut.className = 'statut statut--active';
             }
 
             const nouveauBouton = creerBoutonAnnonce(

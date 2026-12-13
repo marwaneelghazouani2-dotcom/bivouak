@@ -1,0 +1,318 @@
+/* Thème Bivouak — harmonisation visuelle de tout le site (cartes topographiques, forêt, sauge, ambre).
+   Chargé après style.css et avant le CSS propre à chaque page : une page peut toujours le préciser.
+   Ne change aucune logique : seulement l'apparence des éléments communs.
+   Propriétaire : Marouane */
+
+:root {
+  --foret: #1B2A1A;
+  --foret-clair: #2A3D2B;
+  --courbe: #E8E2C4;
+  --sauge: #A9B19C;
+  --sauge-clair: #DDE2D3;
+  --ambre: #C8955A;
+  --creme: #FAF7F0;
+  --carte-bord: #E6E0D2;
+  --ombre-carte: 0 1px 0 rgb(27 42 26 / 6%), 0 10px 28px rgb(27 42 26 / 7%);
+  --rayon: 16px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+body { background: var(--creme); overflow-x: clip; }
+
+/* ---------- En-tête ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 0;
+  background:
+    linear-gradient(rgb(27 42 26 / 94%), rgb(27 42 26 / 94%)),
+    var(--foret) url('../img/tableau-bord/topo-sombre.svg') center / cover;
+  box-shadow: 0 6px 20px rgb(20 30 20 / 18%);
+}
+.header-inner { min-height: 68px; }
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--courbe);
+  letter-spacing: -.02em;
+}
+.logo::before {                     /* petit sommet doré devant le nom */
+  content: '';
+  width: 30px;
+  height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M1 21 11 5l5 7 4-5 9 14Z' fill='%23C8955A'/%3E%3Cpath d='M11 5l3 4.6-3 1.4-2-1.8Z' fill='%23FAF7F0'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.logo:hover { color: #fff; }
+.nav { gap: 6px; }
+.nav a:not(.btn) {
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: rgb(232 226 196 / 88%);
+  transition: background .15s ease, color .15s ease;
+}
+.nav a:not(.btn):hover,
+.nav a:not(.btn):focus-visible { color: #fff; background: rgb(255 255 255 / 9%); }
+.nav .btn { margin-left: 6px; box-shadow: none; }
+.nav a.btn { color: #fff; }
+.nav .btn-secondaire {
+  background: transparent;
+  color: var(--courbe);
+  border: 1px solid rgb(232 226 196 / 40%);
+}
+.nav .btn-secondaire:hover { background: rgb(255 255 255 / 9%); color: #fff; }
+
+/* ---------- Titres et textes ---------- */
+.main-content h1 {
+  margin: 0 0 18px;
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  color: var(--foret);
+}
+.main-content h2 { color: var(--foret); letter-spacing: -.01em; }
+.main-content a:not(.btn) { color: var(--vert); text-underline-offset: 3px; }
+.main-content a:not(.btn):hover { color: var(--orange); }
+
+/* ---------- Boutons ---------- */
+.btn { border-radius: 10px; transition: background .15s ease, transform .15s ease; }
+.btn:active { transform: translateY(1px); }
+.btn-secondaire:hover, .btn-secondaire:focus-visible { background: var(--vert-clair); color: var(--vert); }
+.btn-clair { background: var(--courbe); color: var(--foret); box-shadow: none; }
+.btn-clair:hover, .btn-clair:focus-visible { background: #fff; }
+
+/* Boutons sans classe (formulaires de connexion, réservation, actions des annonces) */
+.main-content button:not([class]) {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--carte-bord);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texte);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.main-content button:not([class]):hover { border-color: var(--vert); color: var(--vert); }
+.main-content button[type="submit"]:not([class]) { background: var(--orange); border-color: var(--orange); color: #fff; }
+.main-content button[type="submit"]:not([class]):hover { background: #A43E14; color: #fff; }
+.main-content button:disabled { opacity: .6; cursor: wait; }
+
+/* Bouton « Annuler » d'une réservation */
+.btn-annuler {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid #E3B3A6;
+  border-radius: 10px;
+  background: #fff;
+  color: #A83D32;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-annuler:hover { background: #FBE9E5; }
+
+/* ---------- Champs de formulaire ---------- */
+.main-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.main-content select,
+.main-content textarea {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #D5CFBF;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texte);
+  font: inherit;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.main-content input:focus, .main-content select:focus, .main-content textarea:focus {
+  outline: none;
+  border-color: var(--vert);
+  box-shadow: 0 0 0 3px rgb(31 77 58 / 16%);
+}
+.main-content input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--vert); }
+.main-content label { font-weight: 600; }
+
+/* Formulaire posé directement dans la page (connexion, inscription, code, réservation) : une carte */
+.main-content > form:not(.filtres) {
+  display: grid;
+  gap: 12px;
+  max-width: 520px;
+  margin-bottom: 24px;
+  padding: 26px;
+  border: 1px solid var(--carte-bord);
+  border-radius: var(--rayon);
+  background: #fff;
+  box-shadow: var(--ombre-carte);
+}
+.main-content > form:not(.filtres) label { display: grid; gap: 6px; }
+.main-content > form:not(.filtres) label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+
+/* Pages de connexion, d'inscription et du code : colonne centrée */
+.main-content:has(> form input[name="mot_de_passe"]),
+.main-content:has(> form input[name="code"]) {
+  width: min(100% - 32px, 520px);
+}
+.main-content:has(> form input[name="mot_de_passe"]) > h1::before,
+.main-content:has(> form input[name="code"]) > h1::before {
+  content: 'Bivouak · espace membre';
+  display: block;
+  margin-bottom: 8px;
+  font: 600 .74rem/1 var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ambre);
+}
+/* Liste d'erreurs juste avant un formulaire */
+.main-content > ul:has(+ form) {
+  margin: 0 0 16px;
+  padding: 12px 16px 12px 34px;
+  border-radius: 12px;
+  background: #FBE9E5;
+  color: #8A2818;
+}
+
+/* ---------- Cartes ---------- */
+.carte,
+.carte-annonce,
+.main-content > article:not(.fiche),
+main .statistique-admin,
+main .moderation-ligne,
+main .categorie-formulaire,
+main .page-partenaire .carte {
+  padding: 18px 20px;
+  border: 1px solid var(--carte-bord);
+  border-radius: var(--rayon);
+  background: #fff;
+  box-shadow: var(--ombre-carte);
+}
+.carte-annonce { padding: 0; overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; }
+.carte-annonce:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgb(27 42 26 / 12%); }
+.photo-vide {
+  background: var(--sauge) url('../img/tableau-bord/topo-clair.svg') center / 420px repeat;
+  color: var(--foret);
+  font: 600 .78rem/1 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.carte-prix { color: var(--orange); }
+.carte img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+.main-content > article:not(.fiche) { margin-bottom: 14px; }
+.main-content > article h3 { margin: 0 0 6px; color: var(--foret); }
+.main-content > article p { margin: 4px 0; }
+.grille { gap: 18px; }
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #F3E3C8;
+  color: var(--marron);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+/* Chiffres de l'espace partenaire et de l'administration */
+.page-partenaire .grille { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.page-partenaire .grille .carte strong {
+  display: block;
+  font: 800 2.1rem/1.1 var(--mono);
+  color: var(--vert);
+}
+main .statistique-admin { border-top: 4px solid var(--ambre); }
+.statistique-admin p { font-family: var(--mono); }
+
+/* ---------- Recherche ---------- */
+.filtres {
+  padding: 18px;
+  border: 1px solid var(--carte-bord);
+  border-radius: var(--rayon);
+  background: #fff url('../img/tableau-bord/topo-clair.svg') right center / 520px no-repeat;
+  box-shadow: var(--ombre-carte);
+}
+.message-recherche { font-weight: 600; color: var(--vert); }
+
+/* ---------- Tableaux ---------- */
+.tableau-admin { overflow: hidden; border-radius: 12px; background: #fff; box-shadow: var(--ombre-carte); }
+main .tableau-admin th { background: var(--foret); color: var(--courbe); font-weight: 600; }
+main .tableau-admin tbody tr:nth-child(even) { background: #F8F6EF; }
+
+/* ---------- Messages ---------- */
+.alerte-succes { border-left: 4px solid var(--vert); }
+
+/* ---------- Pied de page : une crête de montagne au-dessus ---------- */
+.site-footer {
+  position: relative;
+  margin-top: 96px;
+  padding: 40px 0 28px;
+  background: var(--foret);
+  color: rgb(232 226 196 / 78%);
+}
+.site-footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: 46px;
+  background: var(--foret);
+  clip-path: polygon(0 100%, 0 62%, 6% 40%, 12% 58%, 19% 22%, 27% 54%, 35% 34%, 43% 62%, 52% 18%, 60% 50%, 68% 30%,
+    76% 58%, 84% 26%, 91% 48%, 100% 30%, 100% 100%);
+}
+.footer-inner p:first-child { color: var(--courbe); font-weight: 700; }
+
+/* La page « Mon espace » du client a déjà sa propre bordure de montagne : pas d'espace en plus */
+body.page-tdb .site-footer { margin-top: 46px; }
+
+@media (max-width: 700px) {
+  .site-header { position: static; }          /* sur téléphone, l'en-tête ne reste pas collé en haut */
+  .nav a:not(.btn) { padding: 6px 10px; }
+  .main-content > form:not(.filtres) { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carte-annonce, .btn { transition: none; }
+}
+
+/* ---------- Badges de statut (réservations et annonces) ----------
+   Utilisation : <span class="statut statut--{{ Str::slug($x->statut) }}">{{ $x->libelleStatut() }}</span> */
+.statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.statut::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .8; }
+.statut--en-attente { background: #F3E3C8; color: #7A4B2A; }
+.statut--confirmee, .statut--active { background: #DCEADF; color: #1F4D3A; }
+.statut--en-cours { background: #F0D7B4; color: #6B3E12; }
+.statut--terminee { background: #E7E6E1; color: #4F5B52; }
+.statut--refusee, .statut--annulee, .statut--supprimee { background: #F6DEDA; color: #8A2818; }
+.statut--archivee { background: #E3E6EA; color: #45505C; }
+
+/* ---------- Page 404 : « Vous êtes hors sentier » ---------- */
+.page-404 {
+  position: relative;
+  overflow: hidden;
+  margin: -32px calc(50% - 50vw) 0;
+  padding: 80px calc(50vw - 50%) 200px;
+  text-align: center;
+  color: #EFEBE0;
+  background:
+    linear-gradient(rgb(27 42 26 / 88%), rgb(27 42 26 / 88%)),
+    var(--foret) url('../img/tableau-bord/topo-sombre.svg') center / cover;
+}
+.page-404 > * { position: relative; }
+.page-404 .page-404__code { margin: 0; font: 800 clamp(4rem, 14vw, 8rem)/1 var(--mono); color: var(--ambre); letter-spacing: .05em; }
+.main-content .page-404 h1 { margin: 8px 0 12px; color: #fff; }
+.page-404 p { color: rgb(239 235 224 / 85%); }
+.page-404__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+.page-404 .btn-secondaire { background: transparent; color: var(--courbe); border-color: rgb(232 226 196 / 45%); }
+.main-content:has(> .page-404) { padding-bottom: 0; }
+body:has(.page-404) .site-footer { margin-top: 0; }
+.page-404__crete { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 160px; pointer-events: none; }

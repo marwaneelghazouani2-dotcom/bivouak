@@ -24,7 +24,7 @@
             <article class="carte">
                 <strong>{{ $annonce->titre }}</strong>
                 · {{ $annonce->ville }}
-                · {{ $annonce->statut }}
+                · <span class="statut statut--{{ \Illuminate\Support\Str::slug($annonce->statut) }}">{{ $annonce->libelleStatut() }}</span>
             </article>
         @empty
             <p>Vous n'avez pas encore publié d'annonce.</p>
@@ -34,8 +34,8 @@
         @forelse ($reservations as $reservation)
             <article class="carte">
                 Réservation #{{ $reservation->id_reservation }}
-                · {{ $reservation->date_debut }} au {{ $reservation->date_fin }}
-                · {{ $reservation->statut }}
+                · du {{ \Carbon\Carbon::parse($reservation->date_debut)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($reservation->date_fin)->format('d/m/Y') }}
+                · <span class="statut statut--{{ \Illuminate\Support\Str::slug($reservation->statut) }}">{{ $reservation->libelleStatut() }}</span>
             </article>
         @empty
             <p>Aucune réservation pour le moment.</p>

@@ -51,6 +51,7 @@ class FinitionsTest extends TestCase
             ->get('/client/reservations')
             ->assertOk()
             ->assertSee('240 MAD')
-            ->assertSee('Statut : Confirmée');
+            ->assertSee('statut--confirmee', false)   // badge de statut
+            ->assertSee('Confirmée');
     }
 }
