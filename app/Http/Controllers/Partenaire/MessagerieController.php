@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Partenaire;
 use App\Http\Controllers\MessagerieBaseController;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\Partenaire;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Messagerie côté partenaire — CU5 · BF-11, BF-40 · RG15
@@ -30,5 +32,11 @@ class MessagerieController extends MessagerieBaseController
     protected function vue(): string
     {
         return 'partenaire.messagerie';
+    }
+
+    /** Le partenaire connecté (relu dans la base : un blocage récent est vu tout de suite). */
+    protected function compte(): Model
+    {
+        return Partenaire::findOrFail(auth('partenaire')->id());
     }
 }

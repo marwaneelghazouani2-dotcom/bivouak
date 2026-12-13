@@ -4,7 +4,6 @@
 @section('titre', $titre)
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}">
     <link rel="stylesheet" href="{{ asset('css/messagerie.css') }}">
 @endpush
 
@@ -22,24 +21,22 @@
             <ul class="conversations">
                 @foreach ($conversations as $conversation)
                     <li>
-                        <button type="button" class="conversation" data-id="{{ $conversation->id_conversation }}">
+                        <button type="button" class="conversation"
+                                data-id="{{ $conversation->id_conversation }}"
+                                data-avec="{{ $conversation->client->surnom }}"
+                                data-titre="{{ $conversation->annonce->titre }}"
+                                data-lien="{{ route('annonces.afficher', $conversation->id_annonce) }}">
                             <strong>{{ $conversation->client->surnom }}</strong>
                             <span>{{ $conversation->annonce->titre }}</span>
+                            @if ($conversation->non_lus > 0)
+                                <span class="badge-non-lus">{{ $conversation->non_lus }}</span>
+                            @endif
                         </button>
                     </li>
                 @endforeach
             </ul>
 
-            <section class="fil">
-                <div id="messages" class="messages">
-                    <p class="vide">Choisissez une conversation.</p>
-                </div>
-                <form id="form-message" hidden>
-                                        <textarea id="message-contenu" name="contenu" maxlength="1000" required placeholder="Votre réponse"></textarea>
-                    <p id="erreur-message" class="erreur" hidden></p>
-                    <button type="submit" class="btn">Envoyer</button>
-                </form>
-            </section>
+            @include('messagerie.fil', ['placeholder' => 'Votre réponse'])
         </div>
     @endif
 @endsection
