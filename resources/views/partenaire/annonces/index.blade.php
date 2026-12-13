@@ -25,7 +25,7 @@
                 <p>
                     Statut :
                     <span data-annonce-statut>
-                        {{ $annonce->statut }}
+                        {{ $annonce->libelleStatut() }}
                     </span>
                 </p>
 

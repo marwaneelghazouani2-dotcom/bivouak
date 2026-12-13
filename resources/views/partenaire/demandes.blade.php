@@ -47,13 +47,14 @@
 
                         <p>
                             <strong>Période :</strong>
-                            Du {{ $demande->date_debut }}
-                            au {{ $demande->date_fin }}
+                            Du {{ \Carbon\Carbon::parse($demande->date_debut)->format('d/m/Y') }}
+                            au {{ \Carbon\Carbon::parse($demande->date_fin)->format('d/m/Y') }}
+                            ({{ $demande->nbJours() }} jour(s))
                         </p>
 
                         <p>
                             <strong>Prix par jour :</strong>
-                            {{ number_format((float) $demande->prix_jour_applique, 2, ',', ' ') }}
+                            {{ number_format((float) $demande->prix_jour_applique, 2, ',', ' ') }} MAD
                         </p>
 
                         <p>
@@ -64,18 +65,27 @@
                         @if ($demande->avec_livraison)
                             <p>
                                 <strong>Frais de livraison :</strong>
-                                {{ number_format((float) $demande->frais_livraison, 2, ',', ' ') }}
+                                {{ number_format((float) $demande->frais_livraison, 2, ',', ' ') }} MAD
                             </p>
                         @endif
 
                         <p>
+                            <strong>Montant total :</strong>
+                            {{ number_format($demande->montantTotal(), 2, ',', ' ') }} MAD
+                        </p>
+
+                        <p>
                             <strong>Date de demande :</strong>
-                            {{ $demande->date_demande }}
+                            {{ \Carbon\Carbon::parse($demande->date_demande)->format('d/m/Y à H\hi') }}
+                            @if ($demande->statut === 'En attente')
+                                · <strong>à traiter avant le {{ $demande->limiteReponse()->format('d/m à H\hi') }}</strong>
+                                (sinon la demande est refusée automatiquement)
+                            @endif
                         </p>
 
                         <p data-demande-statut>
                             <strong>Statut :</strong>
-                            {{ $demande->statut }}
+                            {{ $demande->libelleStatut() }}
                         </p>
 
                         <div class="actions-demande">

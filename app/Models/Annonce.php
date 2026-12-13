@@ -22,6 +22,19 @@ class Annonce extends Model
     public const STATUT_ARCHIVEE = 'Archivee';
     public const STATUT_SUPPRIMEE = 'Supprimee';
 
+    /** Libellés affichés (la base stocke les statuts sans accent) */
+    public const LIBELLES = [
+        self::STATUT_ACTIVE    => 'Active',
+        self::STATUT_ARCHIVEE  => 'Archivée',
+        self::STATUT_SUPPRIMEE => 'Supprimée',
+    ];
+
+    /** Statut avec accents, pour l'affichage */
+    public function libelleStatut(): string
+    {
+        return self::LIBELLES[$this->statut] ?? $this->statut;
+    }
+
     protected $fillable = [
         'id_partenaire',
         'id_categorie',

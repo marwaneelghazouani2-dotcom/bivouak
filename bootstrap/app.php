@@ -14,8 +14,15 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Visiteur non connecté sur une page protégée → page de connexion
         $middleware->redirectGuestsTo('/connexion');
-        // Compte déjà connecté sur /connexion ou /inscription → accueil
-        $middleware->redirectUsersTo('/');
+        // Compte déjà connecté sur /connexion ou /inscription → son tableau de bord
+        $middleware->redirectUsersTo(function () {
+            foreach (['admin' => '/admin', 'partenaire' => '/partenaire', 'client' => '/client'] as $garde => $page) {
+                if (auth($garde)->check()) {
+                    return $page;
+                }
+            }
+            return '/';
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

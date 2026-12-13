@@ -106,12 +106,12 @@ document.addEventListener('click', async function (event) {
 
         if (action === 'archiver') {
             if (statut) {
-                statut.textContent = 'Archivee';
+                statut.textContent = 'Archivée';
             }
 
             const nouveauBouton = creerBoutonAnnonce(
                 'reactiver',
-                'Reactiver',
+                'Réactiver',
                 url.replace('/archiver', '/reactiver')
             );
 

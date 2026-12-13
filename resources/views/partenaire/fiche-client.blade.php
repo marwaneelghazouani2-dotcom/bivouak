@@ -95,7 +95,7 @@
 
                         <p>
                             <strong>Statut :</strong>
-                            {{ $reservation->statut }}
+                            {{ $reservation->libelleStatut() }}
                         </p>
 
                         <p>

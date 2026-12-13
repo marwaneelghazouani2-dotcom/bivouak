@@ -12,7 +12,7 @@
                     data-debut="{{ $a->date_debut_dispo }}"
                     data-fin="{{ $a->date_fin_dispo }}"
                     data-livraison="{{ $a->livraison_possible ? 1 : 0 }}">
-                {{ $a->titre }} · {{ $a->prix_jour }} €/jour
+                {{ $a->titre }} · {{ $a->prix_jour }} MAD/jour
             </option>
         @endforeach
     </select>

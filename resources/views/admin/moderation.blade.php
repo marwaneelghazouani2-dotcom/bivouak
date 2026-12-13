@@ -24,7 +24,7 @@
                     <article class="moderation-ligne">
                         <div>
                             <h3>{{ $annonce->titre }}</h3>
-                            <p>{{ $annonce->partenaire?->surnom }} · {{ $annonce->ville }} · {{ $annonce->statut }}</p>
+                            <p>{{ $annonce->partenaire?->surnom }} · {{ $annonce->ville }} · {{ $annonce->libelleStatut() }}</p>
                         </div>
                         <button
                             class="btn btn-danger"
