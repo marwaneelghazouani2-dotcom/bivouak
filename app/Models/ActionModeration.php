@@ -12,8 +12,16 @@ use Illuminate\Database\Eloquent\Model;
 class ActionModeration extends Model
 {
     protected $table = 'ACTION_MODERATION';
+
     protected $primaryKey = 'id_action';
+
     public $timestamps = false;
 
-    // TODO : $fillable, relations (belongsTo, hasMany) et méthodes métier
+    protected $fillable = [
+        'id_admin',
+        'type_action',
+        'cible_type',
+        'cible_id',
+        'motif',
+    ];
 }
