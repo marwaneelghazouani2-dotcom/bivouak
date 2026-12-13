@@ -8,6 +8,32 @@
 @endpush
 
 @section('contenu')
-    <h1>{{ $titre }}</h1>
-    <p class="a-faire">Page à réaliser : BF-26.</p>
+    <div class="page-partenaire">
+        <h1>{{ $titre }}</h1>
+
+        <section class="carte">
+            <h2>{{ $partenaire->nom_complet }}</h2>
+            <p>{{ $partenaire->email }}</p>
+            @if ($partenaire->telephone)
+                <p>{{ $partenaire->telephone }}</p>
+            @endif
+            @if ($partenaire->adresse)
+                <p>{{ $partenaire->adresse }}</p>
+            @endif
+        </section>
+
+        <h2>Historique des locations</h2>
+        @forelse ($historique as $reservation)
+            <article class="carte">
+                <strong>{{ $reservation->annonce->titre }}</strong>
+                · {{ $reservation->date_debut }} au {{ $reservation->date_fin }}
+                · {{ $reservation->statut }}
+                @if ($reservation->client)
+                    · Client : {{ $reservation->client->nom_complet }}
+                @endif
+            </article>
+        @empty
+            <p>Aucun historique de location.</p>
+        @endforelse
+    </div>
 @endsection
