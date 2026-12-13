@@ -24,9 +24,7 @@
 
                 <p>
                     Statut :
-                    <span data-annonce-statut>
-                        {{ $annonce->statut }}
-                    </span>
+                    <span class="statut statut--{{ \Illuminate\Support\Str::slug($annonce->statut) }}" data-annonce-statut>{{ $annonce->libelleStatut() }}</span>
                 </p>
 
                 <div class="actions">

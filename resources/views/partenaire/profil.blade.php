@@ -26,8 +26,8 @@
         @forelse ($historique as $reservation)
             <article class="carte">
                 <strong>{{ $reservation->annonce->titre }}</strong>
-                · {{ $reservation->date_debut }} au {{ $reservation->date_fin }}
-                · {{ $reservation->statut }}
+                · du {{ \Carbon\Carbon::parse($reservation->date_debut)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($reservation->date_fin)->format('d/m/Y') }}
+                · <span class="statut statut--{{ \Illuminate\Support\Str::slug($reservation->statut) }}">{{ $reservation->libelleStatut() }}</span>
                 @if ($reservation->client)
                     · Client : {{ $reservation->client->nom_complet }}
                 @endif

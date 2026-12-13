@@ -33,6 +33,6 @@ if (app()->environment('local')) {
         abort_unless(in_array($guard, ['client', 'partenaire', 'admin'], true), 404);
         Auth::guard($guard)->loginUsingId($id);
         request()->session()->regenerate();
-        return redirect('/');
+        return redirect('/' . $guard);   // tableau de bord du compte : /client, /partenaire ou /admin
     })->name('dev.connexion');
 }

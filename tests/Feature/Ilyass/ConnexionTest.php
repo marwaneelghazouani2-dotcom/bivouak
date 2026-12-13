@@ -48,7 +48,7 @@ class ConnexionTest extends TestCase
     {
         $this->withSession($this->sessionCode('123456'))
             ->post('/connexion/verification', ['code' => '123456'])
-            ->assertRedirect('/');
+            ->assertRedirect('/client');   // le client arrive sur son tableau de bord
 
         $this->assertAuthenticated('client');
     }

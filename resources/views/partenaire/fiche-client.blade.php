@@ -95,7 +95,7 @@
 
                         <p>
                             <strong>Statut :</strong>
-                            {{ $reservation->statut }}
+                            <span class="statut statut--{{ \Illuminate\Support\Str::slug($reservation->statut) }}">{{ $reservation->libelleStatut() }}</span>
                         </p>
 
                         <p>

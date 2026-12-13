@@ -8,7 +8,7 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-Schedule::command('agent:statuts')->hourly();   // Ilyass
+Schedule::command('agent:statuts')->everyFifteenMinutes();   // Ilyass — délai de réponse de 24 h
 Schedule::command('agent:rappels')->dailyAt('09:00');   // Ilyass
 Schedule::command('agent:infos-client')->everyFiveMinutes();   // Marouane
 Schedule::command('agent:notifications')->everyFifteenMinutes();   // Marouane

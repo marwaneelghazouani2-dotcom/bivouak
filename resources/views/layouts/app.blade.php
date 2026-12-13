@@ -7,7 +7,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="base-url" content="{{ url('/') }}">
     <title>@yield('titre', 'Bivouak') · Bivouak</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('img/favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    {{-- Thème commun : même apparence sur tout le site (Marouane) --}}
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
     @stack('styles')
 </head>
 <body class="@yield('body_class')">

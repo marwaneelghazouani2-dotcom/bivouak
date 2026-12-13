@@ -14,7 +14,7 @@
 @section('contenu')
     <section class="admin-page moderation-page" aria-labelledby="titre-moderation">
         <h1 id="titre-moderation">{{ $titre }}</h1>
-        <p>Les annonces sont retirées en passant leur statut à « Supprimee » ; les avis restent conservés mais masqués.</p>
+        <p>Les annonces sont retirées en passant leur statut à « Supprimée » ; les avis restent conservés mais masqués.</p>
         <p id="admin-action-erreur" class="categorie-erreur" role="alert" aria-live="polite" hidden></p>
 
         <section class="moderation-section" aria-labelledby="titre-annonces">
@@ -24,7 +24,7 @@
                     <article class="moderation-ligne">
                         <div>
                             <h3>{{ $annonce->titre }}</h3>
-                            <p>{{ $annonce->partenaire?->surnom }} · {{ $annonce->ville }} · {{ $annonce->statut }}</p>
+                            <p>{{ $annonce->partenaire?->surnom }} · {{ $annonce->ville }} · <span class="statut statut--{{ \Illuminate\Support\Str::slug($annonce->statut) }}">{{ $annonce->libelleStatut() }}</span></p>
                         </div>
                         <button
                             class="btn btn-danger"

@@ -28,13 +28,15 @@ class ConnexionComptesTest extends TestCase
 
         $this->assertGuest('admin');
     }
-     public function test_un_email_inconnu_est_refuse(): void
+
+    public function test_un_email_inconnu_est_refuse(): void
     {
         $this->post('/connexion', [
             'email' => 'inconnu@bivouak.test',
             'mot_de_passe' => 'motdepasse',
         ])->assertSessionHasErrors('email');
     }
+
     public function test_bon_code_connecte_le_partenaire(): void
     {
         $partenaire = Partenaire::where('email', 'youssef@bivouak.test')->first();
@@ -46,7 +48,7 @@ class ConnexionComptesTest extends TestCase
             'expire'    => now()->addMinutes(10)->timestamp,
             'essais'    => 0,
         ]])->post('/connexion/verification', ['code' => '123456'])
-            ->assertRedirect('/');
+            ->assertRedirect('/partenaire');   // le partenaire arrive sur son tableau de bord
 
         $this->assertAuthenticated('partenaire');
     }
@@ -62,7 +64,7 @@ class ConnexionComptesTest extends TestCase
             'expire'    => now()->addMinutes(10)->timestamp,
             'essais'    => 0,
         ]])->post('/connexion/verification', ['code' => '123456'])
-            ->assertRedirect('/');
+            ->assertRedirect('/admin');   // l'administrateur arrive sur son tableau de bord
 
         $this->assertAuthenticated('admin');
     }
