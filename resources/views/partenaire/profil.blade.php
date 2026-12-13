@@ -27,7 +27,7 @@
             <article class="carte">
                 <strong>{{ $reservation->annonce->titre }}</strong>
                 · du {{ \Carbon\Carbon::parse($reservation->date_debut)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($reservation->date_fin)->format('d/m/Y') }}
-                · {{ $reservation->libelleStatut() }}
+                · <span class="statut statut--{{ \Illuminate\Support\Str::slug($reservation->statut) }}">{{ $reservation->libelleStatut() }}</span>
                 @if ($reservation->client)
                     · Client : {{ $reservation->client->nom_complet }}
                 @endif

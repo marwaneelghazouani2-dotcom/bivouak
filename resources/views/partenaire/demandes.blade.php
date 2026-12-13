@@ -83,9 +83,9 @@
                             @endif
                         </p>
 
-                        <p data-demande-statut>
+                        <p>
                             <strong>Statut :</strong>
-                            {{ $demande->libelleStatut() }}
+                            <span class="statut statut--{{ \Illuminate\Support\Str::slug($demande->statut) }}" data-demande-statut>{{ $demande->libelleStatut() }}</span>
                         </p>
 
                         <div class="actions-demande">

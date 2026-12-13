@@ -1,47 +1,145 @@
-{{-- Détail d'une annonce — CU1 · BF-08 · RG24 — Propriétaire : Lina --}}
+{{-- Détail d'une annonce — CU1 · BF-08 · RG24 — Propriétaire : Lina (mise en page : thème commun) --}}
 @extends('layouts.app')
 
 @section('titre', $titre)
 
-@push('scripts')
-    <script src="{{ asset('js/reservation.js') }}"></script>
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/annonce.css') }}">
 @endpush
 
+@push('scripts')
+    <script src="{{ asset('js/reservation.js') }}"></script>
+    <script src="{{ asset('js/contact-annonce.js') }}"></script>
+    <script src="{{ asset('js/favoris.js') }}"></script>
+@endpush
+
+@php
+    $estClient = auth('client')->check();
+    $estFavori = $estClient && \App\Models\Favori::where('id_client', auth('client')->id())
+        ->where('id_annonce', $annonce->id_annonce)->exists();
+    $debutDispo = \Carbon\Carbon::parse($annonce->date_debut_dispo);
+    $finDispo = \Carbon\Carbon::parse($annonce->date_fin_dispo);
+    $partenaire = $annonce->partenaire;
+@endphp
+
 @section('contenu')
-    <article class="fiche-annonce"
+    <article class="fiche fiche-annonce"
              data-annonce-id="{{ $annonce->id_annonce }}"
              data-date-debut="{{ $annonce->date_debut_dispo }}"
              data-date-fin="{{ $annonce->date_fin_dispo }}"
              data-disponibilites-url="{{ route('api.annonces.disponibilites', ['id' => $annonce->id_annonce], false) }}">
-        <h1>{{ $titre }}</h1>
 
-        @if ($photos->isNotEmpty())
-            <div class="galerie">
-                @foreach ($photos as $photo)
-                    <img src="{{ asset('storage/' . $photo->url) }}" alt="{{ $annonce->titre }}">
-                @endforeach
+        <a class="fiche-retour" href="{{ route('recherche') }}">← Retour aux annonces</a>
+
+        <header class="fiche-entete">
+            <p class="fiche-repere">{{ $categorie?->libelle ?? 'Autre catégorie' }} · {{ $annonce->ville }}</p>
+            <h1>{{ $titre }}</h1>
+        </header>
+
+        <div class="fiche-galerie {{ $photos->count() > 1 ? 'fiche-galerie--plusieurs' : '' }}">
+            @forelse ($photos as $photo)
+                <img src="{{ asset('storage/' . $photo->url) }}" alt="{{ $annonce->titre }}{{ $loop->first ? '' : ' — photo ' . $loop->iteration }}">
+            @empty
+                <div class="fiche-sans-photo"><span>Bivouak</span>Pas encore de photo</div>
+            @endforelse
+        </div>
+
+        <div class="fiche-grille">
+            <div class="fiche-contenu">
+                <section>
+                    <h2>Description</h2>
+                    <p class="fiche-description">{!! nl2br(e($annonce->description)) !!}</p>
+                </section>
+
+                <section>
+                    <h2>Infos pratiques</h2>
+                    <dl class="fiche-infos">
+                        <div>
+                            <dt>Disponibilité</dt>
+                            <dd>Du {{ $debutDispo->format('d/m/Y') }} au {{ $finDispo->format('d/m/Y') }}</dd>
+                        </div>
+                        <div>
+                            <dt>Livraison</dt>
+                            <dd>
+                                @if ($annonce->livraison_possible)
+                                    Proposée · {{ $annonce->zone_livraison }} · {{ number_format($annonce->tarif_livraison, 2, ',', ' ') }} MAD
+                                @else
+                                    Non proposée : retrait chez le partenaire
+                                @endif
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Catégorie</dt>
+                            <dd>{{ $categorie?->libelle ?? 'Autre catégorie' }}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section>
+                    <h2>Disponibilités</h2>
+                    <div id="calendrier" class="calendrier" aria-live="polite"></div>
+                    <p class="calendrier-legende">
+                        <span class="pastille pastille--libre"></span> Libre
+                        <span class="pastille pastille--pris"></span> Déjà réservé ou bloqué
+                    </p>
+                    <p id="message-disponibilites" aria-live="polite"></p>
+                </section>
+
+                <section class="fiche-partenaire">
+                    <span class="fiche-partenaire__avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($partenaire->surnom ?? $partenaire->nom_complet, 0, 1)) }}</span>
+                    <div>
+                        <p class="fiche-partenaire__nom">Proposé par {{ $partenaire->nom_complet }}</p>
+                        @if ($partenaire->date_inscription)
+                            <p class="fiche-partenaire__depuis">Membre depuis {{ \Carbon\Carbon::parse($partenaire->date_inscription)->locale('fr')->isoFormat('MMMM YYYY') }}</p>
+                        @endif
+                    </div>
+                    @if ($estClient)
+                        <button type="button" class="btn btn-secondaire" data-contacter="{{ $annonce->id_annonce }}">Contacter</button>
+                    @else
+                        <a class="btn btn-secondaire" href="{{ route('connexion') }}">Contacter</a>
+                    @endif
+                </section>
+                <p id="message-contact" class="fiche-message" aria-live="polite"></p>
             </div>
-        @endif
 
-        <p class="prix">{{ number_format($annonce->prix_jour, 2, ',', ' ') }} MAD / jour</p>
-        <p>{{ $annonce->ville }} · {{ $categorie?->libelle ?? 'Autre catégorie' }}</p>
-        <p>{{ $annonce->description }}</p>
+            <aside class="fiche-resa" aria-label="Réserver">
+                <p class="fiche-prix"><strong>{{ number_format($annonce->prix_jour, 2, ',', ' ') }} MAD</strong> / jour</p>
 
-        <dl>
-            <dt>Disponibilité</dt>
-            <dd>Du {{ $annonce->date_debut_dispo }} au {{ $annonce->date_fin_dispo }}</dd>
-            <dt>Livraison</dt>
-            <dd>
-                @if ($annonce->livraison_possible)
-                    Proposée · {{ $annonce->zone_livraison }} · {{ number_format($annonce->tarif_livraison, 2, ',', ' ') }} MAD
+                @if ($estClient)
+                    <form id="form-fiche-resa" class="fiche-resa__form"
+                          data-livraison="{{ $annonce->livraison_possible ? 1 : 0 }}">
+                        <div class="fiche-resa__dates">
+                            <label>Du <input type="date" name="date_debut" required></label>
+                            <label>Au <input type="date" name="date_fin" required></label>
+                        </div>
+                        @if ($annonce->livraison_possible)
+                            <label class="fiche-resa__livraison">
+                                <input type="checkbox" name="avec_livraison">
+                                Livraison (+{{ number_format($annonce->tarif_livraison, 2, ',', ' ') }} MAD)
+                            </label>
+                        @endif
+                        <div id="fiche-montant" class="fiche-montant" hidden></div>
+                        <button type="submit" class="btn">Demander à réserver</button>
+                        <p id="fiche-resa-message" class="fiche-message" role="status"></p>
+                    </form>
+                    <p class="fiche-aide">La demande est envoyée au partenaire, qui répond sous 24 h. Les coordonnées sont échangées après sa confirmation.</p>
+
+                    <button type="button"
+                            class="btn btn-secondaire favori-toggle fiche-favori"
+                            data-url="{{ route('api.client.favoris.basculer', ['id' => $annonce->id_annonce], false) }}"
+                            data-annonce="{{ $annonce->id_annonce }}"
+                            data-favori="{{ $estFavori ? 1 : 0 }}"
+                            aria-pressed="{{ $estFavori ? 'true' : 'false' }}">
+                        {{ $estFavori ? 'Retirer des favoris' : 'Ajouter aux favoris' }}
+                    </button>
+                    <p id="message-favoris" class="fiche-message" aria-live="polite"></p>
+                @elseif (auth('partenaire')->check() || auth('admin')->check())
+                    <p class="fiche-aide">Connectez-vous avec un compte client pour réserver cet objet.</p>
                 @else
-                    Non proposée
+                    <a class="btn fiche-resa__connexion" href="{{ route('connexion') }}">Se connecter pour réserver</a>
+                    <p class="fiche-aide">Pas encore de compte ? <a href="{{ route('inscription') }}">Créer un compte client</a></p>
                 @endif
-            </dd>
-            <dt>Proposé par</dt>
-            <dd>{{ $annonce->partenaire->nom_complet }}</dd>
-        </dl>
-
-        <p id="message-disponibilites" aria-live="polite"></p>
+            </aside>
+        </div>
     </article>
 @endsection

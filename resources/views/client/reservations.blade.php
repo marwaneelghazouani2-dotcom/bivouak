@@ -31,7 +31,7 @@
     @php($fin = \Carbon\Carbon::parse($r->date_fin)->format('d/m/Y'))
     <article>
         <h3>{{ $r->annonce->titre ?? 'Annonce #' . $r->id_annonce }}</h3>
-        <p>Du {{ $debut }} au {{ $fin }} · {{ $r->nbJours() }} jour(s) · {{ $r->montantTotal() }} MAD · Statut : {{ $r->libelleStatut() }}</p>
+        <p><span class="statut statut--{{ \Illuminate\Support\Str::slug($r->statut) }}">{{ $r->libelleStatut() }}</span> Du {{ $debut }} au {{ $fin }} · {{ $r->nbJours() }} jour(s) · {{ $r->montantTotal() }} MAD</p>
         @switch ($r->statut)
             @case ('En attente')
                 <p>En attente de la confirmation du partenaire, au plus tard le {{ $r->limiteReponse()->format('d/m à H\hi') }}.

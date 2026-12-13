@@ -70,7 +70,8 @@ document.addEventListener('click', async function (event) {
         const nouveauStatut = resultat.statut;
 
         if (statut && nouveauStatut) {
-            statut.textContent = 'Statut : ' + (LIBELLES_STATUT[nouveauStatut] || nouveauStatut);
+            statut.textContent = LIBELLES_STATUT[nouveauStatut] || nouveauStatut;
+            statut.className = 'statut statut--' + nouveauStatut.toLowerCase().replace(/ /g, '-');
         }
 
         if (message) {
