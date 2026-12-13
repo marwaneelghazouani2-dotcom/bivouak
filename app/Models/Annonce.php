@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Annonce (section 5.3, RG4 à RG7, cycle de vie 8.2). Recherche : vue V_ANNONCE_VISIBLE
@@ -59,6 +60,11 @@ class Annonce extends Model
             'id_partenaire',
             'id_partenaire'
         );
+    }
+
+    public function categorie(): BelongsTo
+    {
+        return $this->belongsTo(Categorie::class, 'id_categorie', 'id_categorie');
     }
 
     public function photos()

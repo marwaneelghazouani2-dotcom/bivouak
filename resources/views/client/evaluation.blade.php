@@ -29,6 +29,19 @@
                 @endfor
             </select>
 
+            <fieldset>
+                <legend>Critères propres à cet objet</legend>
+                @foreach ($criteresObjet as $index => $critere)
+                    <label for="critere-objet-{{ $index }}">{{ $critere }} (1 à 5)</label>
+                    <select id="critere-objet-{{ $index }}" name="criteres_objet[{{ $critere }}]" required>
+                        <option value="">Choisir une note</option>
+                        @for ($note = 1; $note <= 5; $note++)
+                            <option value="{{ $note }}">{{ $note }}/5</option>
+                        @endfor
+                    </select>
+                @endforeach
+            </fieldset>
+
             <label for="note-partenaire">Sympathie du partenaire (1 à 5)</label>
             <select id="note-partenaire" name="note_partenaire" required>
                 <option value="">Choisir une note</option>
@@ -36,6 +49,19 @@
                     <option value="{{ $note }}">{{ $note }}/5</option>
                 @endfor
             </select>
+
+            <fieldset>
+                <legend>Critères d’évaluation du partenaire</legend>
+                @foreach (['Ponctualité', 'Communication', 'Conseils fournis', 'Respect du matériel'] as $index => $critere)
+                    <label for="critere-partenaire-{{ $index }}">{{ $critere }} (1 à 5)</label>
+                    <select id="critere-partenaire-{{ $index }}" name="criteres_partenaire[{{ $critere }}]" required>
+                        <option value="">Choisir une note</option>
+                        @for ($note = 1; $note <= 5; $note++)
+                            <option value="{{ $note }}">{{ $note }}/5</option>
+                        @endfor
+                    </select>
+                @endforeach
+            </fieldset>
 
             <label for="commentaire-evaluation">Commentaire (facultatif)</label>
             <textarea id="commentaire-evaluation" name="commentaire" rows="6" maxlength="5000"></textarea>

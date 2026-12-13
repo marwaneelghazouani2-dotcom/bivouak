@@ -28,8 +28,17 @@ class EvaluationClient extends Model
         'id_reservation',
         'note_objet',
         'note_partenaire',
+        'criteres_objet',
+        'criteres_partenaire',
         'commentaire',
         'statut_publication',
+        'date_publication',
+    ];
+
+    protected $casts = [
+        'criteres_objet' => 'array',
+        'criteres_partenaire' => 'array',
+        'date_publication' => 'datetime',
     ];
 
     public function reservation(): BelongsTo

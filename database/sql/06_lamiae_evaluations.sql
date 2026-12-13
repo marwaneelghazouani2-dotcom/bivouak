@@ -4,6 +4,8 @@
 -- Base « Location de matériel de loisirs » (MCD/MLD validé, 18 tables, RG1 à RG24).
 -- Les fichiers s'exécutent dans l'ordre des numéros : une clé étrangère ne vise
 -- qu'une table d'un fichier précédent. Les données de démonstration vont à la fin.
+-- Pour une base déjà créée, exécuter 08_lamiae_evaluations_upgrade.sql au lieu de
+-- relancer ce script, qui crée les tables, triggers et vues de zéro.
 -- ====================================================================
 SET NAMES utf8mb4;
 
@@ -12,6 +14,8 @@ CREATE TABLE EVALUATION_CLIENT (
     id_reservation INT NOT NULL UNIQUE,
     note_objet TINYINT NOT NULL,
     note_partenaire TINYINT NOT NULL,
+    criteres_objet JSON,
+    criteres_partenaire JSON,
     commentaire TEXT,
     date_evaluation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     statut_publication ENUM('En attente','Publie','Masque') DEFAULT 'En attente',
@@ -25,6 +29,7 @@ CREATE TABLE EVALUATION_PARTENAIRE (
     id_eval_partenaire INT AUTO_INCREMENT PRIMARY KEY,
     id_reservation INT NOT NULL UNIQUE,
     note_client TINYINT NOT NULL,
+    criteres_client JSON,
     commentaire TEXT,
     date_evaluation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     statut_publication ENUM('En attente','Publie','Masque') DEFAULT 'En attente',
@@ -41,6 +46,20 @@ CREATE TABLE FACTURE (
     montant DECIMAL(10,2) NOT NULL,
     chemin_pdf VARCHAR(255) NOT NULL,
     FOREIGN KEY (id_reservation) REFERENCES RESERVATION(id_reservation) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE RECLAMATION (
+    id_reclamation INT AUTO_INCREMENT PRIMARY KEY,
+    id_client INT,
+    id_partenaire INT,
+    id_conversation INT,
+    motif VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
+    statut ENUM('Nouvelle','En cours','Traitee') DEFAULT 'Nouvelle',
+    date_reclamation TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_client) REFERENCES CLIENT(id_client) ON DELETE SET NULL,
+    FOREIGN KEY (id_partenaire) REFERENCES PARTENAIRE(id_partenaire) ON DELETE SET NULL,
+    FOREIGN KEY (id_conversation) REFERENCES CONVERSATION(id_conversation) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- Évaluation seulement après une location terminée (CU6, CU12)

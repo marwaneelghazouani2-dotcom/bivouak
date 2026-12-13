@@ -22,6 +22,8 @@ class EvaluationClientController extends Controller
         $validated = $request->validate([
             'id_reservation' => ['required', 'integer', 'min:1'],
             'note_client' => ['required', 'integer', 'between:1,5'],
+            'criteres_client' => ['nullable', 'array'],
+            'criteres_client.*' => ['nullable', 'integer', 'between:1,5'],
             'commentaire' => ['nullable', 'string', 'max:5000'],
         ]);
 
@@ -41,6 +43,7 @@ class EvaluationClientController extends Controller
             EvaluationPartenaire::query()->create([
                 'id_reservation' => $reservation->id_reservation,
                 'note_client' => $validated['note_client'],
+                'criteres_client' => $validated['criteres_client'] ?? null,
                 'commentaire' => $validated['commentaire'] ?? null,
                 'statut_publication' => EvaluationPartenaire::PUBLICATION_EN_ATTENTE,
             ]);
