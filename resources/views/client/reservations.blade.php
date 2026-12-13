@@ -23,18 +23,36 @@
     <button type="submit">Réserver</button>
 </form>
 <p id="resultat" role="status"></p>
-<p id="resultat" role="status"></p>
+
 
 <h2>Mes réservations</h2>
 @forelse ($reservations as $r)
+    @php($debut = \Carbon\Carbon::parse($r->date_debut)->format('d/m/Y'))
+    @php($fin = \Carbon\Carbon::parse($r->date_fin)->format('d/m/Y'))
     <article>
         <h3>{{ $r->annonce->titre ?? 'Annonce #' . $r->id_annonce }}</h3>
-        <p>Du {{ $r->date_debut }} au {{ $r->date_fin }} · Statut : {{ $r->statut }}</p>
-        @if ($r->statut === 'En attente')
-            <p>En attente de la confirmation du partenaire.</p>
-        @elseif ($r->statut === 'Confirmee')
-            <p>Confirmée : la location commence le {{ $r->date_debut }}.</p>
-        @endif
+        <p>Du {{ $debut }} au {{ $fin }} · {{ $r->nbJours() }} jour(s) · {{ $r->montantTotal() }} MAD · Statut : {{ $r->libelleStatut() }}</p>
+        @switch ($r->statut)
+            @case ('En attente')
+                <p>En attente de la confirmation du partenaire, au plus tard le {{ $r->limiteReponse()->format('d/m à H\hi') }}.
+                   Sans réponse, la demande sera annulée automatiquement.</p>
+                @break
+            @case ('Confirmee')
+                <p>Confirmée : la location commence le {{ $debut }}.</p>
+                @break
+            @case ('En cours')
+                <p>Location en cours, jusqu'au {{ $fin }}.</p>
+                @break
+            @case ('Terminee')
+                <p>Location terminée.</p>
+                @break
+            @case ('Refusee')
+                <p>Le partenaire n'a pas pu accepter cette demande.</p>
+                @break
+            @case ('Annulee')
+                <p>Vous avez annulé cette réservation.</p>
+                @break
+        @endswitch
         @if (in_array($r->statut, ['En attente', 'Confirmee'], true))
             <button type="button" class="btn-annuler" data-id="{{ $r->id_reservation }}">Annuler</button>
         @endif
@@ -87,8 +105,8 @@ function majMontant() {
     .then(r => {
       const jours = Math.round((new Date(d.date_debut) - new Date(new Date().toISOString().slice(0, 10))) / 86400000);
       const delai = jours <= 0 ? 'Début de la location aujourd\'hui.' : 'Début de la location dans ' + jours + ' jour(s).';
-      sortie.textContent = r.nb_jours + ' jour(s) × ' + r.prix_jour + ' € + livraison ' +
-        r.frais_livraison + ' € = ' + r.montant_total + ' €. ' + delai +
+      sortie.textContent = r.nb_jours + ' jour(s) × ' + r.prix_jour + ' MAD + livraison ' +
+        r.frais_livraison + ' MAD = ' + r.montant_total + ' MAD. ' + delai +
         ' Votre demande sera envoyée au partenaire pour confirmation.';
     })
     .catch(afficherErreur);
@@ -101,9 +119,11 @@ form.avec_livraison.addEventListener('change', majMontant);
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  const bouton = form.querySelector('button[type="submit"]');
+  bouton.disabled = true;                 // un seul envoi, même si on clique plusieurs fois
   api('POST', 'api/client/reservations', lireFormulaire())
     .then(() => window.location.reload())
-    .catch(afficherErreur);
+    .catch(err => { bouton.disabled = false; afficherErreur(err); });
 });
 
 document.querySelectorAll('.btn-annuler').forEach(btn => {

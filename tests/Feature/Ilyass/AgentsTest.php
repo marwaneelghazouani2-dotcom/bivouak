@@ -85,4 +85,36 @@ class AgentsTest extends TestCase
 
         Mail::assertNotSent(RappelLocationMail::class);
     }
+    
+    public function test_une_demande_sans_reponse_depuis_24_h_est_refusee(): void
+    {
+        $r = $this->reservation('En attente', Carbon::today()->addDays(5), Carbon::today()->addDays(6));
+        $r->date_demande = now()->subHours(25);
+        $r->save();
+
+        $this->artisan('agent:statuts')->assertSuccessful();
+
+        $this->assertSame('Refusee', $r->fresh()->statut);
+    }
+
+    public function test_une_demande_recente_reste_en_attente(): void
+    {
+        $r = $this->reservation('En attente', Carbon::today()->addDays(5), Carbon::today()->addDays(6));
+        $r->date_demande = now()->subHours(2);
+        $r->save();
+
+        $this->artisan('agent:statuts')->assertSuccessful();
+
+        $this->assertSame('En attente', $r->fresh()->statut);
+    }
+
+    public function test_l_email_de_rappel_contient_l_annonce_et_la_date(): void
+    {
+        $r = $this->reservation('Confirmee', Carbon::tomorrow(), Carbon::tomorrow()->addDays(2));
+
+        $html = (new RappelLocationMail($r->load('annonce'), 'debut'))->render();
+
+        $this->assertStringContainsString($r->annonce->titre, $html);
+        $this->assertStringContainsString(Carbon::tomorrow()->format('d/m/Y'), $html);
+    }
 }

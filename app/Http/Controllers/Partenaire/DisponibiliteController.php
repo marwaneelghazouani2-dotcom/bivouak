@@ -3,26 +3,143 @@
 namespace App\Http\Controllers\Partenaire;
 
 use App\Http\Controllers\Controller;
+use App\Models\Annonce;
+use App\Models\PeriodeIndisponible;
+use App\Models\Reservation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
- * BF-30 · RG9, RG10
- * Propriétaire : Taha
+ * BF-30 - RG9, RG10
+ * Proprietaire : Taha
  */
 class DisponibiliteController extends Controller
 {
-    /** GET /partenaire/disponibilites — Disponibilités */
+    /**
+     * GET /partenaire/disponibilites
+     * Afficher les annonces et leurs periodes bloquees.
+     */
     public function index(): View
     {
-        return view('partenaire.disponibilites', ['titre' => 'Disponibilités']);
+        $partenaireId = Auth::guard('partenaire')->id();
+
+        $annonces = Annonce::where('id_partenaire', $partenaireId)
+            ->with(['periodesIndisponibles' => function ($query) {
+                $query->orderBy('date_debut');
+            }])
+            ->orderBy('titre')
+            ->get();
+
+        return view('partenaire.disponibilites', [
+            'titre' => 'Gestion des disponibilites',
+            'annonces' => $annonces,
+        ]);
     }
 
-    /** POST /api/partenaire/disponibilites — Bloquer ou libérer des dates */
+    /**
+     * POST /api/partenaire/disponibilites
+     * Bloquer ou liberer une periode.
+     */
     public function enregistrer(Request $request): JsonResponse
     {
-        // TODO : valider, traiter, puis répondre en JSON
-        return response()->json(['erreur' => 'Non implémenté : Bloquer ou libérer des dates (BF-30)'], 501);
+        $donnees = $request->validate([
+            'action' => 'required|in:bloquer,liberer',
+        ]);
+
+        $partenaireId = Auth::guard('partenaire')->id();
+
+        // Liberer une periode existante.
+        if ($donnees['action'] === 'liberer') {
+            $donnees = $request->validate([
+                'id_periode' => 'required|integer',
+            ]);
+
+            $periode = PeriodeIndisponible::whereHas(
+                'annonce',
+                function ($query) use ($partenaireId) {
+                    $query->where('id_partenaire', $partenaireId);
+                }
+            )->findOrFail($donnees['id_periode']);
+
+            $periode->delete();
+
+            return response()->json([
+                'ok' => true,
+                'message' => 'La periode a ete liberee.',
+                'id_periode' => $periode->id_periode,
+            ]);
+        }
+
+        // Bloquer une nouvelle periode.
+        $donnees = $request->validate([
+            'id_annonce' => 'required|integer|exists:ANNONCE,id_annonce',
+            'date_debut' => 'required|date|after_or_equal:today',
+            'date_fin' => 'required|date|after_or_equal:date_debut',
+            'motif' => 'nullable|string|max:255',
+        ]);
+
+        // Verifier que l'annonce appartient au partenaire connecte.
+        $annonce = Annonce::where('id_partenaire', $partenaireId)
+            ->findOrFail($donnees['id_annonce']);
+
+        $dateDebut = $donnees['date_debut'];
+        $dateFin = $donnees['date_fin'];
+
+        // Verifier les reservations qui occupent deja la periode.
+        $reservationExiste = Reservation::where(
+            'id_annonce',
+            $annonce->id_annonce
+        )
+            ->whereIn('statut', [
+                Reservation::STATUT_EN_ATTENTE,
+                Reservation::STATUT_CONFIRMEE,
+                Reservation::STATUT_EN_COURS,
+                Reservation::STATUT_TERMINEE,
+            ])
+            ->whereDate('date_debut', '<=', $dateFin)
+            ->whereDate('date_fin', '>=', $dateDebut)
+            ->exists();
+
+        if ($reservationExiste) {
+            return response()->json([
+                'message' => 'Impossible de bloquer cette periode : une reservation occupe deja ces dates.',
+            ], 422);
+        }
+
+        // Eviter le chevauchement de periodes deja bloquees.
+        $periodeExiste = PeriodeIndisponible::where(
+            'id_annonce',
+            $annonce->id_annonce
+        )
+            ->whereDate('date_debut', '<=', $dateFin)
+            ->whereDate('date_fin', '>=', $dateDebut)
+            ->exists();
+
+        if ($periodeExiste) {
+            return response()->json([
+                'message' => 'Une periode d\'indisponibilite existe deja sur ces dates.',
+            ], 422);
+        }
+
+        // Enregistrer la periode d'indisponibilite.
+        $periode = PeriodeIndisponible::create([
+            'id_annonce' => $annonce->id_annonce,
+            'date_debut' => $dateDebut,
+            'date_fin' => $dateFin,
+            'motif' => $donnees['motif'] ?? null,
+        ]);
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'La periode a ete bloquee avec succes.',
+            'periode' => [
+                'id_periode' => $periode->id_periode,
+                'date_debut' => $periode->date_debut,
+                'date_fin' => $periode->date_fin,
+                'motif' => $periode->motif,
+            ],
+        ]);
     }
 }

@@ -11,82 +11,110 @@ document.addEventListener('DOMContentLoaded', () => {
   const erreur = document.querySelector('#categorie-erreur');
   const enregistrer = document.querySelector('#categorie-enregistrer');
 
-  if (!liste || !formulaire || !form) return;
-
-  function afficherErreur(message) {
-    erreur.textContent = message;
-    erreur.hidden = false;
-  }
-
-  function effacerErreur() {
-    erreur.textContent = '';
-    erreur.hidden = true;
-  }
-
-  function ouvrirAjout() {
-    effacerErreur();
-    titreFormulaire.textContent = 'Nouvelle catégorie';
-    idInput.value = '';
-    libelleInput.value = '';
-    descriptionInput.value = '';
-    formulaire.hidden = false;
-    libelleInput.focus();
-  }
-
-  function fermerFormulaire() {
-    formulaire.hidden = true;
-    effacerErreur();
-  }
-
-  document.querySelector('#bouton-ajouter-categorie')?.addEventListener('click', ouvrirAjout);
-  document.querySelector('#categorie-annuler')?.addEventListener('click', fermerFormulaire);
-
-  liste.addEventListener('click', (event) => {
-    const bouton = event.target.closest('button');
-    if (!bouton) return;
-
-    if (bouton.matches('.bouton-modifier')) {
-      const ligne = bouton.closest('.categorie-ligne');
-      effacerErreur();
-      titreFormulaire.textContent = 'Modifier la catégorie';
-      idInput.value = bouton.dataset.id;
-      libelleInput.value = ligne.querySelector('.categorie-libelle').textContent.trim();
-      descriptionInput.value = ligne.querySelector('.categorie-description')?.textContent.trim() || '';
-      formulaire.hidden = false;
-      libelleInput.focus();
-      return;
+  if (liste && formulaire && form) {
+    function afficherErreur(message) {
+      erreur.textContent = message;
+      erreur.hidden = false;
     }
 
-    if (!bouton.matches('.bouton-supprimer') || !window.confirm('Supprimer définitivement cette catégorie ?')) return;
+    function effacerErreur() {
+      erreur.textContent = '';
+      erreur.hidden = true;
+    }
 
-    effacerErreur();
-    bouton.disabled = true;
-    api('POST', `api/admin/categories/${encodeURIComponent(bouton.dataset.id)}/supprimer`)
-      .then(() => window.location.reload())
-      .catch((result) => {
-        afficherErreur(result.data?.message || 'Impossible de supprimer la catégorie.');
-        bouton.disabled = false;
-      });
+    function ouvrirAjout() {
+      effacerErreur();
+      titreFormulaire.textContent = 'Nouvelle catégorie';
+      idInput.value = '';
+      libelleInput.value = '';
+      descriptionInput.value = '';
+      formulaire.hidden = false;
+      libelleInput.focus();
+    }
+
+    function fermerFormulaire() {
+      formulaire.hidden = true;
+      effacerErreur();
+    }
+
+    document.querySelector('#bouton-ajouter-categorie')?.addEventListener('click', ouvrirAjout);
+    document.querySelector('#categorie-annuler')?.addEventListener('click', fermerFormulaire);
+
+    liste.addEventListener('click', (event) => {
+      const bouton = event.target.closest('button');
+      if (!bouton) return;
+
+      if (bouton.matches('.bouton-modifier')) {
+        const ligne = bouton.closest('.categorie-ligne');
+        effacerErreur();
+        titreFormulaire.textContent = 'Modifier la catégorie';
+        idInput.value = bouton.dataset.id;
+        libelleInput.value = ligne.querySelector('.categorie-libelle').textContent.trim();
+        descriptionInput.value = ligne.querySelector('.categorie-description')?.textContent.trim() || '';
+        formulaire.hidden = false;
+        libelleInput.focus();
+        return;
+      }
+
+      if (!bouton.matches('.bouton-supprimer') || !window.confirm('Supprimer définitivement cette catégorie ?')) return;
+
+      effacerErreur();
+      bouton.disabled = true;
+      api('POST', `api/admin/categories/${encodeURIComponent(bouton.dataset.id)}/supprimer`)
+        .then(() => window.location.reload())
+        .catch((result) => {
+          afficherErreur(result.data?.message || 'Impossible de supprimer la catégorie.');
+          bouton.disabled = false;
+        });
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      effacerErreur();
+      enregistrer.disabled = true;
+
+      const id = idInput.value;
+      const chemin = id ? `api/admin/categories/${encodeURIComponent(id)}` : 'api/admin/categories';
+      const body = {
+        libelle: libelleInput.value,
+        description: descriptionInput.value
+      };
+
+      api('POST', chemin, body)
+        .then(() => window.location.reload())
+        .catch((result) => {
+          const erreurs = result.data?.errors;
+          afficherErreur(erreurs ? Object.values(erreurs).flat().join(' ') : result.data?.message || 'Impossible d’enregistrer la catégorie.');
+          enregistrer.disabled = false;
+        });
+    });
+  }
+
+  const recherche = document.querySelector('#recherche-utilisateurs');
+  recherche?.addEventListener('input', () => {
+    const terme = recherche.value.trim().toLocaleLowerCase('fr');
+    document.querySelectorAll('#table-utilisateurs [data-utilisateur]').forEach((ligne) => {
+      ligne.hidden = !ligne.textContent.toLocaleLowerCase('fr').includes(terme);
+    });
   });
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    effacerErreur();
-    enregistrer.disabled = true;
+  document.addEventListener('click', (event) => {
+    const bouton = event.target.closest('[data-admin-action]');
+    if (!bouton || !window.confirm(bouton.dataset.confirm)) return;
 
-    const id = idInput.value;
-    const chemin = id ? `api/admin/categories/${encodeURIComponent(id)}` : 'api/admin/categories';
-    const body = {
-      libelle: libelleInput.value,
-      description: descriptionInput.value
-    };
+    const erreurAction = document.querySelector('#admin-action-erreur');
+    erreurAction.hidden = true;
+    bouton.disabled = true;
 
-    api('POST', chemin, body)
+    api('POST', bouton.dataset.endpoint, { motif: bouton.dataset.motif })
       .then(() => window.location.reload())
       .catch((result) => {
         const erreurs = result.data?.errors;
-        afficherErreur(erreurs ? Object.values(erreurs).flat().join(' ') : result.data?.message || 'Impossible d’enregistrer la catégorie.');
-        enregistrer.disabled = false;
+        erreurAction.textContent = erreurs
+          ? Object.values(erreurs).flat().join(' ')
+          : result.data?.message || 'Impossible d’effectuer cette action.';
+        erreurAction.hidden = false;
+        bouton.disabled = false;
       });
   });
 });
