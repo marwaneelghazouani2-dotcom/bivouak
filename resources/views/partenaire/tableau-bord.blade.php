@@ -19,6 +19,30 @@
             <article class="carte"><strong>{{ $chiffres['reservations_terminees'] }}</strong><br>Locations terminées</article>
         </section>
 
+        <section aria-labelledby="titre-gains">
+            <h2 id="titre-gains">Mes gains</h2>
+            <div class="grille">
+                <article class="carte">
+                    <strong>{{ number_format($gains['total'], 2, ',', ' ') }} MAD</strong>
+                    <br>Total gagné
+                </article>
+                <article class="carte">
+                    <strong>{{ $gains['locations'] }}</strong>
+                    <br>Locations comptées
+                </article>
+            </div>
+
+            <h3>Gains par mois</h3>
+            @forelse ($gains['par_mois'] as $mois => $montant)
+                <article class="carte">
+                    <strong>{{ \Carbon\Carbon::createFromFormat('Y-m', $mois)->locale('fr')->isoFormat('MMMM YYYY') }}</strong>
+                    · {{ number_format($montant, 2, ',', ' ') }} MAD
+                </article>
+            @empty
+                <p>Aucun gain enregistré pour le moment.</p>
+            @endforelse
+        </section>
+
         <h2>Mes annonces</h2>
         @forelse ($annonces as $annonce)
             <article class="carte">
