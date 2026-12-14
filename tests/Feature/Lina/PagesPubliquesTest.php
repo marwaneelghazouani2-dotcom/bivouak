@@ -84,7 +84,10 @@ class PagesPubliquesTest extends TestCase
         $this->actingAs($partenaire, 'partenaire')
             ->get('/partenaire')
             ->assertOk()
-            ->assertSee('Espace partenaire');
+            ->assertSee('Espace partenaire')
+            ->assertSee('Total gagné')
+            ->assertSee('Locations comptées')
+            ->assertSee('Gains par mois');
 
         $this->get('/partenaire/profil')
             ->assertOk()
