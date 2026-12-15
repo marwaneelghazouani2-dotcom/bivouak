@@ -3,6 +3,41 @@
 
 @section('titre', $titre)
 
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-form-evaluation-client]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    const donnees = new FormData(form);
+                    const body = {
+                        id_reservation: Number(donnees.get('id_reservation')),
+                        note_client: Number(donnees.get('note_client')),
+                        commentaire: donnees.get('commentaire') || null,
+                        criteres_client: {}
+                    };
+                    donnees.forEach((value, key) => {
+                        const correspondance = key.match(/^criteres_client\[(.+)\]$/);
+                        if (correspondance) body.criteres_client[correspondance[1]] = Number(value);
+                    });
+                    api('POST', form.dataset.endpoint, body)
+                        .then((result) => {
+                            form.querySelector('[data-message]').textContent = result.message;
+                            form.reset();
+                            form.querySelectorAll('input, select, textarea, button').forEach((champ) => champ.disabled = true);
+                        })
+                        .catch((result) => {
+                            const erreurs = result.data?.errors;
+                            form.querySelector('[data-message]').textContent = erreurs
+                                ? Object.values(erreurs).flat().join(' ')
+                                : result.data?.message || 'Impossible d’enregistrer l’évaluation.';
+                        });
+                });
+            });
+        });
+    </script>
+@endpush
+
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/espaces.css') }}">
     <link rel="stylesheet" href="{{ asset('css/partenaire.css') }}">
@@ -113,6 +148,40 @@
                                 <strong>Frais de livraison :</strong>
                                 {{ number_format((float) $reservation->frais_livraison, 2, ',', ' ') }}
                             </p>
+                        @endif
+
+                        @if ($reservation->statut === \App\Models\Reservation::STATUT_TERMINEE)
+                            @if ($reservation->evaluationPartenaire)
+                                <p><strong>Évaluation envoyée.</strong></p>
+                            @else
+                                <form id="evaluation-{{ $reservation->id_reservation }}" data-form-evaluation-client data-endpoint="{{ route('api.partenaire.evaluations', [], false) }}">
+                                    @csrf
+                                    <input type="hidden" name="id_reservation" value="{{ $reservation->id_reservation }}">
+                                    <label>Sympathie du client
+                                        <select name="note_client" required>
+                                            <option value="">Choisir une note</option>
+                                            @for ($note = 1; $note <= 5; $note++)
+                                                <option value="{{ $note }}">{{ $note }}/5</option>
+                                            @endfor
+                                        </select>
+                                    </label>
+                                    @foreach (['Ponctualité', 'Soin du matériel', 'Communication', 'Respect des consignes'] as $critere)
+                                        <label>{{ $critere }}
+                                            <select name="criteres_client[{{ $critere }}]" required>
+                                                <option value="">Choisir une note</option>
+                                                @for ($note = 1; $note <= 5; $note++)
+                                                    <option value="{{ $note }}">{{ $note }}/5</option>
+                                                @endfor
+                                            </select>
+                                        </label>
+                                    @endforeach
+                                    <label>Commentaire
+                                        <textarea name="commentaire" maxlength="5000" rows="4"></textarea>
+                                    </label>
+                                    <p data-message role="status"></p>
+                                    <button type="submit" class="btn">Envoyer l'évaluation</button>
+                                </form>
+                            @endif
                         @endif
                     </article>
                 @endforeach

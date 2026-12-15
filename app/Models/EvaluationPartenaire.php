@@ -27,8 +27,15 @@ class EvaluationPartenaire extends Model
     protected $fillable = [
         'id_reservation',
         'note_client',
+        'criteres_client',
         'commentaire',
         'statut_publication',
+        'date_publication',
+    ];
+
+    protected $casts = [
+        'criteres_client' => 'array',
+        'date_publication' => 'datetime',
     ];
 
     public function reservation(): BelongsTo

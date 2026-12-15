@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * CU10 - BF-25 - RG8
- * Proprietaire : Taha
+ * Propriétaire : Taha
  */
 class PremiumController extends Controller
 {
-    /** POST /api/partenaire/annonces/{id}/premium - Activer l'option premium */
+    /** POST /api/partenaire/annonces/{id}/premium - Activer l'option Premium */
     public function activer(Request $request, string $id): JsonResponse
     {
         $donnees = $request->validate([
@@ -33,7 +33,7 @@ class PremiumController extends Controller
 
         if ($annonce->statut !== Annonce::STATUT_ACTIVE) {
             return response()->json([
-                'message' => 'Seules les annonces actives peuvent bénéficier de l’option Premium.',
+                'message' => "Seules les annonces actives peuvent bénéficier de l'option Premium.",
             ], 422);
         }
 
@@ -42,6 +42,7 @@ class PremiumController extends Controller
         $dateDebut = today();
         $dateFin = $dateDebut->copy()->addDays($duree);
 
+        // Vérifier qu'aucune période Premium ne chevauche la nouvelle période.
         $periodeExiste = OptionPremium::where(
             'id_annonce',
             $annonce->id_annonce
@@ -77,7 +78,7 @@ class PremiumController extends Controller
                 )
             ) {
                 return response()->json([
-                    'message' => 'Impossible d’activer cette période Premium. Une période peut déjà exister ou l’annonce n’est plus active.',
+                    'message' => "Impossible d'activer cette période Premium. Une période peut déjà exister ou l'annonce n'est plus active.",
                 ], 422);
             }
 

@@ -1,3 +1,4 @@
 {{-- Email — CU15 · RG18 — Propriétaire : Lamiae --}}
-<p>Rappel : votre avis est attendu</p>
-{{-- TODO : contenu, variables dans $donnees --}}
+<p>Bonjour,</p>
+<p>Rappel : votre avis pour la location de <strong>{{ $donnees['reservation']->annonce->titre }}</strong> est attendu.</p>
+<p><a href="{{ $donnees['url'] }}">Accéder au formulaire d'évaluation</a></p>

@@ -6,7 +6,25 @@
             <span id="fil-titre"></span>
         </div>
         <a id="fil-lien" class="btn btn-secondaire fil-lien" href="#" hidden>Voir l'annonce</a>
+        <button id="bouton-signaler" type="button" class="btn btn-secondaire" hidden>Signaler cette conversation</button>
     </header>
+
+    <form id="form-reclamation" hidden>
+        <label for="reclamation-motif">Motif</label>
+        <select id="reclamation-motif" name="motif" required>
+            <option value="">Choisir un motif</option>
+            <option value="Propos insultants">Propos insultants</option>
+            <option value="Tentative de fraude">Tentative de fraude</option>
+            <option value="Partage de coordonnées">Partage de coordonnées</option>
+            <option value="Prix suspect">Prix suspect</option>
+            <option value="Autre">Autre</option>
+        </select>
+        <label for="reclamation-description">Description</label>
+        <textarea id="reclamation-description" name="description" maxlength="5000" rows="4" required></textarea>
+        <button type="submit" class="btn">Envoyer la réclamation</button>
+        <button id="reclamation-annuler" type="button" class="btn btn-secondaire">Annuler</button>
+    </form>
+    <p id="reclamation-message" role="status" hidden></p>
 
     <p class="rappel-securite">
         Pour votre sécurité, gardez vos échanges sur Bivouak : n'envoyez ni téléphone, ni email, ni lien.

@@ -117,4 +117,18 @@ document.addEventListener('DOMContentLoaded', () => {
         bouton.disabled = false;
       });
   });
+
+  document.querySelectorAll('.btn-reclamation-statut').forEach((bouton) => {
+    bouton.addEventListener('click', () => {
+      const article = bouton.closest('[data-id]');
+      const statut = article.querySelector('.reclamation-statut').value;
+      bouton.disabled = true;
+      api('POST', bouton.dataset.endpoint, { statut })
+        .then(() => window.location.reload())
+        .catch((result) => {
+          bouton.disabled = false;
+          alert(result.data?.message || 'Impossible de mettre à jour la réclamation.');
+        });
+    });
+  });
 });

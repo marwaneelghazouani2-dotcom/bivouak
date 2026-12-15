@@ -1,0 +1,20 @@
+/* Assistant Bivouak — Propriétaire : Ilyass. Couleurs du thème (theme.css), mode sombre compris */
+.assistant { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.assistant-fil { height: 440px; overflow-y: auto; padding: 16px; border: 1px solid var(--carte-bord, #E6E0D2);
+                 border-radius: var(--rayon, 16px); background: var(--creme, #FAF7F0);
+                 display: flex; flex-direction: column; gap: 10px; }
+.bulle { max-width: 80%; margin: 0; padding: 10px 14px; border-radius: 14px; line-height: 1.45; }
+.bulle.bot { align-self: flex-start; background: #fff; border: 1px solid var(--carte-bord, #E6E0D2); border-bottom-left-radius: 4px; }
+.bulle.client { align-self: flex-end; background: var(--vert, #1F4D3A); color: #fff; border-bottom-right-radius: 4px; }
+.bulle.annonce { display: block; color: var(--vert, #1F4D3A); font-weight: 600; text-decoration: none; }
+.bulle.annonce:hover { text-decoration: underline; }
+.assistant-choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.assistant-choix .choix { padding: 6px 14px; border: 1px solid var(--vert, #1F4D3A); border-radius: 999px; background: transparent;
+                          color: var(--vert, #1F4D3A); font: inherit; font-weight: 600; cursor: pointer; }
+.assistant-choix .choix:hover { background: var(--vert-clair, #E4ECE6); }
+.assistant-form { display: flex; gap: 8px; }
+.assistant-form input { flex: 1; }
+
+/* Mode sombre (theme-sombre.css redéfinit les variables ; seuls les blancs écrits ici sont repris) */
+html[data-theme="sombre"] .bulle.bot { background: var(--surface); }
+html[data-theme="sombre"] .bulle.client { color: #0F1A12; }

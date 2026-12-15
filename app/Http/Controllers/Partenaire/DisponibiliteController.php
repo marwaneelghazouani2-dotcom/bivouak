@@ -26,6 +26,7 @@ class DisponibiliteController extends Controller
         $partenaireId = Auth::guard('partenaire')->id();
 
         $annonces = Annonce::where('id_partenaire', $partenaireId)
+            ->where('statut', '!=', Annonce::STATUT_SUPPRIMEE)
             ->with(['periodesIndisponibles' => function ($query) {
                 $query->orderBy('date_debut');
             }])
@@ -63,16 +64,18 @@ class DisponibiliteController extends Controller
                 }
             )->findOrFail($donnees['id_periode']);
 
+            $idPeriode = $periode->id_periode;
+
             $periode->delete();
 
             return response()->json([
                 'ok' => true,
                 'message' => 'La periode a ete liberee.',
-                'id_periode' => $periode->id_periode,
+                'id_periode' => $idPeriode,
             ]);
         }
 
-        // Bloquer une nouvelle periode.
+        // Valider les donnees du nouveau blocage.
         $donnees = $request->validate([
             'id_annonce' => 'required|integer|exists:ANNONCE,id_annonce',
             'date_debut' => 'required|date|after_or_equal:today',
@@ -84,8 +87,27 @@ class DisponibiliteController extends Controller
         $annonce = Annonce::where('id_partenaire', $partenaireId)
             ->findOrFail($donnees['id_annonce']);
 
+        // Une annonce supprimee ou archivee ne peut pas recevoir
+        // de nouvelle periode d'indisponibilite.
+        if ($annonce->statut !== Annonce::STATUT_ACTIVE) {
+            return response()->json([
+                'message' => 'Impossible de bloquer une annonce qui n\'est pas active.',
+            ], 422);
+        }
+
         $dateDebut = $donnees['date_debut'];
         $dateFin = $donnees['date_fin'];
+
+        // Verifier que la periode est comprise dans les dates
+        // de disponibilite declarees pour cette annonce.
+        if (
+            $dateDebut < $annonce->date_debut_dispo->format('Y-m-d')
+            || $dateFin > $annonce->date_fin_dispo->format('Y-m-d')
+        ) {
+            return response()->json([
+                'message' => 'La periode choisie doit etre comprise dans les dates de disponibilite de l\'annonce.',
+            ], 422);
+        }
 
         // Verifier les reservations qui occupent deja la periode.
         $reservationExiste = Reservation::where(
@@ -108,7 +130,7 @@ class DisponibiliteController extends Controller
             ], 422);
         }
 
-        // Eviter le chevauchement de periodes deja bloquees.
+        // Eviter le chevauchement avec une autre periode bloquee.
         $periodeExiste = PeriodeIndisponible::where(
             'id_annonce',
             $annonce->id_annonce
@@ -123,7 +145,7 @@ class DisponibiliteController extends Controller
             ], 422);
         }
 
-        // Enregistrer la periode d'indisponibilite.
+        // Enregistrer la nouvelle periode d'indisponibilite.
         $periode = PeriodeIndisponible::create([
             'id_annonce' => $annonce->id_annonce,
             'date_debut' => $dateDebut,

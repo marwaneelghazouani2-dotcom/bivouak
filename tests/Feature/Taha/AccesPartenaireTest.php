@@ -24,4 +24,9 @@ class AccesPartenaireTest extends TestCase
     {
         $this->post('/partenaire/annonces', ['titre' => 'Test'])->assertRedirect('/connexion');
     }
+
+    public function test_un_visiteur_n_a_pas_acces_au_prix_conseille(): void
+    {
+        $this->get('/api/partenaire/prix-conseille?id_categorie=1')->assertUnauthorized();
+    }
 }

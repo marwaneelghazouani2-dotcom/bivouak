@@ -6,15 +6,12 @@ function obtenirMessageErreur(resultat) {
     }
 
     if (resultat.errors) {
-        return Object.values(resultat.errors)
-            .flat()
-            .join(' ');
+        return Object.values(resultat.errors).flat().join(' ');
     }
 
     return 'Une erreur est survenue.';
 }
 
-// Cree un bouton avec les attributs necessaires.
 function creerBoutonAnnonce(action, libelle, url) {
     const bouton = document.createElement('button');
 
@@ -26,6 +23,7 @@ function creerBoutonAnnonce(action, libelle, url) {
     return bouton;
 }
 
+// Archiver, reactiver et activer Premium.
 document.addEventListener('click', async function (event) {
     const bouton = event.target.closest('[data-annonce-action]');
 
@@ -41,7 +39,6 @@ document.addEventListener('click', async function (event) {
 
     const statut = carte.querySelector('[data-annonce-statut]');
     const message = carte.querySelector('[data-annonce-message]');
-
     const action = bouton.dataset.annonceAction;
     const url = bouton.dataset.url;
 
@@ -51,16 +48,14 @@ document.addEventListener('click', async function (event) {
 
     let donnees = null;
 
-    // Preparer les donnees de l'activation Premium.
     if (action === 'premium') {
         const select = carte.querySelector('[data-premium-duree]');
 
-        if (!select) {
+        if (!select || !select.value) {
             if (message) {
                 message.textContent =
                     'Veuillez selectionner une duree Premium.';
             }
-
             return;
         }
 
@@ -74,7 +69,6 @@ document.addEventListener('click', async function (event) {
             message.textContent =
                 'Impossible de traiter cette action.';
         }
-
         return;
     }
 
@@ -85,19 +79,21 @@ document.addEventListener('click', async function (event) {
     }
 
     try {
-        const reponse = await fetch(url, {
+        const options = {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
                 'X-CSRF-TOKEN': csrfToken,
-                'X-Requested-With': 'XMLHttpRequest',
-                ...(action === 'premium' ? {
-                    'Content-Type': 'application/json'
-                } : {})
-            },
-            body: donnees ? JSON.stringify(donnees) : undefined
-        });
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        };
 
+        if (donnees) {
+            options.headers['Content-Type'] = 'application/json';
+            options.body = JSON.stringify(donnees);
+        }
+
+        const reponse = await fetch(url, options);
         const resultat = await reponse.json().catch(() => ({}));
 
         if (!reponse.ok) {
@@ -106,48 +102,93 @@ document.addEventListener('click', async function (event) {
 
         if (action === 'archiver') {
             if (statut) {
-                statut.textContent = 'Archivée';
+                statut.textContent = 'Archivee';
                 statut.className = 'statut statut--archivee';
             }
 
-            const nouveauBouton = creerBoutonAnnonce(
-                'reactiver',
-                'Réactiver',
-                url.replace('/archiver', '/reactiver')
+            bouton.replaceWith(
+                creerBoutonAnnonce(
+                    'reactiver',
+                    'Reactiver',
+                    url.replace('/archiver', '/reactiver')
+                )
             );
-
-            bouton.replaceWith(nouveauBouton);
-
         } else if (action === 'reactiver') {
             if (statut) {
                 statut.textContent = 'Active';
                 statut.className = 'statut statut--active';
             }
 
-            const nouveauBouton = creerBoutonAnnonce(
-                'archiver',
-                'Archiver',
-                url.replace('/reactiver', '/archiver')
+            bouton.replaceWith(
+                creerBoutonAnnonce(
+                    'archiver',
+                    'Archiver',
+                    url.replace('/reactiver', '/archiver')
+                )
             );
-
-            bouton.replaceWith(nouveauBouton);
         }
 
-        // Pour Premium, le bouton reste en place.
         if (message) {
             message.textContent =
                 resultat.message || 'Operation reussie.';
         }
-
     } catch (erreur) {
         if (message) {
             message.textContent = erreur.message;
         }
-
     } finally {
-        // Ne reactiver le bouton que s'il n'a pas ete remplace.
         if (carte.contains(bouton)) {
             bouton.disabled = false;
         }
     }
 });
+
+// Afficher le prix conseille lors du chargement et du changement de categorie.
+const selectCategorie = document.getElementById('id_categorie');
+const indicePrix = document.getElementById('prix-conseille');
+
+async function afficherPrixConseille() {
+    if (!selectCategorie || !indicePrix || !selectCategorie.value) {
+        if (indicePrix) {
+            indicePrix.textContent = '';
+        }
+        return;
+    }
+
+    const url = indicePrix.dataset.url;
+
+    if (!url) {
+        return;
+    }
+
+    try {
+        const reponse = await fetch(
+            url + '?id_categorie=' +
+            encodeURIComponent(selectCategorie.value),
+            {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }
+        );
+
+        if (!reponse.ok) {
+            indicePrix.textContent = '';
+            return;
+        }
+
+        const resultat = await reponse.json();
+
+        indicePrix.textContent = resultat.conseille
+            ? 'Prix conseille : ' + resultat.conseille + ' MAD/jour'
+            : '';
+    } catch (erreur) {
+        indicePrix.textContent = '';
+    }
+}
+
+if (selectCategorie && indicePrix) {
+    selectCategorie.addEventListener('change', afficherPrixConseille);
+    afficherPrixConseille();
+}

@@ -12,6 +12,9 @@
     {{-- Thème commun : même apparence sur tout le site (Marouane) --}}
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
     @stack('styles')
+    {{-- Mode sombre, chargé en dernier ; appliqué avant l'affichage pour éviter un flash blanc (Marouane) --}}
+    <link rel="stylesheet" href="{{ asset('css/theme-sombre.css') }}">
+    <script>try { if (localStorage.getItem('bivouak-theme') === 'sombre') document.documentElement.dataset.theme = 'sombre'; } catch (e) {}</script>
 </head>
 <body class="@yield('body_class')">
     @include('partials.header')
@@ -27,6 +30,7 @@
 
     <script src="{{ asset('js/ajax.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/theme.js') }}"></script>
     @stack('scripts')
 </body>
 </html>
