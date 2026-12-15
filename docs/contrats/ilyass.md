@@ -13,6 +13,7 @@ sans prévenir l'équipe sur Slack** : les autres codent leurs liens et leurs ap
 | `POST` | `/connexion` | `connexion.verifier` | guest:client,partenaire,admin |
 | `GET` | `/connexion/verification` | `connexion.code` | — |
 | `POST` | `/connexion/verification` | `connexion.code.verifier` | — |
+| `POST` | `/connexion/verification/renvoyer` | `connexion.code.renvoyer` | — (3 envois par IP en 10 min) |
 | `POST` | `/deconnexion` | `deconnexion` | — |
 | `GET` | `/client/reservations` | `client.reservations` | auth:client |
 | `POST` | `/api/client/reservations/montant` | `api.client.reservations.montant` | auth:client |
