@@ -2,19 +2,18 @@
 
 namespace App\Http\Controllers\Partenaire;
 
-use App\Http\Controllers\Controller;
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\Client;
+use App\Models\Favori;
+use App\Models\Notification;
 use App\Models\Photo;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use RuntimeException;
-use Throwable;
 
 /**
  * CU8, CU9 - BF-20 à BF-24, BF-31 - RG4 à RG6, RG13
@@ -195,53 +194,67 @@ class AnnonceController extends Controller
                 $photos,
                 &$cheminsPhotos
             ) {
-                $annonce->update($donnees);
+        // Mettre à jour l'annonce
+        $annonce->update($donnees);
 
-                $numeroPhoto = (int) Photo::where(
-                    'id_annonce',
-                    $annonce->id_annonce
-                )->max('num_photo');
+        // Mémoriser si un champ a réellement changé (avant toute autre écriture)
+        $modifiee = $annonce->wasChanged();
 
-                $aUnePhotoPrincipale = Photo::where(
-                    'id_annonce',
-                    $annonce->id_annonce
-                )
-                    ->where('est_principale', true)
-                    ->exists();
+        // Ajouter les nouvelles photos sans supprimer les anciennes
+        $numeroPhoto = (int) Photo::where(
+            'id_annonce',
+            $annonce->id_annonce
+        )->max('num_photo');
 
-                foreach ($photos as $photo) {
-                    $numeroPhoto++;
+        $aUnePhoto = Photo::where(
+            'id_annonce',
+            $annonce->id_annonce
+        )->exists();
 
-                    $chemin = $photo->store('annonces', 'public');
+        foreach ($photos as $photo) {
+            $numeroPhoto++;
 
-                    if (!$chemin) {
-                        throw new RuntimeException(
-                            'Impossible d’enregistrer une photo.'
-                        );
-                    }
+            $chemin = $photo->store('annonces', 'public');
 
-                    $cheminsPhotos[] = $chemin;
+            Photo::create([
+                'id_annonce' => $annonce->id_annonce,
+                'num_photo' => $numeroPhoto,
+                'url' => $chemin,
+                'est_principale' => !$aUnePhoto && $numeroPhoto === 1,
+            ]);
 
-                    $estPrincipale = !$aUnePhotoPrincipale;
+            $aUnePhoto = true;
+        }
 
-                    Photo::create([
-                        'id_annonce' => $annonce->id_annonce,
-                        'num_photo' => $numeroPhoto,
-                        'url' => $chemin,
-                        'est_principale' => $estPrincipale,
-                    ]);
+        // Prévenir les clients qui ont l'annonce en favori (RG23 : notifications
+        // actives et compte actif). Un échec ne doit jamais bloquer la modification.
+        if ($modifiee) {
+            try {
+                $ids = Favori::where('id_annonce', $annonce->id_annonce)
+                    ->pluck('id_client');
 
-                    if ($estPrincipale) {
-                        $aUnePhotoPrincipale = true;
-                    }
+                $clients = Client::whereIn('id_client', $ids)
+                    ->where('notifications_actives', true)
+                    ->where('statut_compte', Client::STATUT_ACTIF)
+                    ->get();
+
+                foreach ($clients as $client) {
+                    // firstOrCreate : pas de doublon tant que la précédente n'est pas lue
+                    Notification::firstOrCreate(
+                        [
+                            'id_client' => $client->id_client,
+                            'id_annonce' => $annonce->id_annonce,
+                            'type' => Notification::TYPE_ANNONCE_MODIFIEE,
+                            'lue' => false,
+                        ],
+                        [
+                            'contenu' => 'Annonce modifiée : ' . $annonce->titre,
+                        ]
+                    );
                 }
-            });
-        } catch (Throwable $exception) {
-            if (!empty($cheminsPhotos)) {
-                Storage::disk('public')->delete($cheminsPhotos);
+            } catch (\Throwable $erreur) {
+                report($erreur);
             }
-
-            throw $exception;
         }
 
         return redirect()
