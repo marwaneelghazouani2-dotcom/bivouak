@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
             }
             return '/';
         });
+        // En ligne (Railway), le HTTPS s'arrête au proxy : on lui fait confiance pour que
+        // les liens et les fichiers CSS/JS soient générés en https:// (Marouane)
+        $middleware->trustProxies(at: '*');
         // RG3 : un compte bloqué pendant qu'il est connecté est déconnecté (Ilyass)
         $middleware->web(append: [\App\Http\Middleware\DeconnecterCompteBloque::class]);
     })
