@@ -11,6 +11,7 @@
             @endauth
             @auth('partenaire')
                 <a href="{{ route('partenaire.tableau-bord') }}">Mon espace</a>
+                <a href="{{ route('partenaire.annonces') }}">Mes annonces</a>
                 <a href="{{ route('partenaire.annonces.creer') }}">Déposer une annonce</a>
                 <a href="{{ route('partenaire.messages') }}">Messages</a>
             @endauth

@@ -20,6 +20,10 @@
     @include('partials.header')
 
     <main class="container main-content" id="contenu">
+        {{-- Flèche « Retour » sur toutes les pages sauf l'accueil (Marouane) --}}
+        @unless (request()->routeIs('accueil'))
+            <a href="{{ route('accueil') }}" class="lien-retour" data-retour><span aria-hidden="true">←</span> Retour</a>
+        @endunless
         @if (session('succes'))
             <p class="alerte alerte-succes">{{ session('succes') }}</p>
         @endif
@@ -31,6 +35,7 @@
     <script src="{{ asset('js/ajax.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
     <script src="{{ asset('js/theme.js') }}"></script>
+    <script src="{{ asset('js/retour.js') }}"></script>
     @stack('scripts')
 </body>
 </html>
