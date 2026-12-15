@@ -126,4 +126,18 @@ class Reservation extends Model
     {
         return self::LIBELLES[$this->statut] ?? $this->statut;
     }
+
+    /**
+     * Le client peut-il encore annuler ? (cycle de vie 8.1 : « annulée avant la location »)
+     * Une demande en attente : oui. Une réservation confirmée : seulement avant le premier jour.
+     */
+    public function peutEtreAnnulee(): bool
+    {
+        if ($this->statut === self::STATUT_EN_ATTENTE) {
+            return true;
+        }
+
+        return $this->statut === self::STATUT_CONFIRMEE
+            && Carbon::parse($this->date_debut)->startOfDay()->gt(today());
+    }
 }

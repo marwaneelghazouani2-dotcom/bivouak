@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\Annonce;
+use App\Models\Partenaire;
 use App\Models\Reservation;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
@@ -21,19 +22,15 @@ class ReservationController extends Controller
     /** GET /client/reservations — Mes réservations */
        public function index(): View
     {
+        // La réservation se fait depuis la fiche de l'annonce (calendrier) : cette page liste seulement les réservations
         $reservations = Reservation::with('annonce')
             ->where('id_client', Auth::guard('client')->id())
             ->orderByDesc('date_demande')
             ->get();
 
-        $annonces = Annonce::where('statut', 'Active')
-            ->orderBy('titre')
-            ->get(['id_annonce', 'titre', 'prix_jour', 'livraison_possible', 'tarif_livraison', 'date_debut_dispo', 'date_fin_dispo']);
-
         return view('client.reservations', [
             'titre'        => 'Mes réservations',
             'reservations' => $reservations,
-            'annonces'     => $annonces,
         ]);
     }
     
@@ -44,6 +41,10 @@ class ReservationController extends Controller
         $data = $this->valider($request);
         $annonce = Annonce::findOrFail($data['id_annonce']);
         $livraison = (bool) ($data['avec_livraison'] ?? false);
+
+        if ($this->partenaireBloque($annonce)) {
+            return $this->erreur422('id_annonce', "Cette annonce n'est plus disponible.");
+        }
 
         if ($livraison && ! $annonce->livraison_possible) {
             return $this->erreur422('avec_livraison', 'Livraison non proposée pour cet objet.');
@@ -57,9 +58,15 @@ class ReservationController extends Controller
     /** POST /api/client/reservations — Demande de réservation */
     public function enregistrer(Request $request): JsonResponse
     {
-       $data = $this->valider($request);
+        $data = $this->valider($request);
         $annonce = Annonce::findOrFail($data['id_annonce']);
         $livraison = (bool) ($data['avec_livraison'] ?? false);
+
+        // RG3 : les annonces d'un partenaire bloqué sont masquées, on ne peut donc pas les réserver
+        if ($this->partenaireBloque($annonce)) {
+            return $this->erreur422('id_annonce', "Cette annonce n'est plus disponible.");
+        }
+
         $detail = $this->detail($annonce, $data['date_debut'], $data['date_fin'], $livraison);
 
         try {
@@ -106,11 +113,13 @@ class ReservationController extends Controller
             return response()->json(['message' => 'Accès refusé.'], 403);
         }
 
-        if (! in_array($reservation->statut, [
-            Reservation::STATUT_EN_ATTENTE,
-            Reservation::STATUT_CONFIRMEE,
-        ], true)) {
-            return $this->erreur422('statut', 'Cette réservation ne peut plus être annulée.');
+        // 8.1 : une demande en attente, ou une réservation confirmée dont la location n'a pas commencé
+        if (! $reservation->peutEtreAnnulee()) {
+            $message = $reservation->statut === Reservation::STATUT_CONFIRMEE
+                ? 'La location a déjà commencé : elle ne peut plus être annulée.'
+                : 'Cette réservation ne peut plus être annulée.';
+
+            return $this->erreur422('statut', $message);
         }
 
         $reservation->statut = Reservation::STATUT_ANNULEE;
@@ -143,7 +152,13 @@ class ReservationController extends Controller
             'montant_total'   => round($nbJours * $prix + $frais, 2),
         ];
     }
-private function erreur422(string $champ, string $message): JsonResponse
+    /** RG3 : le partenaire de l'annonce a été bloqué par l'administrateur */
+    private function partenaireBloque(Annonce $annonce): bool
+    {
+        return $annonce->partenaire?->statut_compte === Partenaire::STATUT_BLOQUE;
+    }
+
+    private function erreur422(string $champ, string $message): JsonResponse
     {
         return response()->json([
             'message' => $message,

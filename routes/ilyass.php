@@ -16,6 +16,7 @@ Route::get('/connexion', [ConnexionController::class, 'formulaire'])->name('conn
 Route::post('/connexion', [ConnexionController::class, 'verifier'])->name('connexion.verifier')->middleware(['guest:client,partenaire,admin', 'throttle:10,1']);
 Route::get('/connexion/verification', [ConnexionController::class, 'formulaireCode'])->name('connexion.code');
 Route::post('/connexion/verification', [ConnexionController::class, 'verifierCode'])->name('connexion.code.verifier')->middleware('throttle:10,1');
+Route::post('/connexion/verification/renvoyer', [ConnexionController::class, 'renvoyerCode'])->name('connexion.code.renvoyer');
 Route::post('/deconnexion', [ConnexionController::class, 'deconnexion'])->name('deconnexion');
 Route::get('/client/reservations', [ReservationController::class, 'index'])->name('client.reservations')->middleware('auth:client');
 Route::post('/api/client/reservations/montant', [ReservationController::class, 'calculerMontant'])->name('api.client.reservations.montant')->middleware('auth:client');
