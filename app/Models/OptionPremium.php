@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Option premium (BF-25, RG8)
+ * Option Premium (BF-25, RG8)
  * Table : OPTION_PREMIUM
- * Proprietaire : Taha
+ * Propriétaire : Taha
  */
 class OptionPremium extends Model
 {

@@ -26,3 +26,4 @@ Route::post('/api/partenaire/demandes/{id}/refuser', [DemandeController::class, 
 Route::get('/partenaire/clients/{id}', [FicheClientController::class, 'afficher'])->name('partenaire.fiche-client')->middleware('auth:partenaire');
 Route::get('/partenaire/disponibilites', [DisponibiliteController::class, 'index'])->name('partenaire.disponibilites')->middleware('auth:partenaire');
 Route::post('/api/partenaire/disponibilites', [DisponibiliteController::class, 'enregistrer'])->name('api.partenaire.disponibilites')->middleware('auth:partenaire');
+Route::get('/api/partenaire/prix-conseille', [PartenaireAnnonceController::class, 'prixConseille'])->name('api.partenaire.prix-conseille')->middleware('auth:partenaire');

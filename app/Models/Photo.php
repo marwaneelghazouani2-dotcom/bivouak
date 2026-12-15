@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Photos d'une annonce (clé composée id_annonce + num_photo)
@@ -12,20 +13,33 @@ use Illuminate\Database\Eloquent\Model;
 class Photo extends Model
 {
     protected $table = 'PHOTO';
-    // Clé primaire composée : Eloquent ne la gère pas, utiliser where(...) pour lire et modifier
+
+    // Eloquent ne gère pas nativement les clés primaires composées.
     protected $primaryKey = null;
+
     public $incrementing = false;
+
     public $timestamps = false;
 
-        protected $fillable = [
+    protected $fillable = [
         'id_annonce',
         'num_photo',
         'url',
         'est_principale',
     ];
 
-    public function annonce()
+    protected $casts = [
+        'id_annonce' => 'integer',
+        'num_photo' => 'integer',
+        'est_principale' => 'boolean',
+    ];
+
+    public function annonce(): BelongsTo
     {
-        return $this->belongsTo(Annonce::class, 'id_annonce', 'id_annonce');
+        return $this->belongsTo(
+            Annonce::class,
+            'id_annonce',
+            'id_annonce'
+        );
     }
 }

@@ -10,7 +10,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
+use Throwable;
 
 /**
  * CU8, CU9 - BF-20 à BF-24, BF-31 - RG4 à RG6, RG13
@@ -49,16 +53,16 @@ class AnnonceController extends Controller
             'prix_jour' => 'required|numeric|gt:0',
             'description' => 'required|string',
             'ville' => 'required|string|max:100',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'date_debut_dispo' => 'required|date',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'date_debut_dispo' => 'required|date|after_or_equal:today',
             'date_fin_dispo' => 'required|date|after_or_equal:date_debut_dispo',
             'id_categorie' => 'required|exists:CATEGORIE,id_categorie',
             'livraison_possible' => 'nullable|boolean',
             'zone_livraison' => 'required_if:livraison_possible,1|nullable|string|max:255',
             'tarif_livraison' => 'required_if:livraison_possible,1|nullable|numeric|min:0',
             'photos' => 'nullable|array',
-            'photos.*' => 'image|mimes:jpg,png,webp|max:2048',
+            'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $donnees['id_partenaire'] = Auth::guard('partenaire')->id();
@@ -70,25 +74,48 @@ class AnnonceController extends Controller
         }
 
         $photos = $request->file('photos', []);
-
         unset($donnees['photos']);
 
-        $annonce = Annonce::create($donnees);
+        $cheminsPhotos = [];
 
-        foreach ($photos as $i => $fichier) {
-            $chemin = $fichier->store('annonces', 'public');
+        try {
+            DB::transaction(function () use (
+                $donnees,
+                $photos,
+                &$cheminsPhotos
+            ) {
+                $annonce = Annonce::create($donnees);
 
-            Photo::create([
-                'id_annonce' => $annonce->id_annonce,
-                'num_photo' => $i + 1,
-                'url' => $chemin,
-                'est_principale' => $i === 0,
-            ]);
+                foreach ($photos as $i => $fichier) {
+                    $chemin = $fichier->store('annonces', 'public');
+
+                    if (!$chemin) {
+                        throw new RuntimeException(
+                            'Impossible d’enregistrer une photo.'
+                        );
+                    }
+
+                    $cheminsPhotos[] = $chemin;
+
+                    Photo::create([
+                        'id_annonce' => $annonce->id_annonce,
+                        'num_photo' => $i + 1,
+                        'url' => $chemin,
+                        'est_principale' => $i === 0,
+                    ]);
+                }
+            });
+        } catch (Throwable $exception) {
+            if (!empty($cheminsPhotos)) {
+                Storage::disk('public')->delete($cheminsPhotos);
+            }
+
+            throw $exception;
         }
 
         return redirect()
             ->route('partenaire.annonces')
-            ->with('succes', 'Annonce déposée');
+            ->with('succes', 'Annonce déposée avec succès.');
     }
 
     /** GET /partenaire/annonces/{id}/modifier - Modifier une annonce */
@@ -102,7 +129,6 @@ class AnnonceController extends Controller
             403
         );
 
-        // Une annonce supprimée ne peut pas être modifiée.
         abort_if(
             $annonce->statut === Annonce::STATUT_SUPPRIMEE,
             404
@@ -120,17 +146,14 @@ class AnnonceController extends Controller
         Request $request,
         string $id
     ): RedirectResponse {
-        // Récupérer l'annonce.
         $annonce = Annonce::findOrFail($id);
 
-        // Vérifier que l'annonce appartient au partenaire connecté.
         abort_if(
             (int) $annonce->id_partenaire !==
             (int) Auth::guard('partenaire')->id(),
             403
         );
 
-        // Une annonce supprimée ne peut pas être modifiée.
         abort_if(
             $annonce->statut === Annonce::STATUT_SUPPRIMEE,
             404
@@ -141,8 +164,8 @@ class AnnonceController extends Controller
             'description' => 'required|string',
             'prix_jour' => 'required|numeric|gt:0',
             'ville' => 'required|string|max:100',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
             'date_debut_dispo' => 'required|date',
             'date_fin_dispo' => 'required|date|after_or_equal:date_debut_dispo',
             'id_categorie' => 'required|exists:CATEGORIE,id_categorie',
@@ -150,7 +173,7 @@ class AnnonceController extends Controller
             'zone_livraison' => 'required_if:livraison_possible,1|nullable|string|max:255',
             'tarif_livraison' => 'required_if:livraison_possible,1|nullable|numeric|min:0',
             'photos' => 'nullable|array',
-            'photos.*' => 'image|mimes:jpg,png,webp|max:2048',
+            'photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $donnees['livraison_possible'] = $request->boolean('livraison_possible');
@@ -161,36 +184,64 @@ class AnnonceController extends Controller
         }
 
         $photos = $request->file('photos', []);
-
-        // Les photos sont gérées séparément de l'annonce.
         unset($donnees['photos']);
 
-        $annonce->update($donnees);
+        $cheminsPhotos = [];
 
-        // Ajouter les nouvelles photos sans supprimer les anciennes.
-        $numeroPhoto = (int) Photo::where(
-            'id_annonce',
-            $annonce->id_annonce
-        )->max('num_photo');
+        try {
+            DB::transaction(function () use (
+                $annonce,
+                $donnees,
+                $photos,
+                &$cheminsPhotos
+            ) {
+                $annonce->update($donnees);
 
-        $aUnePhoto = Photo::where(
-            'id_annonce',
-            $annonce->id_annonce
-        )->exists();
+                $numeroPhoto = (int) Photo::where(
+                    'id_annonce',
+                    $annonce->id_annonce
+                )->max('num_photo');
 
-        foreach ($photos as $photo) {
-            $numeroPhoto++;
+                $aUnePhotoPrincipale = Photo::where(
+                    'id_annonce',
+                    $annonce->id_annonce
+                )
+                    ->where('est_principale', true)
+                    ->exists();
 
-            $chemin = $photo->store('annonces', 'public');
+                foreach ($photos as $photo) {
+                    $numeroPhoto++;
 
-            Photo::create([
-                'id_annonce' => $annonce->id_annonce,
-                'num_photo' => $numeroPhoto,
-                'url' => $chemin,
-                'est_principale' => !$aUnePhoto && $numeroPhoto === 1,
-            ]);
+                    $chemin = $photo->store('annonces', 'public');
 
-            $aUnePhoto = true;
+                    if (!$chemin) {
+                        throw new RuntimeException(
+                            'Impossible d’enregistrer une photo.'
+                        );
+                    }
+
+                    $cheminsPhotos[] = $chemin;
+
+                    $estPrincipale = !$aUnePhotoPrincipale;
+
+                    Photo::create([
+                        'id_annonce' => $annonce->id_annonce,
+                        'num_photo' => $numeroPhoto,
+                        'url' => $chemin,
+                        'est_principale' => $estPrincipale,
+                    ]);
+
+                    if ($estPrincipale) {
+                        $aUnePhotoPrincipale = true;
+                    }
+                }
+            });
+        } catch (Throwable $exception) {
+            if (!empty($cheminsPhotos)) {
+                Storage::disk('public')->delete($cheminsPhotos);
+            }
+
+            throw $exception;
         }
 
         return redirect()
@@ -245,6 +296,27 @@ class AnnonceController extends Controller
         return response()->json([
             'ok' => true,
             'message' => 'Annonce réactivée avec succès.',
+        ]);
+    }
+
+    /** GET /api/partenaire/prix-conseille - Prix moyen de la catégorie */
+    public function prixConseille(Request $request): JsonResponse
+    {
+        $request->validate([
+            'id_categorie' => 'required|integer|exists:CATEGORIE,id_categorie',
+        ]);
+
+        $moyenne = Annonce::where(
+            'id_categorie',
+            $request->query('id_categorie')
+        )
+            ->where('statut', Annonce::STATUT_ACTIVE)
+            ->avg('prix_jour');
+
+        return response()->json([
+            'conseille' => $moyenne !== null
+                ? round((float) $moyenne, 2)
+                : null,
         ]);
     }
 }
