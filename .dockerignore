@@ -1,3 +1,20 @@
-# Le Dockerfile n'a besoin que du dossier docker/ (le code est monté en volume)
-*
-!docker
+# Fichiers à ne pas envoyer à Docker. Le Dockerfile de développement (docker/php) ne copie que
+# docker/ ; celui de Railway (docker/railway) copie tout le code, sauf ce qui suit.
+.git
+.github
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+public/storage
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/public/*
+bootstrap/cache/*.php
+tests
+infra
+docs
+Bivouak_preparation_suivi.txt
