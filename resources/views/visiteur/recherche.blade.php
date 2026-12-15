@@ -3,7 +3,12 @@
 
 @section('titre', $titre)
 
+@push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+@endpush
+
 @push('scripts')
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="{{ asset('js/recherche.js') }}"></script>
     <script src="{{ asset('js/carte.js') }}"></script>
 @endpush
@@ -23,10 +28,24 @@
         </select>
         <input type="number" name="prix_min" min="0" placeholder="Prix min / jour">
         <input type="number" name="prix_max" min="0" placeholder="Prix max / jour">
+        <label for="note-min">Note minimale</label>
+        <select id="note-min" name="note_min">
+            <option value="">Toutes les notes</option>
+            @for ($note = 1; $note <= 5; $note++)
+                <option value="{{ $note }}">{{ $note }}/5 et plus</option>
+            @endfor
+        </select>
         <button class="btn" type="submit">Rechercher</button>
     </form>
 
     <p id="message-recherche" class="message-recherche"></p>
+
+    <section class="zone-carte" aria-labelledby="titre-carte">
+        <h2 id="titre-carte">Carte des annonces</h2>
+        <p>Les points sont volontairement approximatifs afin de protéger la localisation exacte.</p>
+        <div id="carte-interactive" class="carte-interactive" aria-label="Carte des annonces correspondantes"></div>
+    </section>
+
     <div id="resultats" class="grille"></div>
 
     <nav id="pagination" class="pagination">

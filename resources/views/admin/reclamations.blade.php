@@ -1,4 +1,4 @@
-{{-- Réclamations — BF-55 (priorité basse, pas encore de table) — Propriétaire : Lamiae --}}
+{{-- Réclamations — BF-55 — Propriétaire : Lamiae --}}
 @extends('layouts.app')
 
 @section('titre', $titre)

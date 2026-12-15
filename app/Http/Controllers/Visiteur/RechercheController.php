@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Visiteur;
 
 use App\Http\Controllers\Controller;
 use App\Models\Categorie;
+use App\Services\Carte;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,10 @@ use Illuminate\View\View;
  */
 class RechercheController extends Controller
 {
+    public function __construct(private readonly Carte $carte)
+    {
+    }
+
     /** GET /recherche — Recherche */
     public function index(): View
     {
@@ -32,6 +37,7 @@ class RechercheController extends Controller
             'categorie'  => 'nullable|integer|exists:CATEGORIE,id_categorie',
             'prix_min'   => 'nullable|numeric|min:0',
             'prix_max'   => 'nullable|numeric|min:0',
+            'note_min'   => 'nullable|integer|between:1,5',
             'date_debut' => 'nullable|date|required_with:date_fin',
             'date_fin'   => 'nullable|date|required_with:date_debut|after_or_equal:date_debut',
             'page'       => 'nullable|integer|min:1',
@@ -47,11 +53,16 @@ class RechercheController extends Controller
 
         $requete = DB::table('V_ANNONCE_VISIBLE as a')
             ->join('PARTENAIRE as p', 'p.id_partenaire', '=', 'a.id_partenaire')
+            ->leftJoin('V_NOTE_ANNONCE as n', 'n.id_annonce', '=', 'a.id_annonce')
             ->select(
                 'a.id_annonce',
                 'a.titre',
                 'a.prix_jour',
                 'a.ville',
+                'a.latitude',
+                'a.longitude',
+                'n.note_moyenne',
+                'n.nb_avis',
                 'p.nom_complet as proprietaire'
             )
             ->selectSub(
@@ -74,6 +85,9 @@ class RechercheController extends Controller
         }
         if (isset($donnees['prix_max'])) {
             $requete->where('a.prix_jour', '<=', $donnees['prix_max']);
+        }
+        if (isset($donnees['note_min'])) {
+            $requete->where('n.note_moyenne', '>=', $donnees['note_min']);
         }
 
         if (isset($donnees['date_debut'], $donnees['date_fin'])) {
@@ -100,10 +114,17 @@ class RechercheController extends Controller
         $resultats = $requete
             ->orderByDesc('a.id_annonce')
             ->paginate(12);
+        $annonces = collect($resultats->items());
+        $points = $this->carte->points($annonces);
+
+        $annonces->each(function (object $annonce): void {
+            unset($annonce->latitude, $annonce->longitude);
+        });
 
         return response()->json([
             'ok'             => true,
-            'annonces'       => $resultats->items(),
+            'annonces'       => $annonces->values(),
+            'points'         => $points,
             'page'           => $resultats->currentPage(),
             'derniere_page'  => $resultats->lastPage(),
             'total'          => $resultats->total(),
