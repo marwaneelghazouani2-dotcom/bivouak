@@ -7,9 +7,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Annonce (section 5.3, RG4 à RG7, cycle de vie 8.2). Recherche : vue V_ANNONCE_VISIBLE
+ * Annonce (section 5.3, RG4 a RG7, cycle de vie 8.2).
+ * Recherche : vue V_ANNONCE_VISIBLE
  * Table : ANNONCE
- * Propriétaire : Taha
+ * Proprietaire : Taha
  */
 class Annonce extends Model
 {
@@ -19,23 +20,43 @@ class Annonce extends Model
 
     public $timestamps = false;
 
+    /**
+     * Conversion automatique des types de donnees.
+     */
+    protected $casts = [
+        'date_debut_dispo' => 'date',
+        'date_fin_dispo' => 'date',
+        'livraison_possible' => 'boolean',
+    ];
+
+    /**
+     * Statuts possibles d'une annonce.
+     */
     public const STATUT_ACTIVE = 'Active';
     public const STATUT_ARCHIVEE = 'Archivee';
     public const STATUT_SUPPRIMEE = 'Supprimee';
 
-    /** Libellés affichés (la base stocke les statuts sans accent) */
+    /**
+     * Libelles affiches avec accents.
+     * La base stocke les statuts sans accents.
+     */
     public const LIBELLES = [
-        self::STATUT_ACTIVE    => 'Active',
-        self::STATUT_ARCHIVEE  => 'Archivée',
+        self::STATUT_ACTIVE => 'Active',
+        self::STATUT_ARCHIVEE => 'Archivée',
         self::STATUT_SUPPRIMEE => 'Supprimée',
     ];
 
-    /** Statut avec accents, pour l'affichage */
+    /**
+     * Retourner le libelle du statut.
+     */
     public function libelleStatut(): string
     {
         return self::LIBELLES[$this->statut] ?? $this->statut;
     }
 
+    /**
+     * Champs autorises pour la creation et la modification.
+     */
     protected $fillable = [
         'id_partenaire',
         'id_categorie',
@@ -53,6 +74,9 @@ class Annonce extends Model
         'tarif_livraison',
     ];
 
+    /**
+     * Partenaire proprietaire de l'annonce.
+     */
     public function partenaire()
     {
         return $this->belongsTo(
@@ -67,6 +91,9 @@ class Annonce extends Model
         return $this->belongsTo(Categorie::class, 'id_categorie', 'id_categorie');
     }
 
+    /**
+     * Photos de l'annonce.
+     */
     public function photos()
     {
         return $this->hasMany(
@@ -76,6 +103,9 @@ class Annonce extends Model
         );
     }
 
+    /**
+     * Options Premium de l'annonce.
+     */
     public function optionsPremium(): HasMany
     {
         return $this->hasMany(
@@ -85,6 +115,9 @@ class Annonce extends Model
         );
     }
 
+    /**
+     * Periodes d'indisponibilite de l'annonce.
+     */
     public function periodesIndisponibles(): HasMany
     {
         return $this->hasMany(

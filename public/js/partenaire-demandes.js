@@ -1,6 +1,6 @@
-// CU13, BF-30 · accepter et refuser les demandes — Propriétaire : Taha
+// CU13, BF-30 - accepter et refuser les demandes
+// Proprietaire : Taha
 
-// La base stocke les statuts sans accent : on affiche le libellé accentué
 const LIBELLES_STATUT = {
     'En attente': 'En attente',
     'Confirmee': 'Confirmée',
@@ -26,15 +26,16 @@ document.addEventListener('click', async function (event) {
     const message = carte.querySelector('[data-demande-message]');
     const statut = carte.querySelector('[data-demande-statut]');
     const url = bouton.dataset.url;
+
     const csrfToken = document.querySelector(
         'meta[name="csrf-token"]'
     )?.content;
 
     if (!url || !csrfToken) {
         if (message) {
-            message.textContent = 'Impossible de traiter cette demande.';
+            message.textContent =
+                'Impossible de traiter cette demande.';
         }
-
         return;
     }
 
@@ -58,7 +59,7 @@ document.addEventListener('click', async function (event) {
             }
         });
 
-        const resultat = await reponse.json();
+        const resultat = await reponse.json().catch(() => ({}));
 
         if (!reponse.ok) {
             throw new Error(
@@ -66,17 +67,20 @@ document.addEventListener('click', async function (event) {
             );
         }
 
-        // Récupérer le statut directement depuis Laravel
         const nouveauStatut = resultat.statut;
 
         if (statut && nouveauStatut) {
-            statut.textContent = LIBELLES_STATUT[nouveauStatut] || nouveauStatut;
-            statut.className = 'statut statut--' + nouveauStatut.toLowerCase().replace(/ /g, '-');
+            statut.textContent =
+                LIBELLES_STATUT[nouveauStatut] || nouveauStatut;
+
+            statut.className =
+                'statut statut--' +
+                nouveauStatut.toLowerCase().replace(/ /g, '-');
         }
 
         if (message) {
-            message.textContent = resultat.message
-                || 'Demande traitée avec succès.';
+            message.textContent =
+                resultat.message || 'Demande traitée avec succès.';
         }
 
         const actions = carte.querySelector('.actions-demande');

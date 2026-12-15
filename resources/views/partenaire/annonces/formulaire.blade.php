@@ -61,6 +61,8 @@
                     id="prix_jour" name="prix_jour"
                     value="{{ old('prix_jour', $annonce->prix_jour ?? '') }}"
                     required>
+                <small id="prix-conseille"
+                    data-url="{{ route('api.partenaire.prix-conseille') }}"></small>
                 @error('prix_jour') <div class="erreur">{{ $message }}</div> @enderror
             </div>
 
@@ -74,7 +76,8 @@
 
             <div class="champ">
                 <label for="latitude">Latitude</label>
-                <input type="number" step="any" id="latitude" name="latitude"
+                <input type="number" step="any" min="-90" max="90"
+                    id="latitude" name="latitude"
                     value="{{ old('latitude', $annonce->latitude ?? '') }}"
                     required>
                 @error('latitude') <div class="erreur">{{ $message }}</div> @enderror
@@ -82,7 +85,8 @@
 
             <div class="champ">
                 <label for="longitude">Longitude</label>
-                <input type="number" step="any" id="longitude" name="longitude"
+                <input type="number" step="any" min="-180" max="180"
+                    id="longitude" name="longitude"
                     value="{{ old('longitude', $annonce->longitude ?? '') }}"
                     required>
                 @error('longitude') <div class="erreur">{{ $message }}</div> @enderror
@@ -130,7 +134,7 @@
             <div class="champ">
                 <label for="photos">Photos</label>
                 <input type="file" id="photos" name="photos[]"
-                    accept="image/*" multiple>
+                    accept=".jpg,.jpeg,.png,.webp" multiple>
                 @error('photos') <div class="erreur">{{ $message }}</div> @enderror
                 @error('photos.*') <div class="erreur">{{ $message }}</div> @enderror
             </div>

@@ -104,10 +104,12 @@ class AnnonceController extends Controller
             }
         }
 
+        // Dates au format AAAA-MM-JJ : avec le cast « date » d'Annonce, la valeur brute serait
+        // un objet date converti en UTC (un jour de décalage) que reservation.js ne comprend pas.
         return response()->json([
             'ok'                     => true,
-            'date_debut_dispo'       => $annonce->date_debut_dispo,
-            'date_fin_dispo'         => $annonce->date_fin_dispo,
+            'date_debut_dispo'       => Carbon::parse($annonce->date_debut_dispo)->toDateString(),
+            'date_fin_dispo'         => Carbon::parse($annonce->date_fin_dispo)->toDateString(),
             'date_debut'             => $debut->toDateString(),
             'date_fin'               => $fin->toDateString(),
             'dates_disponibles'      => $datesDisponibles,

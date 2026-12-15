@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\OptionPremium;
 use Illuminate\Console\Command;
 
 /**
@@ -17,8 +18,12 @@ class ExpirerPremium extends Command
 
     public function handle(): int
     {
-        // TODO
-        $this->info('agent:premium : à implémenter');
+        // La vue V_ANNONCE_PREMIUM_ACTIVE ne garde que les périodes en cours.
+        // Une annonce quitte donc l'accueil automatiquement à la fin du Premium.
+        // L'agent constate les périodes échues et conserve l'historique.
+        $echues = OptionPremium::whereDate('date_fin', '<', today())->count();
+
+        $this->info("agent:premium : $echues période(s) premium échue(s)");
 
         return self::SUCCESS;
     }
