@@ -1,10 +1,11 @@
 <?php
 
 /*
-| Routes de Ilyass (Inscription, connexion et double authentification (CU2, CU3) ; réservation et statuts (CU4) ; rappels (BF-47))
+| Routes de Ilyass (Inscription, connexion et double authentification (CU2, CU3) ; réservation et statuts (CU4) ; rappels (BF-47) ; assistant Bivouak)
 | Propriétaire : Ilyass · branche feature/ilyass
 */
 
+use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Auth\ConnexionController;
 use App\Http\Controllers\Auth\InscriptionController;
 use App\Http\Controllers\Client\ReservationController;
@@ -24,3 +25,7 @@ Route::post('/api/client/reservations', [ReservationController::class, 'enregist
 Route::post('/api/client/reservations/{id}/annuler', [ReservationController::class, 'annuler'])->name('api.client.reservations.annuler')->middleware('auth:client');
 Route::get('/inscription/partenaire', [InscriptionController::class, 'formulairePartenaire'])->name('inscription.partenaire')->middleware('guest:client,partenaire,admin');
 Route::post('/inscription/partenaire', [InscriptionController::class, 'enregistrerPartenaire'])->name('inscription.partenaire.enregistrer')->middleware('guest:client,partenaire,admin');
+
+// Assistant Bivouak (chatbot à règles, accord du professeur) : page publique + réponses en AJAX
+Route::get('/assistant', [AssistantController::class, 'index'])->name('assistant');
+Route::post('/api/assistant', [AssistantController::class, 'repondre'])->name('api.assistant')->middleware('throttle:30,1');
