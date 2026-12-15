@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Réservation (RG9 à RG14, cycle de vie 8.1). Montant : vue V_RESERVATION_MONTANT
@@ -66,6 +67,21 @@ class Reservation extends Model
     public function annonce()
     {
         return $this->belongsTo(Annonce::class, 'id_annonce', 'id_annonce');
+    }
+
+    public function evaluationClient(): HasOne
+    {
+        return $this->hasOne(EvaluationClient::class, 'id_reservation', 'id_reservation');
+    }
+
+    public function evaluationPartenaire(): HasOne
+    {
+        return $this->hasOne(EvaluationPartenaire::class, 'id_reservation', 'id_reservation');
+    }
+
+    public function facture(): HasOne
+    {
+        return $this->hasOne(Facture::class, 'id_reservation', 'id_reservation');
     }
 
     /** Nombre de jours loués, premier et dernier jour compris (comme la vue V_RESERVATION_MONTANT) */

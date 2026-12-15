@@ -35,7 +35,26 @@ class EvaluationController extends Controller
         return view('client.evaluation', [
             'titre' => 'Évaluer la location',
             'reservation' => $reservation,
+            'criteresObjet' => self::criteresObjet($reservation->annonce->categorie?->libelle),
         ]);
+    }
+
+    public static function criteresObjet(?string $categorie): array
+    {
+        $categorie = mb_strtolower($categorie ?? '');
+        if (str_contains($categorie, 'tente') || str_contains($categorie, 'camping')) {
+            return ['Propreté', 'État des accessoires', 'Facilité de montage', 'Qualité générale'];
+        }
+        if (str_contains($categorie, 'vélo') || str_contains($categorie, 'cycl')) {
+            return ['État des freins', 'État des pneus', 'Fonctionnement des vitesses', 'Équipement fourni'];
+        }
+        if (str_contains($categorie, 'naut') || str_contains($categorie, 'kayak') || str_contains($categorie, 'paddle')) {
+            return ['Étanchéité', 'État des pagaies', 'Sécurité', 'Accessoires fournis'];
+        }
+        if (str_contains($categorie, 'hiver') || str_contains($categorie, 'ski')) {
+            return ['État des fixations', 'Qualité des semelles', 'Équipement de sécurité', 'Nettoyage'];
+        }
+        return ['État général', 'Propreté', 'Conformité à l’annonce', 'Accessoires fournis'];
     }
 
     /** POST /api/client/evaluations — Enregistrer une évaluation */
@@ -45,6 +64,10 @@ class EvaluationController extends Controller
             'id_reservation' => ['required', 'integer', 'min:1'],
             'note_objet' => ['required', 'integer', 'between:1,5'],
             'note_partenaire' => ['required', 'integer', 'between:1,5'],
+            'criteres_objet' => ['nullable', 'array'],
+            'criteres_objet.*' => ['nullable', 'integer', 'between:1,5'],
+            'criteres_partenaire' => ['nullable', 'array'],
+            'criteres_partenaire.*' => ['nullable', 'integer', 'between:1,5'],
             'commentaire' => ['nullable', 'string', 'max:5000'],
         ]);
 
@@ -66,6 +89,8 @@ class EvaluationController extends Controller
                 'id_reservation' => $reservation->id_reservation,
                 'note_objet' => $validated['note_objet'],
                 'note_partenaire' => $validated['note_partenaire'],
+                'criteres_objet' => $validated['criteres_objet'] ?? null,
+                'criteres_partenaire' => $validated['criteres_partenaire'] ?? null,
                 'commentaire' => $validated['commentaire'] ?? null,
                 'statut_publication' => EvaluationClient::PUBLICATION_EN_ATTENTE,
             ]);
