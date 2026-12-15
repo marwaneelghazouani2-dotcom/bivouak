@@ -15,6 +15,8 @@ sans prévenir l'équipe sur Slack** : les autres codent leurs liens et leurs ap
 | `POST` | `/connexion/verification` | `connexion.code.verifier` | — |
 | `POST` | `/connexion/verification/renvoyer` | `connexion.code.renvoyer` | — (3 envois par IP en 10 min) |
 | `POST` | `/deconnexion` | `deconnexion` | — |
+| `GET` | `/assistant` | `assistant` | — (public) |
+| `POST` | `/api/assistant` | `api.assistant` | — (public, 30 messages par minute) |
 | `GET` | `/client/reservations` | `client.reservations` | auth:client |
 | `POST` | `/api/client/reservations/montant` | `api.client.reservations.montant` | auth:client |
 | `POST` | `/api/client/reservations` | `api.client.reservations.enregistrer` | auth:client |

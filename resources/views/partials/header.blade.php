@@ -4,6 +4,7 @@
         <a class="logo" href="{{ route('accueil') }}">Bivouak</a>
         <nav class="nav" aria-label="Navigation principale">
             <a href="{{ route('recherche') }}">Explorer</a>
+            <a href="{{ route('assistant') }}">Aide</a>
             @auth('client')
                 <a href="{{ route('client.reservations') }}">Mes réservations</a>
                 <a href="{{ route('client.messages') }}">Messages</a>
