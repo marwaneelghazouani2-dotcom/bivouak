@@ -14,6 +14,12 @@ if (blocMessagerie) {
   const enteteAvec = document.getElementById('fil-avec');
   const enteteTitre = document.getElementById('fil-titre');
   const lienAnnonce = document.getElementById('fil-lien');
+  const boutonSignaler = document.getElementById('bouton-signaler');
+  const formulaireReclamation = document.getElementById('form-reclamation');
+  const reclamationMotif = document.getElementById('reclamation-motif');
+  const reclamationDescription = document.getElementById('reclamation-description');
+  const reclamationAnnuler = document.getElementById('reclamation-annuler');
+  const reclamationMessage = document.getElementById('reclamation-message');
   let conversationActive = null;
   let dernierNumero = 0;                                    // pour ne redessiner que s'il y a du nouveau
 
@@ -120,6 +126,9 @@ if (blocMessagerie) {
     enteteTitre.textContent = bouton.dataset.titre;
     lienAnnonce.href = bouton.dataset.lien;
     lienAnnonce.hidden = false;
+    boutonSignaler.hidden = false;
+    formulaireReclamation.hidden = true;
+    reclamationMessage.hidden = true;
 
     formulaire.hidden = false;
     zoneErreur.hidden = true;
@@ -130,6 +139,38 @@ if (blocMessagerie) {
   // Clic sur une conversation
   document.querySelectorAll('.conversation').forEach(function (bouton) {
     bouton.addEventListener('click', function () { ouvrirConversation(bouton); });
+  });
+
+  boutonSignaler?.addEventListener('click', function () {
+    if (!conversationActive) return;
+    formulaireReclamation.hidden = false;
+    reclamationMotif.focus();
+  });
+
+  reclamationAnnuler?.addEventListener('click', function () {
+    formulaireReclamation.hidden = true;
+  });
+
+  formulaireReclamation?.addEventListener('submit', function (evenement) {
+    evenement.preventDefault();
+    if (!conversationActive) return;
+    requete('POST', 'api/' + espace + '/conversations/' + conversationActive + '/reclamations', {
+      motif: reclamationMotif.value,
+      description: reclamationDescription.value
+    }, function (statut, reponse) {
+      if (statut === 201) {
+        reclamationMessage.textContent = reponse.message;
+        reclamationMessage.hidden = false;
+        formulaireReclamation.reset();
+        formulaireReclamation.hidden = true;
+      } else if (statut === 422 && reponse && reponse.errors) {
+        reclamationMessage.textContent = Object.values(reponse.errors).flat().join(' ');
+        reclamationMessage.hidden = false;
+      } else {
+        reclamationMessage.textContent = reponse?.message || 'Impossible d’envoyer la réclamation.';
+        reclamationMessage.hidden = false;
+      }
+    });
   });
 
   // Compteur de caractères

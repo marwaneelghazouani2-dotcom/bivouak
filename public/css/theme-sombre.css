@@ -1,0 +1,142 @@
+/* Mode sombre de Bivouak — Propriétaire : Marouane
+   Chargé en dernier (après le CSS de chaque page). Toutes les règles du mode sombre commencent par
+   html[data-theme="sombre"] : tant que le visiteur n'a pas choisi le mode sombre, rien ne change.
+   Le bouton est ajouté dans l'en-tête par js/theme.js. */
+
+/* ---------- Bouton clair / sombre (visible dans les deux modes) ---------- */
+.bascule-theme {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgb(232 226 196 / 40%);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--courbe);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.bascule-theme:hover, .bascule-theme:focus-visible { background: rgb(255 255 255 / 9%); color: #fff; }
+.bascule-theme svg { width: 18px; height: 18px; }
+
+/* ---------- Couleurs du mode sombre : la forêt la nuit ---------- */
+html[data-theme="sombre"] {
+  color-scheme: dark;              /* barres de défilement et calendriers des champs date en sombre */
+  --nuit: #101811;                 /* fond de page */
+  --surface: #18231A;              /* cartes */
+  --surface-2: #223024;            /* zones en retrait */
+  --texte-clair: #F1EDE0;          /* titres */
+  --attenue: #A7B09B;              /* textes secondaires */
+  --rouge-clair: #F0A595;
+
+  /* variables de style.css et theme.css redéfinies */
+  --beige: #1D2A1F;
+  --vert-clair: #233528;
+  --texte: #E6E2D3;
+  --bordure: #2E3D30;
+  --creme: var(--nuit);
+  --carte-bord: #2E3D30;
+  --sauge-clair: #233528;
+  --vert: #8CC5A2;                 /* vert éclairci : lisible sur fond sombre */
+  --ombre: 0 8px 24px rgb(0 0 0 / 30%);
+  --ombre-carte: 0 1px 0 rgb(0 0 0 / 30%), 0 10px 28px rgb(0 0 0 / 35%);
+}
+html[data-theme="sombre"] body { background: var(--nuit); color: var(--texte); }
+
+/* Titres et liens */
+html[data-theme="sombre"] .main-content :is(h1, h2, h3),
+html[data-theme="sombre"] .fiche-infos dt,
+html[data-theme="sombre"] .fiche-prix strong,
+html[data-theme="sombre"] .fiche-montant .total,
+html[data-theme="sombre"] .fiche-partenaire__nom,
+html[data-theme="sombre"] .calendrier-mois h3,
+html[data-theme="sombre"] .tdb-releves h2,
+html[data-theme="sombre"] .tdb-panneau h2 { color: var(--texte-clair); }
+html[data-theme="sombre"] .main-content a:not(.btn):hover { color: #E8865A; }
+html[data-theme="sombre"] .carte-prix { color: #E8865A; }
+
+/* Textes secondaires (gris écrits en dur dans les pages) */
+html[data-theme="sombre"] :is(.carte-ville, .carte-proprio, .conversation span, .fil-entete span, .separateur-jour,
+  .vide, .aide, .accueil-etapes p, .accueil-vide, .fiche-description, .fiche-infos dd, .fiche-prix, .fiche-aide,
+  .fiche-partenaire__depuis, .calendrier-legende, .calendrier-jours .entete, .categorie-description,
+  .statistique-admin small, .notif small, .notif-vide, .tdb-sortie div span, .tdb-vide, .balise__repere,
+  .accueil-recherche span) { color: var(--attenue); }
+
+/* ---------- Cartes et surfaces blanches ---------- */
+html[data-theme="sombre"] :is(.carte, .carte-annonce, .main-content > article:not(.fiche), main .statistique-admin,
+  main .moderation-ligne, main .categorie-formulaire, main .page-partenaire .carte, .accueil-etapes article,
+  .accueil-vide, .fiche-resa, .tableau-admin, .filtres, .main-content > form:not(.filtres)) {
+  border-color: var(--carte-bord);
+  background: var(--surface);
+}
+html[data-theme="sombre"] .carte-annonce:hover { box-shadow: 0 14px 32px rgb(0 0 0 / 45%); }
+html[data-theme="sombre"] .photo-vide,
+html[data-theme="sombre"] .fiche-sans-photo {
+  background: var(--surface-2) url('../img/tableau-bord/topo-sombre.svg') center / 420px repeat;
+  color: var(--attenue);
+}
+
+/* Champs de formulaire */
+html[data-theme="sombre"] .main-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="sombre"] .main-content select,
+html[data-theme="sombre"] .main-content textarea {
+  border-color: #3A4A3C;
+  background: #121B13;
+  color: var(--texte);
+}
+html[data-theme="sombre"] .main-content :is(input, textarea)::placeholder { color: #7D8775; }
+html[data-theme="sombre"] .main-content input:focus,
+html[data-theme="sombre"] .main-content select:focus,
+html[data-theme="sombre"] .main-content textarea:focus { box-shadow: 0 0 0 3px rgb(140 197 162 / 22%); }
+
+/* Boutons */
+html[data-theme="sombre"] .main-content button:not([class]) { border-color: var(--carte-bord); background: var(--surface-2); color: var(--texte); }
+html[data-theme="sombre"] .main-content button[type="submit"]:not([class]) { background: var(--orange); border-color: var(--orange); color: #fff; }
+html[data-theme="sombre"] .main-content .btn-secondaire { border-color: var(--bordure); background: transparent; color: var(--texte); }
+html[data-theme="sombre"] .main-content .btn-secondaire:hover { background: var(--vert-clair); color: var(--vert); }
+html[data-theme="sombre"] .btn-annuler { border-color: #6B3A31; background: transparent; color: var(--rouge-clair); }
+html[data-theme="sombre"] .btn-annuler:hover { background: rgb(214 110 90 / 15%); }
+/* Fonds devenus vert clair : texte foncé pour rester lisible */
+html[data-theme="sombre"] :is(.message.moi, .calendrier-jours .choisi, .calendrier-jours .libre:hover, .page-partenaire button) { color: #0F1A12; }
+
+/* Messages d'erreur et badges */
+html[data-theme="sombre"] :is(.main-content > ul:has(+ form), .categorie-erreur, .erreur) { background: rgb(214 110 90 / 15%); color: var(--rouge-clair); }
+html[data-theme="sombre"] :is(.fiche-message.erreur, .notif-message.notif-erreur, .page-partenaire .erreur) { color: var(--rouge-clair); }
+html[data-theme="sombre"] .badge { background: rgb(200 149 90 / 20%); color: #E6B98A; }
+html[data-theme="sombre"] .statut--en-attente { background: rgb(200 149 90 / 18%); color: #E6B98A; }
+html[data-theme="sombre"] :is(.statut--confirmee, .statut--active) { background: rgb(140 197 162 / 16%); color: #9DD3B1; }
+html[data-theme="sombre"] .statut--en-cours { background: rgb(214 150 80 / 24%); color: #F0C48E; }
+html[data-theme="sombre"] .statut--terminee { background: rgb(255 255 255 / 8%); color: #BFC6BC; }
+html[data-theme="sombre"] :is(.statut--refusee, .statut--annulee, .statut--supprimee) { background: rgb(214 110 90 / 18%); color: var(--rouge-clair); }
+html[data-theme="sombre"] .statut--archivee { background: rgb(160 175 195 / 14%); color: #B8C2CF; }
+
+/* ---------- Tableaux et listes ---------- */
+html[data-theme="sombre"] main .tableau-admin tbody tr:nth-child(even) { background: #1C281E; }
+html[data-theme="sombre"] :is(.categorie-liste, .notif-liste) { border-color: var(--bordure); }
+html[data-theme="sombre"] :is(.categorie-ligne, .notif) { border-bottom-color: var(--bordure); }
+html[data-theme="sombre"] .notif-nouvelle { background: rgb(140 197 162 / 10%); }
+
+/* ---------- Accueil : barre de recherche du bandeau ---------- */
+html[data-theme="sombre"] .accueil-recherche { background: rgb(24 35 26 / 96%); }
+html[data-theme="sombre"] .accueil-recherche label { color: var(--texte); }
+
+/* ---------- Fiche annonce : calendrier ---------- */
+html[data-theme="sombre"] :is(.calendrier-jours .libre, .pastille--libre) { background: rgb(140 197 162 / 18%); }
+html[data-theme="sombre"] :is(.calendrier-jours .pris, .pastille--pris) { background: rgb(214 110 90 / 20%); }
+html[data-theme="sombre"] .calendrier-jours .pris { color: #E7A193; }
+html[data-theme="sombre"] .calendrier-jours .hors { color: #4A574C; }
+html[data-theme="sombre"] .fiche-partenaire__avatar { box-shadow: 0 0 0 1px var(--carte-bord); }
+
+/* ---------- Messagerie ---------- */
+html[data-theme="sombre"] :is(.conversation, .separateur-jour) { background: var(--surface); }
+html[data-theme="sombre"] .message { background: var(--surface-2); box-shadow: none; }
+html[data-theme="sombre"] .conversation:hover { background: var(--beige); }
+html[data-theme="sombre"] .conversation.active { background: var(--vert-clair); }
+
+/* ---------- Tableau de bord du client ---------- */
+html[data-theme="sombre"] body.page-tdb,
+html[data-theme="sombre"] .tdb-carte::after { background: var(--nuit); }
+html[data-theme="sombre"] :is(.balise, .tdb-panneau) { background: var(--surface); color: var(--texte); box-shadow: 0 2px 0 rgb(0 0 0 / 30%); }
+html[data-theme="sombre"] .tdb-sortie { background: var(--surface-2); }
+html[data-theme="sombre"] .tdb-raccourci { border-color: var(--bordure); }

@@ -70,7 +70,12 @@ class ConnexionController extends Controller
             }
 
             RateLimiter::clear($cle);          // bon mot de passe : le compteur repart à zéro
-            DeuxFacteurs::envoyer($type, $compte->getKey(), $compte->email);
+
+            if (! DeuxFacteurs::envoyer($type, $compte->getKey(), $compte->email)) {
+                return back()
+                    ->withErrors(['email' => "Le code n'a pas pu être envoyé par email. Réessayez dans un instant."])
+                    ->withInput($request->only('email'));
+            }
 
             return redirect()->route('connexion.code');
         }
@@ -88,7 +93,34 @@ class ConnexionController extends Controller
             return redirect()->route('connexion');
         }
 
-        return view('auth.verification', ['titre' => 'Vérification en deux étapes']);
+        return view('auth.verification', [
+            'titre' => 'Vérification en deux étapes',
+            'email' => DeuxFacteurs::emailMasque(),
+        ]);
+    }
+
+    /** POST /connexion/verification/renvoyer — Recevoir un nouveau code (l'ancien ne marche plus) */
+    public function renvoyerCode(Request $request): RedirectResponse
+    {
+        if (! DeuxFacteurs::enAttente()) {
+            return redirect()->route('connexion');
+        }
+
+        // 3 renvois au plus par adresse IP en 10 minutes (pas d'envoi d'emails en rafale)
+        $cle = 'renvoi-code:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($cle, 3)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($cle) / 60);
+
+            return back()->withErrors(['code' => "Trop de demandes. Réessayez dans $minutes minute(s)."]);
+        }
+        RateLimiter::hit($cle, 600);
+
+        if (! DeuxFacteurs::renvoyer()) {
+            return redirect()->route('connexion')
+                ->withErrors(['email' => "Le code n'a pas pu être renvoyé. Reconnectez-vous."]);
+        }
+
+        return redirect()->route('connexion.code')->with('succes', 'Un nouveau code vient de vous être envoyé.');
     }
 
     /** POST /connexion/verification — Vérification en deux étapes */
@@ -99,16 +131,22 @@ class ConnexionController extends Controller
         ]);
         $etat = DeuxFacteurs::verifier($data['code']);
         if ($etat === 'ok') {
-            $info=DeuxFacteurs::donnees();
+            $info = DeuxFacteurs::donnees();
+            $compte = DeuxFacteurs::compte();
             DeuxFacteurs::effacer();
-            $modele = self::COMPTES[$info['garde']];
-            Auth::guard($info['garde'])->login($modele::find($info['id']));
+
+            // RG3 : le compte a pu être supprimé ou bloqué entre le mot de passe et le code
+            if (! $compte || ($compte->statut_compte ?? null) === 'bloque') {
+                return redirect()->route('connexion')->withErrors(['email' => 'Ce compte est bloqué.']);
+            }
+
+            Auth::guard($info['garde'])->login($compte);
             $request->session()->regenerate();
             // Chaque compte arrive sur son tableau de bord (client, partenaire ou admin)
             return redirect()->route(self::TABLEAUX_DE_BORD[$info['garde']]);
         }
         if($etat !== 'invalide') {
-            DEUXFacteurs::effacer();
+            DeuxFacteurs::effacer();
             return redirect()->route('connexion')->withErrors(['code' => 'Le code de vérification a expiré ou a été bloqué. Veuillez vous reconnecter.']);
         }
         return back()->withErrors(['code' => 'Code incorrect.']);

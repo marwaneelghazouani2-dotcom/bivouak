@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             }
             return '/';
         });
+        // RG3 : un compte bloqué pendant qu'il est connecté est déconnecté (Ilyass)
+        $middleware->web(append: [\App\Http\Middleware\DeconnecterCompteBloque::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

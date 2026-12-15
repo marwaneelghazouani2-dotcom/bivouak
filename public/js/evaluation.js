@@ -17,6 +17,20 @@ document.addEventListener('DOMContentLoaded', () => {
     body.id_reservation = Number(body.id_reservation);
     body.note_objet = Number(body.note_objet);
     body.note_partenaire = Number(body.note_partenaire);
+    body.criteres_objet = {};
+    body.criteres_partenaire = {};
+    formData.forEach((value, key) => {
+      const objet = key.match(/^criteres_objet\[(.+)\]$/);
+      const partenaire = key.match(/^criteres_partenaire\[(.+)\]$/);
+      if (objet) {
+        body.criteres_objet[objet[1]] = Number(value);
+        delete body[key];
+      }
+      if (partenaire) {
+        body.criteres_partenaire[partenaire[1]] = Number(value);
+        delete body[key];
+      }
+    });
 
     api('POST', form.dataset.endpoint, body)
       .then((result) => {

@@ -24,11 +24,13 @@ class TableauBordController extends Controller
         $reservations = Reservation::whereIn('id_annonce', $annonces->pluck('id_annonce'))
             ->orderByDesc('date_demande')
             ->get();
+        $gains = Reservation::gainsPartenaire($idPartenaire);
 
         return view('partenaire.tableau-bord', [
             'titre'        => 'Espace partenaire',
             'annonces'     => $annonces,
             'reservations' => $reservations,
+            'gains'        => $gains,
             'chiffres'     => [
                 'annonces'             => $annonces->count(),
                 'annonces_actives'     => $annonces->where('statut', Annonce::STATUT_ACTIVE)->count(),

@@ -57,7 +57,10 @@ function creerCarte(a) {
   // Photo (ou espace réservé si l'annonce n'a pas de photo principale)
   if (a.photo) {
     const img = document.createElement('img');
-    img.src = a.photo.startsWith('http') ? a.photo : BASE_URL + a.photo.replace(/^\//, '');
+    // Les photos sont rangées dans storage/app/public : le navigateur les trouve sous /storage/…
+    const chemin = a.photo.replace(/^\//, '');
+    img.src = a.photo.startsWith('http') ? a.photo
+      : BASE_URL + (chemin.startsWith('storage/') ? '' : 'storage/') + chemin;
     img.alt = a.titre;
     carte.appendChild(img);
   } else {
