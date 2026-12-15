@@ -16,10 +16,13 @@ rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker
 # Les photos sont dans un volume Railway monté sur storage/app/public
 mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
 php artisan storage:link --force >/dev/null 2>&1 || true
-chown -R www-data:www-data storage bootstrap/cache
 
 # Configuration et vues mises en cache (les variables viennent de Railway)
 php artisan config:cache
 php artisan view:cache
+
+# Les caches viennent d'être créés par root : Apache (www-data) doit pouvoir les réécrire.
+# Sinon : « touch(): Utime failed: Operation not permitted » et une erreur 500.
+chown -R www-data:www-data storage bootstrap/cache
 
 exec "$@"
