@@ -20,22 +20,28 @@ class DemandeController extends Controller
      */
     public function index(): View
     {
-        $partenaireId = Auth::guard('partenaire')->id();
-
-        $demandes = Reservation::where(
-            'statut',
-            Reservation::STATUT_EN_ATTENTE
-        )
-            ->whereHas('annonce', function ($query) use ($partenaireId) {
-                $query->where('id_partenaire', $partenaireId);
-            })
-            ->with(['client', 'annonce'])
-            ->orderByDesc('date_demande')
-            ->get();
+        $demandes = $this->demandesEnAttente();
 
         return view('partenaire.demandes', [
             'titre' => 'Demandes de reservation',
             'demandes' => $demandes,
+            'revision' => $this->revision($demandes),
+        ]);
+    }
+
+    /**
+     * GET /api/partenaire/demandes
+     * Actualiser la liste des demandes sans recharger la page.
+     */
+    public function actualiser(): JsonResponse
+    {
+        $demandes = $this->demandesEnAttente();
+
+        return response()->json([
+            'revision' => $this->revision($demandes),
+            'html' => view('partenaire.partials.liste-demandes', [
+                'demandes' => $demandes,
+            ])->render(),
         ]);
     }
 
@@ -98,5 +104,25 @@ class DemandeController extends Controller
         return Reservation::whereHas('annonce', function ($query) use ($partenaireId) {
             $query->where('id_partenaire', $partenaireId);
         })->findOrFail($id);
+    }
+
+    private function demandesEnAttente()
+    {
+        $partenaireId = Auth::guard('partenaire')->id();
+
+        return Reservation::where('statut', Reservation::STATUT_EN_ATTENTE)
+            ->whereHas('annonce', function ($query) use ($partenaireId) {
+                $query->where('id_partenaire', $partenaireId);
+            })
+            ->with(['client', 'annonce'])
+            ->orderByDesc('date_demande')
+            ->get();
+    }
+
+    private function revision($demandes): string
+    {
+        return $demandes
+            ->map(fn (Reservation $demande) => $demande->id_reservation.':'.$demande->statut)
+            ->implode('|');
     }
 }

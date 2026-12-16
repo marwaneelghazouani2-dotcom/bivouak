@@ -28,9 +28,16 @@
         </select>
         <input type="number" name="prix_min" min="0" placeholder="Prix min / jour">
         <input type="number" name="prix_max" min="0" placeholder="Prix max / jour">
-        <label for="note-min">Note minimale</label>
+        <label for="note-min">Note minimale de l’objet</label>
         <select id="note-min" name="note_min">
-            <option value="">Toutes les notes</option>
+            <option value="">Toutes les notes de l’objet</option>
+            @for ($note = 1; $note <= 5; $note++)
+                <option value="{{ $note }}">{{ $note }}/5 et plus</option>
+            @endfor
+        </select>
+        <label for="note-partenaire-min">Note minimale du partenaire</label>
+        <select id="note-partenaire-min" name="note_partenaire_min">
+            <option value="">Toutes les notes des partenaires</option>
             @for ($note = 1; $note <= 5; $note++)
                 <option value="{{ $note }}">{{ $note }}/5 et plus</option>
             @endfor

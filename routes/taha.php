@@ -21,6 +21,7 @@ Route::post('/api/partenaire/annonces/{id}/archiver', [PartenaireAnnonceControll
 Route::post('/api/partenaire/annonces/{id}/reactiver', [PartenaireAnnonceController::class, 'reactiver'])->name('api.partenaire.annonces.reactiver')->middleware('auth:partenaire');
 Route::post('/api/partenaire/annonces/{id}/premium', [PremiumController::class, 'activer'])->name('api.partenaire.premium')->middleware('auth:partenaire');
 Route::get('/partenaire/demandes', [DemandeController::class, 'index'])->name('partenaire.demandes')->middleware('auth:partenaire');
+Route::get('/api/partenaire/demandes', [DemandeController::class, 'actualiser'])->name('api.partenaire.demandes.actualiser')->middleware('auth:partenaire');
 Route::post('/api/partenaire/demandes/{id}/accepter', [DemandeController::class, 'accepter'])->name('api.partenaire.demandes.accepter')->middleware('auth:partenaire');
 Route::post('/api/partenaire/demandes/{id}/refuser', [DemandeController::class, 'refuser'])->name('api.partenaire.demandes.refuser')->middleware('auth:partenaire');
 Route::get('/partenaire/clients/{id}', [FicheClientController::class, 'afficher'])->name('partenaire.fiche-client')->middleware('auth:partenaire');

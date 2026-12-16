@@ -103,12 +103,24 @@ function creerCarte(a) {
   if (a.note_moyenne !== null) {
     const moyenne = Number(a.note_moyenne);
     const nbAvis = Number(a.nb_avis);
-    note.textContent = 'Note ' + moyenne.toFixed(2).replace('.', ',') + '/5 · '
-      + nbAvis + (nbAvis > 1 ? ' avis' : ' avis');
+    note.textContent = 'Note de l’objet : ' + moyenne.toFixed(2).replace('.', ',') + '/5 · '
+      + nbAvis + ' avis';
   } else {
-    note.textContent = 'Pas encore d’avis';
+    note.textContent = 'Pas encore d’avis sur l’objet';
   }
   corps.appendChild(note);
+
+  const noteProprietaire = document.createElement('p');
+  noteProprietaire.className = 'carte-note';
+  if (a.note_proprietaire !== null) {
+    const moyenne = Number(a.note_proprietaire);
+    const nbAvis = Number(a.nb_avis_proprietaire);
+    noteProprietaire.textContent = 'Note du propriétaire : '
+      + moyenne.toFixed(2).replace('.', ',') + '/5 · ' + nbAvis + ' avis';
+  } else {
+    noteProprietaire.textContent = 'Pas encore d’avis sur le propriétaire';
+  }
+  corps.appendChild(noteProprietaire);
 
   carte.appendChild(corps);
   return carte;

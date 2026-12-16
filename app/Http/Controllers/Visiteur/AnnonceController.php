@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Visiteur;
 use App\Http\Controllers\Controller;
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Services\Carte;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +19,10 @@ use Illuminate\View\View;
  */
 class AnnonceController extends Controller
 {
+    public function __construct(private readonly Carte $carte)
+    {
+    }
+
     /** GET /annonces/{id} — Détail d'une annonce */
     public function afficher(string $id): View
     {
@@ -31,6 +36,7 @@ class AnnonceController extends Controller
             'annonce'   => $annonce,
             'photos'    => $annonce->photos,
             'categorie' => Categorie::find($annonce->id_categorie),
+            'pointCarte' => $this->carte->points([$annonce])[0] ?? null,
         ]);
     }
 

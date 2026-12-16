@@ -15,7 +15,9 @@
             <article class="carte"><strong>{{ $chiffres['annonces'] }}</strong><br>Annonces</article>
             <article class="carte"><strong>{{ $chiffres['annonces_actives'] }}</strong><br>Annonces actives</article>
             <article class="carte"><strong>{{ $chiffres['reservations'] }}</strong><br>Réservations</article>
-            <article class="carte"><strong>{{ $chiffres['reservations_attente'] }}</strong><br>Demandes en attente</article>
+            <a class="carte" href="{{ route('partenaire.demandes') }}">
+                <strong>{{ $chiffres['reservations_attente'] }}</strong><br>Demandes en attente
+            </a>
             <article class="carte"><strong>{{ $chiffres['reservations_terminees'] }}</strong><br>Locations terminées</article>
         </section>
 

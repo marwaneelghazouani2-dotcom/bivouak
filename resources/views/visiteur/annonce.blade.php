@@ -5,12 +5,24 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/annonce.css') }}">
+    @if ($pointCarte)
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    @endif
 @endpush
 
 @push('scripts')
     <script src="{{ asset('js/reservation.js') }}"></script>
     <script src="{{ asset('js/contact-annonce.js') }}"></script>
     <script src="{{ asset('js/favoris.js') }}"></script>
+    @if ($pointCarte)
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="{{ asset('js/carte.js') }}"></script>
+        <script>
+            window.dispatchEvent(new CustomEvent('bivouak:annonces', {
+                detail: @json([$pointCarte])
+            }));
+        </script>
+    @endif
 @endpush
 
 @php
@@ -36,12 +48,27 @@
             <h1>{{ $titre }}</h1>
         </header>
 
-        <div class="fiche-galerie {{ $photos->count() > 1 ? 'fiche-galerie--plusieurs' : '' }}">
-            @forelse ($photos as $photo)
-                <img src="{{ asset('storage/' . $photo->url) }}" alt="{{ $annonce->titre }}{{ $loop->first ? '' : ' — photo ' . $loop->iteration }}">
-            @empty
-                <div class="fiche-sans-photo"><span>Bivouak</span>Pas encore de photo</div>
-            @endforelse
+        <div class="fiche-medias">
+            <div class="fiche-galerie {{ $photos->count() > 1 ? 'fiche-galerie--plusieurs' : '' }}">
+                @forelse ($photos as $photo)
+                    <img src="{{ asset('storage/' . $photo->url) }}" alt="{{ $annonce->titre }}{{ $loop->first ? '' : ' — photo ' . $loop->iteration }}">
+                @empty
+                    <div class="fiche-sans-photo"><span>Bivouak</span>Pas encore de photo</div>
+                @endforelse
+            </div>
+
+            <section class="fiche-localisation" aria-labelledby="titre-localisation">
+                <h2 id="titre-localisation">Emplacement approximatif</h2>
+                @if ($pointCarte)
+                    <div
+                        id="carte-interactive"
+                        class="fiche-carte"
+                        aria-label="Carte indiquant la zone approximative du matériel"
+                    ></div>
+                @else
+                    <p class="fiche-carte-indisponible">La localisation n’est pas disponible.</p>
+                @endif
+            </section>
         </div>
 
         <div class="fiche-grille">

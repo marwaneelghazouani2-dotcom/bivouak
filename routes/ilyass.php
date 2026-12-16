@@ -20,6 +20,7 @@ Route::post('/connexion/verification', [ConnexionController::class, 'verifierCod
 Route::post('/connexion/verification/renvoyer', [ConnexionController::class, 'renvoyerCode'])->name('connexion.code.renvoyer');
 Route::post('/deconnexion', [ConnexionController::class, 'deconnexion'])->name('deconnexion');
 Route::get('/client/reservations', [ReservationController::class, 'index'])->name('client.reservations')->middleware('auth:client');
+Route::get('/api/client/reservations', [ReservationController::class, 'actualiser'])->name('api.client.reservations.actualiser')->middleware('auth:client');
 Route::post('/api/client/reservations/montant', [ReservationController::class, 'calculerMontant'])->name('api.client.reservations.montant')->middleware('auth:client');
 Route::post('/api/client/reservations', [ReservationController::class, 'enregistrer'])->name('api.client.reservations.enregistrer')->middleware('auth:client');
 Route::post('/api/client/reservations/{id}/annuler', [ReservationController::class, 'annuler'])->name('api.client.reservations.annuler')->middleware('auth:client');

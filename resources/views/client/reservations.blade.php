@@ -12,46 +12,22 @@
 
 
 <h2>Mes réservations</h2>
-@forelse ($reservations as $r)
-    @php($debut = \Carbon\Carbon::parse($r->date_debut)->format('d/m/Y'))
-    @php($fin = \Carbon\Carbon::parse($r->date_fin)->format('d/m/Y'))
-    <article>
-        <h3>{{ $r->annonce->titre ?? 'Annonce #' . $r->id_annonce }}</h3>
-        <p><span class="statut statut--{{ \Illuminate\Support\Str::slug($r->statut) }}">{{ $r->libelleStatut() }}</span> Du {{ $debut }} au {{ $fin }} · {{ $r->nbJours() }} jour(s) · {{ $r->montantTotal() }} MAD</p>
-        @switch ($r->statut)
-            @case ('En attente')
-                <p>En attente de la confirmation du partenaire, au plus tard le {{ $r->limiteReponse()->format('d/m à H\hi') }}.
-                   Sans réponse, la demande sera annulée automatiquement.</p>
-                @break
-            @case ('Confirmee')
-                <p>Confirmée : la location commence le {{ $debut }}.</p>
-                @break
-            @case ('En cours')
-                <p>Location en cours, jusqu'au {{ $fin }}.</p>
-                @break
-            @case ('Terminee')
-                <p>Location terminée.</p>
-                @break
-            @case ('Refusee')
-                <p>Le partenaire n'a pas pu accepter cette demande.</p>
-                @break
-            @case ('Annulee')
-                <p>Vous avez annulé cette réservation.</p>
-                @break
-        @endswitch
-        @if ($r->peutEtreAnnulee())
-            <button type="button" class="btn-annuler" data-id="{{ $r->id_reservation }}">Annuler</button>
-        @endif
-    </article>
-@empty
-    <p>Vous n'avez aucune réservation.</p>
-@endforelse
+<div
+    data-live-reservations
+    data-url="{{ route('api.client.reservations.actualiser', [], false) }}"
+    data-revision="{{ $revision }}"
+>
+    @include('client.partials.liste-reservations', ['reservations' => $reservations])
+</div>
+<p data-live-feedback role="status" aria-live="polite"></p>
 @endsection
 
 @push('scripts')
 <script>
 // Annulation d'une réservation (AJAX) — la page reste affichée, seul le statut change
 const sortie = document.getElementById('resultat');
+const listeReservations = document.querySelector('[data-live-reservations]');
+const feedbackLive = document.querySelector('[data-live-feedback]');
 
 function afficherErreur(err) {
   if (err.status === 401) { window.location = BASE_URL + 'connexion'; return; }
@@ -60,22 +36,52 @@ function afficherErreur(err) {
   sortie.textContent = messages.join(' ');
 }
 
-document.querySelectorAll('.btn-annuler').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if (!confirm('Annuler cette réservation ?')) return;
-    btn.disabled = true;
-    api('POST', 'api/client/reservations/' + btn.dataset.id + '/annuler')
-      .then(() => {
-        const badge = btn.closest('article').querySelector('.statut');
-        if (badge) {
-          badge.className = 'statut statut--annulee';
-          badge.textContent = 'Annulée';
-        }
-        sortie.textContent = 'La réservation a été annulée.';
-        btn.remove();
-      })
-      .catch(err => { btn.disabled = false; afficherErreur(err); });
-  });
+document.addEventListener('click', event => {
+  const btn = event.target.closest('.btn-annuler');
+  if (!btn) return;
+  if (!confirm('Annuler cette réservation ?')) return;
+
+  btn.disabled = true;
+  api('POST', 'api/client/reservations/' + btn.dataset.id + '/annuler')
+    .then(() => {
+      const badge = btn.closest('article').querySelector('.statut');
+      if (badge) {
+        badge.className = 'statut statut--annulee';
+        badge.textContent = 'Annulée';
+      }
+      sortie.textContent = 'La réservation a été annulée.';
+      btn.remove();
+    })
+    .catch(err => { btn.disabled = false; afficherErreur(err); });
+});
+
+let actualisationEnCours = false;
+
+async function actualiserReservations() {
+  if (actualisationEnCours || document.hidden) return;
+  actualisationEnCours = true;
+
+  try {
+    const resultat = await api('GET', listeReservations.dataset.url);
+    if (resultat.revision !== listeReservations.dataset.revision) {
+      listeReservations.innerHTML = resultat.html;
+      listeReservations.dataset.revision = resultat.revision;
+    }
+    feedbackLive.textContent = '';
+  } catch (erreur) {
+    if (erreur.status === 401) {
+      window.location = BASE_URL + 'connexion';
+      return;
+    }
+    feedbackLive.textContent = 'La mise à jour des réservations est temporairement indisponible.';
+  } finally {
+    actualisationEnCours = false;
+  }
+}
+
+setInterval(actualiserReservations, 2000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) actualiserReservations();
 });
 </script>
 @endpush

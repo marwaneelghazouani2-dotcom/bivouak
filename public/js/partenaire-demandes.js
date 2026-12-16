@@ -98,3 +98,43 @@ document.addEventListener('click', async function (event) {
         }
     }
 });
+
+const listeLiveDemandes = document.querySelector('[data-live-demandes]');
+const feedbackLiveDemandes = document.querySelector('[data-live-feedback]');
+let actualisationDemandesEnCours = false;
+
+async function actualiserDemandes() {
+    if (actualisationDemandesEnCours || document.hidden) {
+        return;
+    }
+
+    actualisationDemandesEnCours = true;
+
+    try {
+        const resultat = await api('GET', listeLiveDemandes.dataset.url);
+
+        if (resultat.revision !== listeLiveDemandes.dataset.revision) {
+            listeLiveDemandes.innerHTML = resultat.html;
+            listeLiveDemandes.dataset.revision = resultat.revision;
+        }
+
+        feedbackLiveDemandes.textContent = '';
+    } catch (erreur) {
+        if (erreur.status === 401) {
+            window.location = BASE_URL + 'connexion';
+            return;
+        }
+
+        feedbackLiveDemandes.textContent =
+            'La mise à jour des demandes est temporairement indisponible.';
+    } finally {
+        actualisationDemandesEnCours = false;
+    }
+}
+
+setInterval(actualiserDemandes, 2000);
+document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+        actualiserDemandes();
+    }
+});
