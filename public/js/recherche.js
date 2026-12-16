@@ -47,6 +47,9 @@ function afficher(data) {
   }
 
   data.annonces.forEach(a => zone.appendChild(creerCarte(a)));
+  window.dispatchEvent(new CustomEvent('bivouak:annonces', {
+    detail: data.points || []
+  }));
   majPagination(data.page, data.derniere_page);
 }
 
@@ -94,6 +97,18 @@ function creerCarte(a) {
   proprio.className = 'carte-proprio';
   proprio.textContent = 'Proposé par ' + a.proprietaire;
   corps.appendChild(proprio);
+
+  const note = document.createElement('p');
+  note.className = 'carte-note';
+  if (a.note_moyenne !== null) {
+    const moyenne = Number(a.note_moyenne);
+    const nbAvis = Number(a.nb_avis);
+    note.textContent = 'Note ' + moyenne.toFixed(2).replace('.', ',') + '/5 · '
+      + nbAvis + (nbAvis > 1 ? ' avis' : ' avis');
+  } else {
+    note.textContent = 'Pas encore d’avis';
+  }
+  corps.appendChild(note);
 
   carte.appendChild(corps);
   return carte;

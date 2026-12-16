@@ -5,6 +5,7 @@ namespace Tests\Feature\Lina;
 use App\Models\Client;
 use App\Models\Favori;
 use App\Models\Partenaire;
+use App\Services\Carte;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -27,14 +28,48 @@ class PagesPubliquesTest extends TestCase
         $reponse = $this->getJson('/api/annonces');
 
         $reponse->assertOk()
-                ->assertJsonStructure(['ok', 'annonces', 'page', 'derniere_page', 'total'])
+                ->assertJsonStructure([
+                    'ok',
+                    'annonces',
+                    'points',
+                    'page',
+                    'derniere_page',
+                    'total',
+                ])
                 ->assertJsonMissing(['adresse_exacte']);
+
+        foreach ($reponse->json('points') as $point) {
+            $this->assertSame(round($point['latitude'], 2), $point['latitude']);
+            $this->assertSame(round($point['longitude'], 2), $point['longitude']);
+        }
+    }
+
+    public function test_la_carte_arrondit_les_coordonnees_exactes(): void
+    {
+        $points = app(Carte::class)->points([
+            (object) [
+                'id_annonce' => 1,
+                'titre'      => 'Tente',
+                'ville'      => 'Imlil',
+                'latitude'   => 33.5228,
+                'longitude'  => -5.1106,
+            ],
+        ]);
+
+        $this->assertSame(33.52, $points[0]['latitude']);
+        $this->assertSame(-5.11, $points[0]['longitude']);
     }
 
     public function test_un_prix_invalide_est_refuse(): void
     {
         $this->getJson('/api/annonces?prix_max=abc')->assertStatus(422);
         $this->getJson('/api/annonces?prix_min=100&prix_max=50')->assertStatus(422);
+    }
+
+    public function test_une_note_minimale_invalide_est_refusee(): void
+    {
+        $this->getJson('/api/annonces?note_min=6')->assertStatus(422);
+        $this->getJson('/api/annonces?note_min=abc')->assertStatus(422);
     }
 
     public function test_une_date_de_debut_seule_est_refusee(): void
