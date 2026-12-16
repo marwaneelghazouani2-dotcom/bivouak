@@ -60,6 +60,11 @@
                 {{ $client->surnom ?: 'Non renseigné' }}
             </p>
 
+            <p>
+                <strong>Nombre d'objets loués :</strong>
+                {{ $nombreObjetsLoues }}
+            </p>
+
             @if ($coordonneesVisibles)
                 <p>
                     <strong>Email :</strong>

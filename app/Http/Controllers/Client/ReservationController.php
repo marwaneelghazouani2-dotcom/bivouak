@@ -20,20 +20,31 @@ use Illuminate\View\View;
 class ReservationController extends Controller
 {
     /** GET /client/reservations — Mes réservations */
-       public function index(): View
+    public function index(): View
     {
         // La réservation se fait depuis la fiche de l'annonce (calendrier) : cette page liste seulement les réservations
-        $reservations = Reservation::with('annonce')
-            ->where('id_client', Auth::guard('client')->id())
-            ->orderByDesc('date_demande')
-            ->get();
+        $reservations = $this->reservationsDuClient();
 
         return view('client.reservations', [
             'titre'        => 'Mes réservations',
             'reservations' => $reservations,
+            'revision'     => $this->revision($reservations),
         ]);
     }
-    
+
+    /** GET /api/client/reservations — Actualiser les statuts sans recharger la page */
+    public function actualiser(): JsonResponse
+    {
+        $reservations = $this->reservationsDuClient();
+
+        return response()->json([
+            'revision' => $this->revision($reservations),
+            'html' => view('client.partials.liste-reservations', [
+                'reservations' => $reservations,
+            ])->render(),
+        ]);
+    }
+
 
     /** POST /api/client/reservations/montant — Calcul du montant (RG11) */
     public function calculerMontant(Request $request): JsonResponse
@@ -164,5 +175,20 @@ class ReservationController extends Controller
             'message' => $message,
             'errors'  => [$champ => [$message]],
         ], 422);
+    }
+
+    private function reservationsDuClient()
+    {
+        return Reservation::with('annonce')
+            ->where('id_client', Auth::guard('client')->id())
+            ->orderByDesc('date_demande')
+            ->get();
+    }
+
+    private function revision($reservations): string
+    {
+        return $reservations
+            ->map(fn (Reservation $reservation) => $reservation->id_reservation.':'.$reservation->statut)
+            ->implode('|');
     }
 }

@@ -5,6 +5,7 @@ namespace Tests\Feature\Lina;
 use App\Models\Client;
 use App\Models\Favori;
 use App\Models\Partenaire;
+use App\Models\Reservation;
 use App\Services\Carte;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -30,7 +31,16 @@ class PagesPubliquesTest extends TestCase
         $reponse->assertOk()
                 ->assertJsonStructure([
                     'ok',
-                    'annonces',
+                    'annonces' => [
+                        '*' => [
+                            'id_annonce',
+                            'proprietaire',
+                            'note_moyenne',
+                            'nb_avis',
+                            'note_proprietaire',
+                            'nb_avis_proprietaire',
+                        ],
+                    ],
                     'points',
                     'page',
                     'derniere_page',
@@ -70,6 +80,8 @@ class PagesPubliquesTest extends TestCase
     {
         $this->getJson('/api/annonces?note_min=6')->assertStatus(422);
         $this->getJson('/api/annonces?note_min=abc')->assertStatus(422);
+        $this->getJson('/api/annonces?note_partenaire_min=6')->assertStatus(422);
+        $this->getJson('/api/annonces?note_partenaire_min=abc')->assertStatus(422);
     }
 
     public function test_une_date_de_debut_seule_est_refusee(): void
@@ -82,7 +94,10 @@ class PagesPubliquesTest extends TestCase
         $this->get('/annonces/1')
             ->assertOk()
             ->assertSee('Tente 4 places Quechua')
-            ->assertDontSee('adresse_exacte');
+            ->assertSee('carte-interactive')
+            ->assertDontSee('adresse_exacte')
+            ->assertDontSee('31.63470000')
+            ->assertDontSee('-8.00890000');
 
         $this->getJson('/api/annonces/1/disponibilites')
             ->assertOk()
@@ -93,6 +108,35 @@ class PagesPubliquesTest extends TestCase
                 'dates_disponibles',
                 'periodes_indisponibles',
             ]);
+    }
+
+    public function test_la_fiche_client_affiche_le_nombre_d_objets_loues(): void
+    {
+        $partenaire = Partenaire::where('email', 'youssef@bivouak.test')->firstOrFail();
+        $client = Client::where('email', 'mehdi@bivouak.test')->firstOrFail();
+        $reservation = Reservation::create([
+            'id_client' => $client->id_client,
+            'id_annonce' => 1,
+            'date_debut' => '2027-01-20',
+            'date_fin' => '2027-01-20',
+            'avec_livraison' => false,
+            'frais_livraison' => 0,
+            'prix_jour_applique' => 80,
+            'statut' => Reservation::STATUT_EN_ATTENTE,
+        ]);
+
+        try {
+            $this->actingAs($partenaire, 'partenaire')
+                ->postJson("/api/partenaire/demandes/{$reservation->id_reservation}/accepter")
+                ->assertOk();
+
+            $this->get("/partenaire/clients/{$client->id_client}")
+                ->assertOk()
+                ->assertSee("Nombre d'objets loués :", false)
+                ->assertSee('1');
+        } finally {
+            $reservation->delete();
+        }
     }
 
     public function test_un_favori_peut_etre_ajoute_puis_retiré(): void

@@ -47,12 +47,22 @@ class FicheClientController extends Controller
             ->where('id_client', $client->id_client)
             ->first();
 
+        $nombreObjetsLoues = Reservation::where('id_client', $client->id_client)
+            ->whereIn('statut', [
+                Reservation::STATUT_CONFIRMEE,
+                Reservation::STATUT_EN_COURS,
+                Reservation::STATUT_TERMINEE,
+            ])
+            ->distinct()
+            ->count('id_annonce');
+
         return view('partenaire.fiche-client', [
             'titre' => 'Fiche client',
             'client' => $client,
             'reservations' => $reservations,
             'coordonneesVisibles' => $coordonneesVisibles,
             'noteClient' => $noteClient,
+            'nombreObjetsLoues' => $nombreObjetsLoues,
         ]);
     }
 }

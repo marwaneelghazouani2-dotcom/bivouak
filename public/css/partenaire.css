@@ -12,3 +12,164 @@
 .page-partenaire button { background: var(--vert); color: #fff; border: 0; padding: .6rem 1.2rem; border-radius: 6px; cursor: pointer; }
 .page-partenaire .erreur { color: #b00020; font-size: .9rem; }
 .page-partenaire .carte { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+
+.page-partenaire .liste-annonces {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.page-partenaire .carte-annonce-partenaire {
+    margin-bottom: 0;
+    padding: 1.25rem;
+    border-color: var(--carte-bord, var(--bordure));
+    border-radius: var(--rayon, 12px);
+    box-shadow: var(--ombre-carte, var(--ombre));
+}
+
+.page-partenaire .annonce-resume {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+}
+
+.page-partenaire .annonce-vignette {
+    display: block;
+    width: 104px;
+    height: 104px;
+    border-radius: 12px;
+    background: var(--beige);
+    object-fit: cover;
+}
+
+.page-partenaire .annonce-vignette--vide {
+    display: grid;
+    place-items: center;
+    color: var(--foret, var(--vert));
+    font-weight: 800;
+}
+
+.page-partenaire .annonce-titre {
+    margin: 0 0 .4rem;
+    color: var(--foret, var(--vert));
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    line-height: 1.35;
+}
+
+.page-partenaire .annonce-details {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+}
+
+.page-partenaire .annonce-resume-infos .annonce-details {
+    margin-bottom: .5rem;
+}
+
+.page-partenaire .annonce-statut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 1rem;
+}
+
+.page-partenaire .actions-annonce {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .75rem;
+}
+
+.page-partenaire input[type="file"] {
+    display: block;
+    width: 100%;
+    padding: .45rem;
+    border: 1px solid var(--carte-bord, var(--bordure));
+    border-radius: 10px;
+    background: var(--blanc);
+    color: var(--texte);
+    font: inherit;
+}
+
+.page-partenaire .actions-annonce .annonce-action,
+.page-partenaire input[type="file"]::file-selector-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: .65rem 1rem;
+    border: 1px solid var(--carte-bord, var(--bordure));
+    border-radius: 10px;
+    background: var(--blanc);
+    color: var(--foret, var(--vert));
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.page-partenaire input[type="file"]::file-selector-button {
+    margin-right: .75rem;
+}
+
+.page-partenaire .actions-annonce .annonce-action:hover,
+.page-partenaire input[type="file"]::file-selector-button:hover {
+    border-color: var(--foret, var(--vert));
+    background: var(--sauge-clair, var(--vert-clair));
+}
+
+.page-partenaire .actions-annonce .annonce-action:active {
+    transform: translateY(1px);
+}
+
+.page-partenaire .actions-annonce .annonce-action:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
+.page-partenaire .annonce-premium {
+    display: grid;
+    flex: 1 1 190px;
+    gap: .3rem;
+    min-width: min(100%, 190px);
+    margin: 0;
+}
+
+.page-partenaire .annonce-premium span {
+    font-size: .95rem;
+}
+
+.page-partenaire .annonce-premium select {
+    min-height: 44px;
+    padding: .6rem .8rem;
+    border-color: var(--carte-bord, var(--bordure));
+    border-radius: 10px;
+    color: var(--texte);
+    font: inherit;
+}
+
+@media (max-width: 520px) {
+    .page-partenaire .annonce-resume {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: .75rem;
+    }
+
+    .page-partenaire .annonce-vignette {
+        width: 76px;
+        height: 76px;
+    }
+
+    .page-partenaire .actions-annonce {
+        align-items: stretch;
+    }
+
+    .page-partenaire .actions-annonce .annonce-action,
+    .page-partenaire .annonce-premium {
+        flex-basis: 100%;
+    }
+}

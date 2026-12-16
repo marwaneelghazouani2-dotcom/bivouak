@@ -4,6 +4,7 @@ namespace Tests\Feature\Ilyass;
 
 use App\Models\Annonce;
 use App\Models\Client;
+use App\Models\Partenaire;
 use App\Models\Reservation;
 use Carbon\Carbon;
 use Tests\TestCase;
@@ -119,6 +120,58 @@ class ReservationTest extends TestCase
                 ->postJson("/api/client/reservations/{$reservation->id_reservation}/annuler")
                 ->assertOk()
                 ->assertJson(['ok' => true, 'statut' => Reservation::STATUT_ANNULEE]);
+        } finally {
+            $reservation->delete();
+        }
+    }
+
+    public function test_le_client_voit_sans_recharger_le_statut_change_par_le_partenaire(): void
+    {
+        [$client, $annonce, $debut] = $this->contexte();
+        $reservation = $this->creerReservation($client, $annonce, $debut->copy()->addDays(20));
+        $partenaire = Partenaire::findOrFail($annonce->id_partenaire);
+
+        try {
+            $this->actingAs($partenaire, 'partenaire')
+                ->postJson("/api/partenaire/demandes/{$reservation->id_reservation}/accepter")
+                ->assertOk()
+                ->assertJson(['statut' => Reservation::STATUT_CONFIRMEE]);
+
+            $response = $this->actingAs($client, 'client')
+                ->getJson('/api/client/reservations')
+                ->assertOk();
+
+            $this->assertStringContainsString(
+                $reservation->id_reservation.':'.Reservation::STATUT_CONFIRMEE,
+                $response->json('revision')
+            );
+            $this->assertStringContainsString('Confirmée', $response->json('html'));
+        } finally {
+            $reservation->delete();
+        }
+    }
+
+    public function test_le_client_voit_sans_recharger_le_refus_du_partenaire(): void
+    {
+        [$client, $annonce, $debut] = $this->contexte();
+        $reservation = $this->creerReservation($client, $annonce, $debut->copy()->addDays(20));
+        $partenaire = Partenaire::findOrFail($annonce->id_partenaire);
+
+        try {
+            $this->actingAs($partenaire, 'partenaire')
+                ->postJson("/api/partenaire/demandes/{$reservation->id_reservation}/refuser")
+                ->assertOk()
+                ->assertJson(['statut' => Reservation::STATUT_REFUSEE]);
+
+            $response = $this->actingAs($client, 'client')
+                ->getJson('/api/client/reservations')
+                ->assertOk();
+
+            $this->assertStringContainsString(
+                $reservation->id_reservation.':'.Reservation::STATUT_REFUSEE,
+                $response->json('revision')
+            );
+            $this->assertStringContainsString('Refusée', $response->json('html'));
         } finally {
             $reservation->delete();
         }

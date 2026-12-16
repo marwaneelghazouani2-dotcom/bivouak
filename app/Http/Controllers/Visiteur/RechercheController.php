@@ -38,6 +38,7 @@ class RechercheController extends Controller
             'prix_min'   => 'nullable|numeric|min:0',
             'prix_max'   => 'nullable|numeric|min:0',
             'note_min'   => 'nullable|integer|between:1,5',
+            'note_partenaire_min' => 'nullable|integer|between:1,5',
             'date_debut' => 'nullable|date|required_with:date_fin',
             'date_fin'   => 'nullable|date|required_with:date_debut|after_or_equal:date_debut',
             'page'       => 'nullable|integer|min:1',
@@ -54,6 +55,7 @@ class RechercheController extends Controller
         $requete = DB::table('V_ANNONCE_VISIBLE as a')
             ->join('PARTENAIRE as p', 'p.id_partenaire', '=', 'a.id_partenaire')
             ->leftJoin('V_NOTE_ANNONCE as n', 'n.id_annonce', '=', 'a.id_annonce')
+            ->leftJoin('V_NOTE_PARTENAIRE as np', 'np.id_partenaire', '=', 'p.id_partenaire')
             ->select(
                 'a.id_annonce',
                 'a.titre',
@@ -63,7 +65,9 @@ class RechercheController extends Controller
                 'a.longitude',
                 'n.note_moyenne',
                 'n.nb_avis',
-                'p.nom_complet as proprietaire'
+                'p.surnom as proprietaire',
+                'np.note_moyenne as note_proprietaire',
+                'np.nb_avis as nb_avis_proprietaire'
             )
             ->selectSub(
                 DB::table('PHOTO')
@@ -88,6 +92,9 @@ class RechercheController extends Controller
         }
         if (isset($donnees['note_min'])) {
             $requete->where('n.note_moyenne', '>=', $donnees['note_min']);
+        }
+        if (isset($donnees['note_partenaire_min'])) {
+            $requete->where('np.note_moyenne', '>=', $donnees['note_partenaire_min']);
         }
 
         if (isset($donnees['date_debut'], $donnees['date_fin'])) {
