@@ -43,6 +43,34 @@ class CorrectionsApresBetaTest extends TestCase
             ->assertSee('à traiter avant le');
     }
 
+    public function test_les_nouvelles_demandes_sont_disponibles_pour_une_actualisation_partenaire(): void
+    {
+        $reservation = Reservation::create([
+            'id_client' => 1, 'id_annonce' => 1, 'date_debut' => '2027-01-20', 'date_fin' => '2027-01-22',
+            'avec_livraison' => false, 'frais_livraison' => 0, 'prix_jour_applique' => 80,
+            'statut' => Reservation::STATUT_EN_ATTENTE,
+        ]);
+
+        $response = $this->actingAs(Partenaire::find(1), 'partenaire')
+            ->getJson('/api/partenaire/demandes')
+            ->assertOk()
+            ->assertJsonStructure(['revision', 'html']);
+
+        $this->assertStringContainsString(
+            'Réservation n°'.$reservation->id_reservation,
+            $response->json('html')
+        );
+    }
+
+    public function test_le_partenaire_peut_acceder_aux_demandes_depuis_son_espace(): void
+    {
+        $this->actingAs(Partenaire::find(1), 'partenaire')
+            ->get('/partenaire')
+            ->assertOk()
+            ->assertSee('Demandes de réservation')
+            ->assertSee('href="'.route('partenaire.demandes', [], false).'"', false);
+    }
+
     public function test_un_compte_deja_connecte_qui_ouvre_la_connexion_va_sur_son_tableau_de_bord(): void
     {
         $this->actingAs(Client::find(1), 'client')
