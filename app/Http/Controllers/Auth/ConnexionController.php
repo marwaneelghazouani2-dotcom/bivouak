@@ -71,6 +71,14 @@ class ConnexionController extends Controller
 
             RateLimiter::clear($cle);          // bon mot de passe : le compteur repart à zéro
 
+            // Comptes de test choisis par l'équipe (variable DEUX_FACTEURS_EXEMPTES) : connexion sans code
+            if (in_array(Str::lower($compte->email), config('services.deux_facteurs.exemptes', []), true)) {
+                Auth::guard($type)->login($compte);
+                $request->session()->regenerate();
+
+                return redirect()->route(self::TABLEAUX_DE_BORD[$type]);
+            }
+
             if (! DeuxFacteurs::envoyer($type, $compte->getKey(), $compte->email)) {
                 return back()
                     ->withErrors(['email' => "Le code n'a pas pu être envoyé par email. Réessayez dans un instant."])

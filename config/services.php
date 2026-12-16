@@ -23,6 +23,15 @@ return [
         'key' => env('BREVO_API_KEY'),
     ],
 
+    // Comptes de test (ex. comptes du professeur) qui se connectent sans code par email.
+    // Variable Railway DEUX_FACTEURS_EXEMPTES : adresses séparées par des virgules. Vide = 2FA pour tout le monde.
+    'deux_facteurs' => [
+        'exemptes' => array_values(array_filter(array_map(
+            fn ($email) => strtolower(trim($email)),
+            explode(',', (string) env('DEUX_FACTEURS_EXEMPTES', ''))
+        ))),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
