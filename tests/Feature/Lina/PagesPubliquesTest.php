@@ -129,7 +129,7 @@ class PagesPubliquesTest extends TestCase
 
             $this->get("/partenaire/clients/{$client->id_client}")
                 ->assertOk()
-                ->assertSee("Nombre d'objets loués :")
+                ->assertSee("Nombre d'objets loués :", false)
                 ->assertSee('1');
         } finally {
             $reservation->delete();

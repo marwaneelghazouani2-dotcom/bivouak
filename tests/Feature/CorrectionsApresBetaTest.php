@@ -68,7 +68,7 @@ class CorrectionsApresBetaTest extends TestCase
             ->get('/partenaire')
             ->assertOk()
             ->assertSee('Demandes de réservation')
-            ->assertSee('href="'.route('partenaire.demandes', [], false).'"', false);
+            ->assertSee('href="'.route('partenaire.demandes').'"', false);
     }
 
     public function test_un_compte_deja_connecte_qui_ouvre_la_connexion_va_sur_son_tableau_de_bord(): void
