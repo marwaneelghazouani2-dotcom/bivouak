@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * BF-55 (priorité basse, pas encore de table)
+ * BF-55 — Gestion des réclamations
  * Propriétaire : Lamiae
  */
 class ReclamationController extends Controller

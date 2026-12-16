@@ -30,6 +30,26 @@ class NotifierClients extends Command
 
     protected $description = 'Prévient les clients abonnés des nouvelles annonces (CU17, RG23)';
 
+    /** Crée une notification de modification pour chaque client abonné. */
+    public function notifierAnnonceModifiee(Annonce $annonce): int
+    {
+        $clients = Client::where('notifications_actives', true)
+            ->where('statut_compte', Client::STATUT_ACTIF)
+            ->get();
+
+        foreach ($clients as $client) {
+            Notification::create([
+                'id_client'  => $client->id_client,
+                'id_annonce' => $annonce->id_annonce,
+                'type'       => Notification::TYPE_ANNONCE_MODIFIEE,
+                'contenu'    => 'Annonce modifiée : ' . $annonce->titre . ' à ' . $annonce->ville . ', '
+                    . number_format((float) $annonce->prix_jour, 2, ',', ' ') . ' MAD / jour.',
+            ]);
+        }
+
+        return $clients->count();
+    }
+
     public function handle(): int
     {
         // Annonces visibles publiées récemment. date_creation est remplie par MariaDB :

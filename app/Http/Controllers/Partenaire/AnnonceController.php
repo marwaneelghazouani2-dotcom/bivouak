@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Partenaire;
 
+use App\Console\Commands\NotifierClients;
 use App\Http\Controllers\Controller;
 use App\Models\Annonce;
 use App\Models\Categorie;
@@ -22,6 +23,10 @@ use Throwable;
  */
 class AnnonceController extends Controller
 {
+    public function __construct(private readonly NotifierClients $notifierClients)
+    {
+    }
+
     /** GET /partenaire/annonces - Mes annonces */
     public function index(): View
     {
@@ -196,6 +201,7 @@ class AnnonceController extends Controller
                 &$cheminsPhotos
             ) {
                 $annonce->update($donnees);
+                $this->notifierClients->notifierAnnonceModifiee($annonce);
 
                 $numeroPhoto = (int) Photo::where(
                     'id_annonce',
