@@ -32,10 +32,10 @@ class AnnonceController extends Controller
     {
         return view('partenaire.annonces.index', [
             'titre' => 'Mes annonces',
-            'annonces' => Annonce::where(
-                'id_partenaire',
-                Auth::guard('partenaire')->id()
-            )
+            'annonces' => Annonce::with(['photos' => function ($query) {
+                $query->where('est_principale', true);
+            }])
+                ->where('id_partenaire', Auth::guard('partenaire')->id())
                 ->where('statut', '!=', Annonce::STATUT_SUPPRIMEE)
                 ->get(),
         ]);

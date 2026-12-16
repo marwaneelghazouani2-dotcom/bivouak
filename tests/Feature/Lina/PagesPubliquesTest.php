@@ -94,7 +94,10 @@ class PagesPubliquesTest extends TestCase
         $this->get('/annonces/1')
             ->assertOk()
             ->assertSee('Tente 4 places Quechua')
-            ->assertDontSee('adresse_exacte');
+            ->assertSee('carte-interactive')
+            ->assertDontSee('adresse_exacte')
+            ->assertDontSee('31.63470000')
+            ->assertDontSee('-8.00890000');
 
         $this->getJson('/api/annonces/1/disponibilites')
             ->assertOk()
