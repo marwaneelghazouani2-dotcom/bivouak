@@ -62,6 +62,9 @@
                 Réservation #{{ $reservation->id_reservation }}
                 · du {{ \Carbon\Carbon::parse($reservation->date_debut)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($reservation->date_fin)->format('d/m/Y') }}
                 · <span class="statut statut--{{ \Illuminate\Support\Str::slug($reservation->statut) }}">{{ $reservation->libelleStatut() }}</span>
+                @if ($reservation->statut === 'Terminee')
+                    · <a href="{{ route('factures.telecharger', $reservation->id_reservation) }}" target="_blank" rel="noopener">Facture (PDF)</a>
+                @endif
             </article>
         @empty
             <p>Aucune réservation pour le moment.</p>
