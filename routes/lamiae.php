@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ReclamationController;
 use App\Http\Controllers\Admin\TableauBordController as AdminTableauBordController;
 use App\Http\Controllers\Admin\UtilisateurController;
 use App\Http\Controllers\Client\EvaluationController;
+use App\Http\Controllers\FactureController;
 use App\Http\Controllers\Partenaire\EvaluationClientController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,3 +33,5 @@ Route::post('/api/partenaire/conversations/{id}/reclamations', [ReclamationContr
 Route::get('/client/evaluations/{reservationId}', [EvaluationController::class, 'formulaire'])->name('client.evaluations')->middleware('auth:client');
 Route::post('/api/client/evaluations', [EvaluationController::class, 'enregistrer'])->name('api.client.evaluations')->middleware('auth:client');
 Route::post('/api/partenaire/evaluations', [EvaluationClientController::class, 'enregistrer'])->name('api.partenaire.evaluations')->middleware('auth:partenaire');
+// BF-48 : facture PDF d'une location terminée (client, partenaire de l'annonce ou administrateur ; 404 pour les autres)
+Route::get('/factures/{idReservation}', [FactureController::class, 'telecharger'])->name('factures.telecharger')->whereNumber('idReservation');

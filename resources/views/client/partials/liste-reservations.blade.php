@@ -16,7 +16,7 @@
                 <p>Location en cours, jusqu'au {{ $fin }}.</p>
                 @break
             @case ('Terminee')
-                <p>Location terminée.</p>
+                <p>Location terminée. <a href="{{ route('factures.telecharger', $r->id_reservation) }}" target="_blank" rel="noopener">Télécharger la facture (PDF)</a></p>
                 @break
             @case ('Refusee')
                 <p>Le partenaire n'a pas pu accepter cette demande.</p>
