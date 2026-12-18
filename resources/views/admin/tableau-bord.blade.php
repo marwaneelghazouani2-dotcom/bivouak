@@ -5,6 +5,9 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/espaces.css') }}">
+    <style>
+        .raccourcis-admin { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    </style>
 @endpush
 
 @section('contenu')
@@ -30,5 +33,13 @@
                 <small>En page d’accueil</small>
             </article>
         </div>
+
+        {{-- Accès aux pages de l'administration --}}
+        <nav class="raccourcis-admin" aria-label="Pages de l'administration">
+            <a class="btn" href="{{ route('admin.utilisateurs') }}">Utilisateurs</a>
+            <a class="btn" href="{{ route('admin.moderation') }}">Modération</a>
+            <a class="btn" href="{{ route('admin.reclamations') }}">Réclamations</a>
+            <a class="btn" href="{{ route('admin.categories') }}">Catégories</a>
+        </nav>
     </section>
 @endsection
