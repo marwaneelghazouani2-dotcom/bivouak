@@ -8,9 +8,9 @@
     <meta name="base-url" content="{{ url('/') }}">
     <title>@yield('titre', 'Bivouak') · Bivouak</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('img/favicon.svg') }}">
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
     {{-- Thème commun : même apparence sur tout le site (Marouane) --}}
-    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
     @stack('styles')
     {{-- Mode sombre, chargé en dernier ; appliqué avant l'affichage pour éviter un flash blanc (Marouane) --}}
     <link rel="stylesheet" href="{{ asset('css/theme-sombre.css') }}">
@@ -20,8 +20,8 @@
     @include('partials.header')
 
     <main class="container main-content" id="contenu">
-        {{-- Flèche « Retour » sur toutes les pages sauf l'accueil (Marouane) --}}
-        @unless (request()->routeIs('accueil'))
+        {{-- La flèche de retour n'est pas utile sur l'accueil ni sur l'espace client. --}}
+        @unless (request()->routeIs('accueil', 'client.tableau-bord'))
             <a href="{{ route('accueil') }}" class="lien-retour" data-retour><span aria-hidden="true">←</span> Retour</a>
         @endunless
         @if (session('succes'))
@@ -33,8 +33,8 @@
     @include('partials.footer')
 
     <script src="{{ asset('js/ajax.js') }}"></script>
-    <script src="{{ asset('js/app.js') }}"></script>
-    <script src="{{ asset('js/theme.js') }}"></script>
+    <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
+    <script src="{{ asset('js/theme.js') }}?v={{ filemtime(public_path('js/theme.js')) }}"></script>
     <script src="{{ asset('js/retour.js') }}"></script>
     @stack('scripts')
 </body>

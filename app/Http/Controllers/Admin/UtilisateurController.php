@@ -52,7 +52,7 @@ class UtilisateurController extends Controller
 
         return view('admin.utilisateurs', [
             'titre' => 'Utilisateurs',
-            'utilisateurs' => $clients->concat($partenaires)
+            'utilisateurs' => $clients->concat($partenaires) //Permet de regrouper les deux collections.
                 ->sortByDesc('date_inscription')
                 ->values(),
         ]);

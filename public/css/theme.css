@@ -19,6 +19,9 @@
 
 body { background: var(--creme); overflow-x: clip; }
 
+/* Keep Leaflet panes inside the map so they cannot cover menus or dialogs. */
+#carte-interactive { position: relative; z-index: 0; isolation: isolate; }
+
 /* ---------- En-tête ---------- */
 .site-header {
   position: sticky;
@@ -62,6 +65,100 @@ body { background: var(--creme); overflow-x: clip; }
   border: 1px solid rgb(232 226 196 / 40%);
 }
 .nav .btn-secondaire:hover { background: rgb(255 255 255 / 9%); color: #fff; }
+
+/* Navigation latérale repliable */
+.header-brand,
+.header-actions { display: flex; align-items: center; }
+.header-brand { gap: 14px; }
+.header-actions { gap: 8px; margin-left: auto; }
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(232 226 196 / 30%);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--courbe);
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.menu-toggle:hover,
+.menu-toggle:focus-visible,
+.menu-toggle[aria-expanded="true"] { background: rgb(255 255 255 / 10%); }
+.menu-toggle__icon { display: grid; gap: 5px; width: 20px; }
+.menu-toggle__icon span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .18s ease, opacity .18s ease;
+}
+.menu-toggle[aria-expanded="true"] .menu-toggle__icon span:first-child { transform: translateY(7px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-toggle__icon span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] .menu-toggle__icon span:last-child { transform: translateY(-7px) rotate(-45deg); }
+.site-header .header-actions .bascule-theme { flex: 0 0 38px; }
+.site-header .nav {
+  position: fixed;
+  top: 68px;
+  bottom: 0;
+  left: 0;
+  z-index: 52;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: min(320px, calc(100vw - 48px));
+  min-width: 0;
+  padding: 16px 12px;
+  overflow-y: auto;
+  border-right: 1px solid rgb(232 226 196 / 14%);
+  background: var(--foret);
+  box-shadow: 12px 0 32px rgb(0 0 0 / 20%);
+}
+.site-header .nav[hidden],
+.nav-backdrop[hidden] { display: none !important; }
+.site-header .nav > a,
+.site-header .nav > form { flex: 0 0 auto; width: 100%; white-space: normal; }
+.site-header .nav > a:not(.btn) {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 14px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: var(--courbe);
+}
+.site-header .nav > a:not(.btn):hover,
+.site-header .nav > a:not(.btn):focus-visible { color: #fff; background: rgb(255 255 255 / 9%); }
+.nav-icone {
+  display: inline-grid;
+  flex: 0 0 28px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--courbe);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.nav-icone svg { width: 18px; height: 18px; }
+.site-header .nav .btn { display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 46px; margin: 0; }
+.site-header .nav .btn-secondaire { border-color: rgb(232 226 196 / 30%); }
+.site-header .nav > form button { width: 100%; }
+.nav-separator { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid rgb(232 226 196 / 18%); }
+.nav-backdrop {
+  position: fixed;
+  inset: 68px 0 0;
+  z-index: 49;
+  background: rgb(8 15 10 / 58%);
+}
+body.navigation-ouverte { overflow: hidden; }
 
 /* ---------- Titres et textes ---------- */
 .main-content h1 {
@@ -154,15 +251,13 @@ body { background: var(--creme); overflow-x: clip; }
 .main-content:has(> form input[name="code"]) {
   width: min(100% - 32px, 520px);
 }
-.main-content:has(> form input[name="mot_de_passe"]) > h1::before,
-.main-content:has(> form input[name="code"]) > h1::before {
-  content: 'Bivouak · espace membre';
-  display: block;
-  margin-bottom: 8px;
-  font: 600 .74rem/1 var(--mono);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--ambre);
+.main-content:has(> form[action*="mot-de-passe-oublie"]) {
+  width: min(100% - 32px, 520px);
+  margin-inline: auto;
+  text-align: left;
+}
+.main-content:has(> form[action*="mot-de-passe-oublie"]) > ul {
+  text-align: left;
 }
 /* Liste d'erreurs juste avant un formulaire */
 .main-content > ul:has(+ form) {
@@ -172,6 +267,8 @@ body { background: var(--creme); overflow-x: clip; }
   background: #FBE9E5;
   color: #8A2818;
 }
+.auth-secondary-link { margin: 16px 0 24px; text-align: center; }
+.auth-secondary-link a { font-weight: 700; text-decoration-thickness: 1px; }
 
 /* ---------- Cartes ---------- */
 .carte,
@@ -268,6 +365,7 @@ body.page-tdb .site-footer { margin-top: 46px; }
   .site-header { position: static; }          /* sur téléphone, l'en-tête ne reste pas collé en haut */
   .nav a:not(.btn) { padding: 6px 10px; }
   .main-content > form:not(.filtres) { padding: 20px; }
+  .main-content:has(> form[action*="mot-de-passe-oublie"]) { width: min(100% - 32px, 520px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .carte-annonce, .btn { transition: none; }

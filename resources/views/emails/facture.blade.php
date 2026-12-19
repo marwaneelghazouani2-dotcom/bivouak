@@ -32,17 +32,17 @@
                     au {{ \Illuminate\Support\Carbon::parse($reservation->date_fin)->format('d/m/Y') }}
                     ({{ $reservation->nbJours() }} jour(s))
                 </td>
-                <td>{{ number_format($reservation->nbJours() * (float) $reservation->prix_jour_applique, 2, ',', ' ') }} DH</td>
+                <td>{{ number_format($reservation->nbJours() * (float) $reservation->prix_jour_applique, 2, ',', ' ') }} MAD</td>
             </tr>
             @if ((float) $reservation->frais_livraison > 0)
                 <tr>
                     <td>Frais de livraison</td>
-                    <td>{{ number_format((float) $reservation->frais_livraison, 2, ',', ' ') }} DH</td>
+                    <td>{{ number_format((float) $reservation->frais_livraison, 2, ',', ' ') }} MAD</td>
                 </tr>
             @endif
             <tr>
                 <td class="total">Total</td>
-                <td class="total">{{ number_format($reservation->montantTotal(), 2, ',', ' ') }} DH</td>
+                <td class="total">{{ number_format($reservation->montantTotal(), 2, ',', ' ') }} MAD</td>
             </tr>
         </tbody>
     </table>

@@ -13,10 +13,12 @@
 
 @section('contenu')
     <section class="admin-page utilisateurs-page" aria-labelledby="titre-utilisateurs">
-        <div class="categorie-entete">
+        <div class="utilisateurs-entete">
             <h1 id="titre-utilisateurs">{{ $titre }}</h1>
-            <label for="recherche-utilisateurs">Rechercher par surnom ou email</label>
-            <input id="recherche-utilisateurs" type="search" autocomplete="off">
+            <label class="utilisateurs-recherche" for="recherche-utilisateurs">
+                Rechercher par surnom ou email
+                <input id="recherche-utilisateurs" type="search" autocomplete="off">
+            </label>
         </div>
 
         <p id="admin-action-erreur" class="categorie-erreur" role="alert" aria-live="polite" hidden></p>

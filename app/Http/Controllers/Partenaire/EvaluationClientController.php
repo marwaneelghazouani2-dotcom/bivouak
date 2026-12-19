@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 /**
  * CU12 · BF-28 · RG19, RG20
@@ -16,6 +17,21 @@ use Illuminate\Validation\ValidationException;
  */
 class EvaluationClientController extends Controller
 {
+    /** GET /partenaire/evaluations — Évaluations de clients à donner */
+    public function index(): View
+    {
+        return view('partenaire.evaluations', [
+            'titre' => 'Évaluations des clients',
+            'reservations' => Reservation::query()
+                ->where('statut', Reservation::STATUT_TERMINEE)
+                ->whereHas('annonce', fn ($query) => $query->where('id_partenaire', auth('partenaire')->id()))
+                ->whereDoesntHave('evaluationPartenaire')
+                ->with(['client', 'annonce'])
+                ->orderByDesc('date_fin')
+                ->get(),
+        ]);
+    }
+
     /** POST /api/partenaire/evaluations — Évaluer un client */
     public function enregistrer(Request $request): JsonResponse
     {

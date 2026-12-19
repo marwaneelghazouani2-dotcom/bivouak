@@ -24,7 +24,7 @@ class TransmettreInfosClient extends Command
 
     protected $signature = 'agent:infos-client';
 
-    protected $description = 'Envoie au partenaire les coordonnées du client après confirmation (CU14, RG16)';
+    protected $description = 'Envoie au partenaire les coordonnées du client après confirmation (CU14)';
 
     public function handle(): int
     {

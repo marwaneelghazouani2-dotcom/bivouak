@@ -10,7 +10,9 @@ use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\ReclamationController;
 use App\Http\Controllers\Admin\TableauBordController as AdminTableauBordController;
 use App\Http\Controllers\Admin\UtilisateurController;
+use App\Http\Controllers\Client\AvisPartenaireController;
 use App\Http\Controllers\Client\EvaluationController;
+use App\Http\Controllers\Client\FactureController;
 use App\Http\Controllers\Partenaire\EvaluationClientController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +31,11 @@ Route::get('/admin/reclamations', [ReclamationController::class, 'index'])->name
 Route::post('/api/admin/reclamations/{id}/statut', [ReclamationController::class, 'mettreAJour'])->name('api.admin.reclamations.statut')->middleware('auth:admin');
 Route::post('/api/client/conversations/{id}/reclamations', [ReclamationController::class, 'creer'])->name('api.client.reclamations')->middleware('auth:client');
 Route::post('/api/partenaire/conversations/{id}/reclamations', [ReclamationController::class, 'creer'])->name('api.partenaire.reclamations')->middleware('auth:partenaire');
+Route::get('/client/evaluations', [EvaluationController::class, 'index'])->name('client.evaluations.index')->middleware('auth:client');
 Route::get('/client/evaluations/{reservationId}', [EvaluationController::class, 'formulaire'])->name('client.evaluations')->middleware('auth:client');
+Route::get('/client/partenaires/{id}/avis', [AvisPartenaireController::class, 'afficher'])->name('client.partenaires.avis')->middleware('auth:client');
 Route::post('/api/client/evaluations', [EvaluationController::class, 'enregistrer'])->name('api.client.evaluations')->middleware('auth:client');
+Route::get('/partenaire/evaluations', [EvaluationClientController::class, 'index'])->name('partenaire.evaluations.index')->middleware('auth:partenaire');
 Route::post('/api/partenaire/evaluations', [EvaluationClientController::class, 'enregistrer'])->name('api.partenaire.evaluations')->middleware('auth:partenaire');
+Route::get('/client/factures', [FactureController::class, 'index'])->name('client.factures')->middleware('auth:client');
+Route::get('/client/factures/{id}/telecharger', [FactureController::class, 'telecharger'])->name('client.factures.telecharger')->middleware('auth:client');

@@ -60,13 +60,16 @@ html[data-theme="sombre"] .carte-prix { color: #E8865A; }
 html[data-theme="sombre"] :is(.carte-ville, .carte-proprio, .conversation span, .fil-entete span, .separateur-jour,
   .vide, .aide, .accueil-etapes p, .accueil-vide, .fiche-description, .fiche-infos dd, .fiche-prix, .fiche-aide,
   .fiche-partenaire__depuis, .calendrier-legende, .calendrier-jours .entete, .categorie-description,
-  .statistique-admin small, .notif small, .notif-vide, .tdb-sortie div span, .tdb-vide, .balise__repere,
+  .statistique-admin small, .admin-introduction, .reclamations-introduction,
+  .avis-partenaire-introduction, .avis-partenaire-meta, .avis-partenaire-resume span,
+  .reclamation-meta, .reclamation-vide, .factures-introduction, .facture-ligne p, .factures-vide,
+  .notif small, .notif-vide, .tdb-sortie div span, .tdb-vide, .balise__repere,
   .accueil-recherche span) { color: var(--attenue); }
 
 /* ---------- Cartes et surfaces blanches ---------- */
 html[data-theme="sombre"] :is(.carte, .carte-annonce, .main-content > article:not(.fiche), main .statistique-admin,
-  main .moderation-ligne, main .categorie-formulaire, main .page-partenaire .carte, .accueil-etapes article,
-  .accueil-vide, .fiche-resa, .tableau-admin, .filtres, .main-content > form:not(.filtres)) {
+  main .moderation-ligne, main .reclamation-ligne, main .facture-ligne, main .categorie-formulaire, main .page-partenaire .carte, .accueil-etapes article,
+  .accueil-vide, .fiche-resa, .avis-partenaire-resume, .tableau-admin, .filtres, .main-content > form:not(.filtres)) {
   border-color: var(--carte-bord);
   background: var(--surface);
 }
@@ -113,7 +116,7 @@ html[data-theme="sombre"] .statut--archivee { background: rgb(160 175 195 / 14%)
 
 /* ---------- Tableaux et listes ---------- */
 html[data-theme="sombre"] main .tableau-admin tbody tr:nth-child(even) { background: #1C281E; }
-html[data-theme="sombre"] :is(.categorie-liste, .notif-liste) { border-color: var(--bordure); }
+html[data-theme="sombre"] :is(.categorie-liste, .notif-liste, .reclamation-vide, .factures-vide) { border-color: var(--bordure); }
 html[data-theme="sombre"] :is(.categorie-ligne, .notif) { border-bottom-color: var(--bordure); }
 html[data-theme="sombre"] .notif-nouvelle { background: rgb(140 197 162 / 10%); }
 

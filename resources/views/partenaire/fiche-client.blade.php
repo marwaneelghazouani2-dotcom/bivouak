@@ -106,6 +106,39 @@
             @endif
         </section>
 
+        <section class="carte" aria-labelledby="titre-avis-client">
+            <h2 id="titre-avis-client">Avis publiés à propos du client</h2>
+
+            @forelse ($avisClient as $avis)
+                <article class="carte">
+                    <p><strong>Note :</strong> {{ $avis->note_client }}/5</p>
+
+                    @if ($avis->commentaire)
+                        <p>{{ $avis->commentaire }}</p>
+                    @else
+                        <p>Aucun commentaire écrit.</p>
+                    @endif
+
+                    @if ($avis->criteres_client)
+                        <ul>
+                            @foreach ($avis->criteres_client as $critere => $note)
+                                <li>{{ $critere }} : {{ $note }}/5</li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    <p>
+                        <small>
+                            Location : {{ $avis->reservation->annonce->titre ?? 'Annonce indisponible' }}
+                            · Publié le {{ \Illuminate\Support\Carbon::parse($avis->date_publication ?? $avis->date_evaluation)->format('d/m/Y') }}
+                        </small>
+                    </p>
+                </article>
+            @empty
+                <p>Aucun avis publié pour ce client.</p>
+            @endforelse
+        </section>
+
         <section class="carte">
             <h2>Historique des réservations</h2>
 

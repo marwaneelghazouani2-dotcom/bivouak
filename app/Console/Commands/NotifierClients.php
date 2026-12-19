@@ -28,7 +28,7 @@ class NotifierClients extends Command
 
     protected $signature = 'agent:notifications';
 
-    protected $description = 'Prévient les clients abonnés des nouvelles annonces (CU17, RG23)';
+    protected $description = 'Prévient les clients abonnés des nouvelles annonces (CU17)';
 
     /** Crée une notification de modification pour chaque client abonné. */
     public function notifierAnnonceModifiee(Annonce $annonce): int

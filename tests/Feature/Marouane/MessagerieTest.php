@@ -56,9 +56,12 @@ class MessagerieTest extends TestCase
     public function test_rg15_un_email_ou_un_telephone_est_refuse(): void
     {
         $client = Client::find(1);
-        $this->actingAs($client, 'client')
+        $response = $this->actingAs($client, 'client')
             ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Écris-moi : mehdi@gmail.com'])
-            ->assertStatus(422)->assertJsonValidationErrors('contenu');
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('contenu');
+        $this->assertStringNotContainsString('RG', $response->json('errors.contenu.0'));
+
         $this->actingAs($client, 'client')
             ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Appelle le 06 12 34 56 78'])
             ->assertStatus(422);

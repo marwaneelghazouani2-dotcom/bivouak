@@ -5,24 +5,36 @@
             <strong id="fil-avec">Choisissez une conversation</strong>
             <span id="fil-titre"></span>
         </div>
-        <a id="fil-lien" class="btn btn-secondaire fil-lien" href="#" hidden>Voir l'annonce</a>
-        <button id="bouton-signaler" type="button" class="btn btn-secondaire" hidden>Signaler cette conversation</button>
+        <div class="fil-entete__actions">
+            <a id="fil-lien" class="btn btn-secondaire fil-lien" href="#" hidden>Voir l'annonce</a>
+            <button id="bouton-signaler" type="button" class="btn btn-secondaire" hidden>Réclamation</button>
+        </div>
     </header>
 
     <form id="form-reclamation" hidden>
-        <label for="reclamation-motif">Motif</label>
-        <select id="reclamation-motif" name="motif" required>
-            <option value="">Choisir un motif</option>
-            <option value="Propos insultants">Propos insultants</option>
-            <option value="Tentative de fraude">Tentative de fraude</option>
-            <option value="Partage de coordonnées">Partage de coordonnées</option>
-            <option value="Prix suspect">Prix suspect</option>
-            <option value="Autre">Autre</option>
-        </select>
-        <label for="reclamation-description">Description</label>
-        <textarea id="reclamation-description" name="description" maxlength="5000" rows="4" required></textarea>
-        <button type="submit" class="btn">Envoyer la réclamation</button>
-        <button id="reclamation-annuler" type="button" class="btn btn-secondaire">Annuler</button>
+        <div class="reclamation-intro">
+            <h2>Déposer une réclamation</h2>
+            <p>Décrivez le problème rencontré. Notre équipe examinera votre demande.</p>
+        </div>
+        <div class="reclamation-champ">
+            <label for="reclamation-motif">Motif</label>
+            <select id="reclamation-motif" name="motif" required>
+                <option value="">Choisir un motif</option>
+                <option value="Propos insultants">Propos insultants</option>
+                <option value="Tentative de fraude">Tentative de fraude</option>
+                <option value="Partage de coordonnées">Partage de coordonnées</option>
+                <option value="Prix suspect">Prix suspect</option>
+                <option value="Autre">Autre</option>
+            </select>
+        </div>
+        <div class="reclamation-champ">
+            <label for="reclamation-description">Description</label>
+            <textarea id="reclamation-description" name="description" maxlength="5000" rows="4" required></textarea>
+        </div>
+        <div class="reclamation-actions">
+            <button type="submit" class="btn">Envoyer la réclamation</button>
+            <button id="reclamation-annuler" type="button" class="btn btn-secondaire">Annuler</button>
+        </div>
     </form>
     <p id="reclamation-message" role="status" hidden></p>
 

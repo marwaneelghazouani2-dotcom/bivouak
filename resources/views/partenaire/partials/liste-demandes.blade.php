@@ -22,6 +22,12 @@
                 </p>
 
                 <p>
+                    <a class="btn btn-secondaire" href="{{ route('partenaire.fiche-client', ['id' => $demande->id_client]) }}">
+                        Voir le profil et les avis
+                    </a>
+                </p>
+
+                <p>
                     <strong>Période :</strong>
                     Du {{ \Carbon\Carbon::parse($demande->date_debut)->format('d/m/Y') }}
                     au {{ \Carbon\Carbon::parse($demande->date_fin)->format('d/m/Y') }}

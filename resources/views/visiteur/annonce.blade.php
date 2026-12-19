@@ -4,7 +4,7 @@
 @section('titre', $titre)
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/annonce.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/annonce.css') }}?v={{ filemtime(public_path('css/annonce.css')) }}">
     @if ($pointCarte)
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     @endif
@@ -19,7 +19,7 @@
         <script src="{{ asset('js/carte.js') }}"></script>
         <script>
             window.dispatchEvent(new CustomEvent('bivouak:annonces', {
-                detail: @json([$pointCarte])
+                detail: JSON.parse(document.getElementById('carte-interactive').dataset.points)
             }));
         </script>
     @endif
@@ -56,13 +56,13 @@
                     <div class="fiche-sans-photo"><span>Bivouak</span>Pas encore de photo</div>
                 @endforelse
             </div>
-
             <section class="fiche-localisation" aria-labelledby="titre-localisation">
                 <h2 id="titre-localisation">Emplacement approximatif</h2>
                 @if ($pointCarte)
                     <div
                         id="carte-interactive"
                         class="fiche-carte"
+                        data-points="{{ json_encode([$pointCarte], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
                         aria-label="Carte indiquant la zone approximative du matériel"
                     ></div>
                 @else
@@ -113,13 +113,17 @@
                 </section>
 
                 <section class="fiche-partenaire">
-                    <span class="fiche-partenaire__avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($partenaire->surnom ?? $partenaire->nom_complet, 0, 1)) }}</span>
-                    <div>
-                        <p class="fiche-partenaire__nom">Proposé par {{ $partenaire->nom_complet }}</p>
-                        @if ($partenaire->date_inscription)
-                            <p class="fiche-partenaire__depuis">Membre depuis {{ \Carbon\Carbon::parse($partenaire->date_inscription)->locale('fr')->isoFormat('MMMM YYYY') }}</p>
-                        @endif
-                    </div>
+                    <a class="fiche-partenaire__profil"
+                       href="{{ route('client.partenaires.avis', ['id' => $partenaire->id_partenaire]) }}">
+                        <span class="fiche-partenaire__avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($partenaire->surnom ?? $partenaire->nom_complet, 0, 1)) }}</span>
+                        <span>
+                            <span class="fiche-partenaire__nom">Proposé par {{ $partenaire->nom_complet }}</span>
+                            <span class="fiche-partenaire__avis-lien">Voir sa note et ses avis</span>
+                            @if ($partenaire->date_inscription)
+                                <span class="fiche-partenaire__depuis">Membre depuis {{ \Carbon\Carbon::parse($partenaire->date_inscription)->locale('fr')->isoFormat('MMMM YYYY') }}</span>
+                            @endif
+                        </span>
+                    </a>
                     @if ($estClient)
                         <button type="button" class="btn btn-secondaire" data-contacter="{{ $annonce->id_annonce }}">Contacter</button>
                     @else

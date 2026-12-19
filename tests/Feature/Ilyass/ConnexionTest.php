@@ -21,7 +21,10 @@ class ConnexionTest extends TestCase
 
     public function test_la_page_de_connexion_s_affiche(): void
     {
-        $this->get('/connexion')->assertOk();
+        $this->get('/connexion')
+            ->assertOk()
+            ->assertSee('class="password-toggle"', false)
+            ->assertSee('aria-controls="mot-de-passe"', false);
     }
 
     public function test_bon_mot_de_passe_envoie_vers_la_verification(): void
