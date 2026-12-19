@@ -3,68 +3,100 @@
 
 @section('titre', $titre)
 
+@section('body_class', 'page-tdb-partenaire')
+
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tableau-bord-partenaire.css') }}">
 @endpush
 
 @section('contenu')
-    <div class="page-partenaire">
-        <h1>{{ $titre }}</h1>
+<div class="tdbp">
+    <section class="tdbp-carte" aria-labelledby="tdbp-titre">
+        <p class="tdbp-coordonnees">Espace partenaire · {{ $coordonnees }}</p>
+        <h1 id="tdbp-titre">Bonjour, {{ $partenaire->surnom ?: $partenaire->nom_complet }}</h1>
+        <p class="tdbp-sous-titre">Vos annonces, vos demandes de location et vos gains en un coup d'œil.</p>
 
-        <section class="grille" aria-label="Chiffres du partenaire">
-            <article class="carte"><strong>{{ $chiffres['annonces'] }}</strong><br>Annonces</article>
-            <article class="carte"><strong>{{ $chiffres['annonces_actives'] }}</strong><br>Annonces actives</article>
-            <article class="carte"><strong>{{ $chiffres['reservations'] }}</strong><br>Réservations</article>
-            <a class="carte" href="{{ route('partenaire.demandes') }}">
-                <strong>{{ $chiffres['reservations_attente'] }}</strong><br>Demandes en attente
-            </a>
-            <article class="carte"><strong>{{ $chiffres['reservations_terminees'] }}</strong><br>Locations terminées</article>
-        </section>
-
-        <section aria-labelledby="titre-gains">
-            <h2 id="titre-gains">Mes gains</h2>
-            <div class="grille">
-                <article class="carte">
-                    <strong>{{ number_format($gains['total'], 2, ',', ' ') }} MAD</strong>
-                    <br>Total gagné
-                </article>
-                <article class="carte">
-                    <strong>{{ $gains['locations'] }}</strong>
-                    <br>Locations comptées
-                </article>
+        <article class="tdbp-prochaine">
+            <span class="tdbp-etiquette">Activité principale</span>
+            <h2>{{ $chiffres['reservations_attente'] }} demande(s) en attente</h2>
+            <p>{{ $chiffres['annonces_actives'] }} annonce(s) active(s) sur {{ $chiffres['annonces'] }}</p>
+            <div class="tdbp-prochaine__bas">
+                <a class="tdbp-lien-clair" href="{{ route('partenaire.demandes') }}">Voir les demandes</a>
             </div>
+        </article>
+        <img class="tdbp-crete" src="{{ asset('img/tableau-bord/crete.svg') }}" alt="">
+    </section>
 
-            <h3>Gains par mois</h3>
-            @forelse ($gains['par_mois'] as $mois => $montant)
-                <article class="carte">
-                    <strong>{{ \Carbon\Carbon::createFromFormat('Y-m', $mois)->locale('fr')->isoFormat('MMMM YYYY') }}</strong>
-                    · {{ number_format($montant, 2, ',', ' ') }} MAD
+    <section class="tdbp-releves" aria-labelledby="tdbp-releves-titre">
+        <h2 id="tdbp-releves-titre">Vos relevés</h2>
+        <div class="tdbp-balises">
+            <a class="tdbp-balise" href="{{ route('partenaire.annonces') }}">
+                <span class="tdbp-repere">PT 01</span>
+                <span class="tdbp-valeur">{{ $chiffres['annonces'] }}</span>
+                <span class="tdbp-libelle">Annonces</span>
+            </a>
+            <a class="tdbp-balise" href="{{ route('partenaire.annonces') }}">
+                <span class="tdbp-repere">PT 02</span>
+                <span class="tdbp-valeur">{{ $chiffres['annonces_actives'] }}</span>
+                <span class="tdbp-libelle">Annonces actives</span>
+            </a>
+            <a class="tdbp-balise" href="{{ route('partenaire.demandes') }}">
+                <span class="tdbp-repere">PT 03</span>
+                <span class="tdbp-valeur">{{ $chiffres['reservations_attente'] }}</span>
+                <span class="tdbp-libelle">Demandes en attente</span>
+            </a>
+            <a class="tdbp-balise" href="{{ route('partenaire.demandes') }}">
+                <span class="tdbp-repere">PT 04</span>
+                <span class="tdbp-valeur">{{ $chiffres['reservations'] }}</span>
+                <span class="tdbp-libelle">Réservations</span>
+            </a>
+            <a class="tdbp-balise">
+                <span class="tdbp-repere">PT 05</span>
+                <span class="tdbp-valeur">{{ $chiffres['reservations_terminees'] }}</span>
+                <span class="tdbp-libelle">Locations terminées</span>
+            </a>
+        </div>
+    </section>
+
+    <div class="tdbp-grille">
+        <section class="tdbp-panneau" aria-labelledby="tdbp-reservations-titre">
+            <h2 id="tdbp-reservations-titre">Dernières réservations</h2>
+            @forelse ($reservations_recentes as $reservation)
+                <article class="tdbp-reservation">
+                    <span class="tdbp-reservation__date">
+                        {{ \Carbon\Carbon::parse($reservation->date_debut)->format('d') }}
+                        <small>{{ \Carbon\Carbon::parse($reservation->date_debut)->locale('fr')->isoFormat('MMM') }}</small>
+                    </span>
+                    <div>
+                        <strong>{{ $reservation->annonce->titre ?? 'Annonce indisponible' }}</strong>
+                        <span>Du {{ \Carbon\Carbon::parse($reservation->date_debut)->format('d/m') }} au {{ \Carbon\Carbon::parse($reservation->date_fin)->format('d/m/Y') }}</span>
+                    </div>
+                    <span class="statut statut--{{ \Illuminate\Support\Str::slug($reservation->statut) }}">{{ $reservation->libelleStatut() }}</span>
                 </article>
             @empty
-                <p>Aucun gain enregistré pour le moment.</p>
+                <p class="tdbp-vide">Aucune réservation pour le moment.</p>
             @endforelse
         </section>
 
-        <h2>Mes annonces</h2>
-        @forelse ($annonces as $annonce)
-            <article class="carte">
-                <strong>{{ $annonce->titre }}</strong>
-                · {{ $annonce->ville }}
-                · <span class="statut statut--{{ \Illuminate\Support\Str::slug($annonce->statut) }}">{{ $annonce->libelleStatut() }}</span>
-            </article>
-        @empty
-            <p>Vous n'avez pas encore publié d'annonce.</p>
-        @endforelse
-
-        <h2>Dernières réservations</h2>
-        @forelse ($reservations as $reservation)
-            <article class="carte">
-                Réservation #{{ $reservation->id_reservation }}
-                · du {{ \Carbon\Carbon::parse($reservation->date_debut)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($reservation->date_fin)->format('d/m/Y') }}
-                · <span class="statut statut--{{ \Illuminate\Support\Str::slug($reservation->statut) }}">{{ $reservation->libelleStatut() }}</span>
-            </article>
-        @empty
-            <p>Aucune réservation pour le moment.</p>
-        @endforelse
+        <aside class="tdbp-panneau" aria-labelledby="tdbp-gains-titre">
+            <h2 id="tdbp-gains-titre">Mes gains</h2>
+            <div class="tdbp-gains">
+                <div>
+                    <strong>{{ number_format($gains['total'], 2, ',', ' ') }} MAD</strong>
+                    <span>Total gagné</span>
+                </div>
+                <div>
+                    <strong>{{ $gains['locations'] }}</strong>
+                    <span>Locations comptées</span>
+                </div>
+            </div>
+            <div class="tdbp-raccourcis">
+                <a class="tdbp-raccourci" href="{{ route('partenaire.annonces') }}">Mes annonces</a>
+                <a class="tdbp-raccourci" href="{{ route('partenaire.annonces.creer') }}">Déposer une annonce</a>
+                <a class="tdbp-raccourci" href="{{ route('partenaire.demandes') }}">Demandes de réservation</a>
+                <a class="tdbp-raccourci" href="{{ route('partenaire.messages') }}">Messages</a>
+            </div>
+        </aside>
     </div>
+</div>
 @endsection

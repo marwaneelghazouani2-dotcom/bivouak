@@ -19,6 +19,9 @@
                     <strong>Client :</strong>
                     {{ $demande->client->nom_complet }}
                     ({{ $demande->client->surnom }})
+                    <a href="{{ route('partenaire.fiche-client', ['id' => $demande->client->id_client]) }}">
+                        Voir la fiche et le rating du client
+                    </a>
                 </p>
 
                 <p>
