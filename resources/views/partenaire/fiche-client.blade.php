@@ -63,7 +63,7 @@
                     </div>
                     <div class="fiche-client-statistique">
                         <strong>{{ $nombreObjetsLoues }}</strong>
-                        <span>Objets loués</span>
+                        <span>Nombre d'objets loués :</span>
                     </div>
                 </div>
             </section>

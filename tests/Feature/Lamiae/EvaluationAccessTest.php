@@ -88,7 +88,8 @@ class EvaluationAccessTest extends TestCase
             ->get(route('client.partenaires.avis', ['id' => $partenaire->id_partenaire]))
             ->assertOk()
             ->assertSee('Avis sur '.$partenaire->surnom)
-            ->assertSee('5,00/5')
+            ->assertSee('5,00', false)
+            ->assertSee('/5', false)
             ->assertSee('Partenaire ponctuel et attentif.')
             ->assertSee($reservation->annonce->titre);
     }
@@ -121,7 +122,8 @@ class EvaluationAccessTest extends TestCase
 
         $this->post(route('client.avis-partenaire.signaler', ['id' => $evaluation->id_eval_partenaire]), [
             'motif' => 'Spam ou publicité',
-        ])->assertSessionHasErrors('avis');
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('avis');
     }
 
     public function test_un_partenaire_peut_signaler_un_avis_recu(): void

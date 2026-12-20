@@ -13,7 +13,9 @@ class AnnonceSignalementController extends Controller
     public function signalerParClient(Request $request, string $id): RedirectResponse
     {
         $donnees = $this->valider($request);
-        $annonce = Annonce::from('V_ANNONCE_VISIBLE')->findOrFail((int) $id);
+        $annonce = Annonce::query()
+            ->from('V_ANNONCE_VISIBLE as ANNONCE')
+            ->findOrFail((int) $id);
         $clientId = (int) auth('client')->id();
 
         $signalement = SignalementAnnonce::query()->firstOrCreate(
@@ -31,7 +33,9 @@ class AnnonceSignalementController extends Controller
     {
         $donnees = $this->valider($request);
         $partenaireId = (int) auth('partenaire')->id();
-        $annonce = Annonce::from('V_ANNONCE_VISIBLE')->findOrFail((int) $id);
+        $annonce = Annonce::query()
+            ->from('V_ANNONCE_VISIBLE as ANNONCE')
+            ->findOrFail((int) $id);
 
         abort_if((int) $annonce->id_partenaire === $partenaireId, 403);
 
