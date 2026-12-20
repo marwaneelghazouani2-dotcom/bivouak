@@ -24,6 +24,8 @@ class AccesAdminTest extends TestCase
 
         $this->assertStringContainsString(route('admin.categories'), $menu);
         $this->assertStringContainsString(route('admin.utilisateurs'), $menu);
+        $this->assertStringContainsString(route('admin.reservations'), $menu);
+        $this->assertStringContainsString(route('admin.premium'), $menu);
         $this->assertStringContainsString(route('admin.reclamations'), $menu);
         $this->assertStringContainsString(route('admin.moderation'), $menu);
     }

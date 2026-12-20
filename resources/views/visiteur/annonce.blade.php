@@ -102,6 +102,14 @@
                     </dl>
                 </section>
 
+                @if ($estClient || (auth('partenaire')->check() && (int) auth('partenaire')->id() !== (int) $annonce->id_partenaire))
+                    @include('partials.signaler-annonce-form', [
+                        'action' => $estClient
+                            ? route('client.annonces.signaler', ['id' => $annonce->id_annonce])
+                            : route('partenaire.annonces.signaler', ['id' => $annonce->id_annonce]),
+                    ])
+                @endif
+
                 <section>
                     <h2>Disponibilités</h2>
                     <div id="calendrier" class="calendrier" aria-live="polite"></div>

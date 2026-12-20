@@ -12,8 +12,33 @@
     </ul>
 @endif
 
-<form method="POST" action="{{ $type === 'partenaire' ? route('inscription.partenaire.enregistrer') : route('inscription.enregistrer') }}">
+<form method="POST" action="{{ route('inscription.enregistrer') }}">
     @csrf
+    <fieldset class="type-compte-choix" aria-label="Choisissez votre profil">
+        <label class="type-compte-option">
+            <input type="radio" name="type" value="client" @checked($type === 'client') required>
+            <span class="type-compte-option__icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+                </svg>
+            </span>
+            <span class="type-compte-option__contenu">
+                <strong>Client</strong>
+            </span>
+        </label>
+        <label class="type-compte-option">
+            <input type="radio" name="type" value="partenaire" @checked($type === 'partenaire') required>
+            <span class="type-compte-option__icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3 19 12 4l9 15M8.5 19 12 13l3.5 6M3 19h18" />
+                </svg>
+            </span>
+            <span class="type-compte-option__contenu">
+                <strong>Partenaire</strong>
+            </span>
+        </label>
+    </fieldset>
     <input type="text" name="surnom" value="{{ old('surnom') }}" placeholder="Surnom" required>
     <input type="text" name="nom_complet" value="{{ old('nom_complet') }}" placeholder="Nom complet" required>
     <input type="email" name="email" value="{{ old('email') }}" placeholder="Email" required>
@@ -66,11 +91,7 @@
     <button type="submit">Créer mon compte</button>
 </form>
 
-@if ($type === 'client')
-    <p>Vous êtes partenaire ? <a href="{{ route('inscription.partenaire') }}">Créer un compte partenaire</a></p>
-@else
-    <p>Vous êtes client ? <a href="{{ route('inscription') }}">Créer un compte client</a></p>
-@endif
+<p class="auth-secondary-link">Vous avez déjà un compte ? <a href="{{ route('connexion') }}">Se connecter</a></p>
 @endsection
 
 @push('scripts')

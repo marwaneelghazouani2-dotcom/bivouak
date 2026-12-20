@@ -13,15 +13,15 @@
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
     @stack('styles')
     {{-- Mode sombre, chargé en dernier ; appliqué avant l'affichage pour éviter un flash blanc (Marouane) --}}
-    <link rel="stylesheet" href="{{ asset('css/theme-sombre.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme-sombre.css') }}?v={{ filemtime(public_path('css/theme-sombre.css')) }}">
     <script>try { if (localStorage.getItem('bivouak-theme') === 'sombre') document.documentElement.dataset.theme = 'sombre'; } catch (e) {}</script>
 </head>
 <body class="@yield('body_class')">
     @include('partials.header')
 
     <main class="container main-content" id="contenu">
-        {{-- La flèche de retour n'est pas utile sur l'accueil ni sur l'espace client. --}}
-        @unless (request()->routeIs('accueil', 'client.tableau-bord'))
+        {{-- La flèche de retour n'est pas utile sur les pages d'accueil des espaces. --}}
+        @unless (request()->routeIs('accueil', 'client.tableau-bord', 'partenaire.tableau-bord', 'admin.tableau-bord', 'admin.conversations.afficher'))
             <a href="{{ route('accueil') }}" class="lien-retour" data-retour><span aria-hidden="true">←</span> Retour</a>
         @endunless
         @if (session('succes'))

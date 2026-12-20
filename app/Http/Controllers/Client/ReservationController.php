@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\Annonce;
+use App\Models\EvaluationPartenaire;
 use App\Models\Partenaire;
 use App\Models\Reservation;
 use Carbon\Carbon;
@@ -179,7 +180,13 @@ class ReservationController extends Controller
 
     private function reservationsDuClient()
     {
-        return Reservation::with('annonce')
+        return Reservation::with([
+            'annonce.photos' => fn ($requete) => $requete
+                ->orderByDesc('est_principale')
+                ->orderBy('num_photo'),
+            'evaluationPartenaire' => fn ($requete) => $requete
+                ->where('statut_publication', EvaluationPartenaire::PUBLICATION_PUBLIE),
+        ])
             ->where('id_client', Auth::guard('client')->id())
             ->orderByDesc('date_demande')
             ->get();
@@ -188,7 +195,11 @@ class ReservationController extends Controller
     private function revision($reservations): string
     {
         return $reservations
-            ->map(fn (Reservation $reservation) => $reservation->id_reservation.':'.$reservation->statut)
+            ->map(fn (Reservation $reservation) => implode(':', [
+                $reservation->id_reservation,
+                $reservation->statut,
+                $reservation->evaluationPartenaire?->id_eval_partenaire ?? '',
+            ]))
             ->implode('|');
     }
 }

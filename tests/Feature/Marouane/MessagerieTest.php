@@ -4,14 +4,14 @@ namespace Tests\Feature\Marouane;
 
 use App\Models\Annonce;
 use App\Models\Client;
+use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\Partenaire;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 /**
- * Tests de la messagerie (CU5, RG15). Utilise les données de démonstration :
- * conversation 1 entre le client 1 et le partenaire 1.
+ * Tests de la messagerie (CU5, RG15). Crée une conversation isolée pour chaque test.
  * DatabaseTransactions : tout ce que les tests écrivent est annulé à la fin.
  * Lancer : php artisan test --filter=Marouane
  * Propriétaire : Marouane
@@ -19,6 +19,25 @@ use Tests\TestCase;
 class MessagerieTest extends TestCase
 {
     use DatabaseTransactions;
+
+    private Conversation $conversation;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->conversation = Conversation::firstOrCreate([
+            'id_client' => 1,
+            'id_annonce' => 1,
+        ]);
+
+        Message::where('id_conversation', $this->conversation->id_conversation)->delete();
+    }
+
+    private function urlMessages(string $espace): string
+    {
+        return "/api/{$espace}/conversations/{$this->conversation->id_conversation}/messages";
+    }
 
     public function test_un_visiteur_non_connecte_est_refuse(): void
     {
@@ -28,10 +47,10 @@ class MessagerieTest extends TestCase
     public function test_le_client_voit_les_messages_de_sa_conversation(): void
     {
         $this->actingAs(Client::find(1), 'client')
-            ->getJson('/api/client/conversations/1/messages')
+            ->getJson($this->urlMessages('client'))
             ->assertOk()
             ->assertJsonPath('moi', 'CLIENT')
-            ->assertJsonPath('messages.0.num_message', 1);   // au moins les messages de démonstration
+            ->assertJsonPath('messages', []);
     }
 
     public function test_une_conversation_qui_n_est_pas_a_lui_renvoie_404(): void
@@ -43,27 +62,31 @@ class MessagerieTest extends TestCase
 
     public function test_le_client_envoie_un_message(): void
     {
-        $suivant = Message::where('id_conversation', 1)->max('num_message') + 1;
+        $suivant = Message::where('id_conversation', $this->conversation->id_conversation)->max('num_message') + 1;
 
         $this->actingAs(Client::find(1), 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Je passe la récupérer à 10h.'])
+            ->postJson($this->urlMessages('client'), ['contenu' => 'Je passe la récupérer à 10h.'])
             ->assertCreated()
             ->assertJsonPath('num_message', $suivant);
 
-        $this->assertDatabaseHas('MESSAGE', ['id_conversation' => 1, 'num_message' => $suivant, 'expediteur_type' => 'CLIENT']);
+        $this->assertDatabaseHas('MESSAGE', [
+            'id_conversation' => $this->conversation->id_conversation,
+            'num_message' => $suivant,
+            'expediteur_type' => 'CLIENT',
+        ]);
     }
 
     public function test_rg15_un_email_ou_un_telephone_est_refuse(): void
     {
         $client = Client::find(1);
         $response = $this->actingAs($client, 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Écris-moi : mehdi@gmail.com'])
+            ->postJson($this->urlMessages('client'), ['contenu' => 'Écris-moi : mehdi@gmail.com'])
             ->assertStatus(422)
             ->assertJsonValidationErrors('contenu');
         $this->assertStringNotContainsString('RG', $response->json('errors.contenu.0'));
 
         $this->actingAs($client, 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Appelle le 06 12 34 56 78'])
+            ->postJson($this->urlMessages('client'), ['contenu' => 'Appelle le 06 12 34 56 78'])
             ->assertStatus(422);
     }
 
@@ -91,10 +114,10 @@ class MessagerieTest extends TestCase
     {
         $client = Client::find(1);
         $this->actingAs($client, 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => '06 12'])
+            ->postJson($this->urlMessages('client'), ['contenu' => '06 12'])
             ->assertCreated();                                   // seul, ce n'est pas un numéro
         $this->actingAs($client, 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => '34 56 78'])
+            ->postJson($this->urlMessages('client'), ['contenu' => '34 56 78'])
             ->assertStatus(422);                                 // avec le précédent : 10 chiffres
     }
 
@@ -103,11 +126,11 @@ class MessagerieTest extends TestCase
         $client = Client::find(1);
         for ($i = 1; $i <= 3; $i++) {
             $this->actingAs($client, 'client')
-                ->postJson('/api/client/conversations/1/messages', ['contenu' => 'mehdi [at] gmail [dot] com'])
+                ->postJson($this->urlMessages('client'), ['contenu' => 'mehdi [at] gmail [dot] com'])
                 ->assertStatus(422);
         }
         $this->actingAs($client, 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Bonjour'])
+            ->postJson($this->urlMessages('client'), ['contenu' => 'Bonjour'])
             ->assertForbidden();
     }
 
@@ -118,7 +141,7 @@ class MessagerieTest extends TestCase
         $client->save();
 
         $this->actingAs($client, 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Bonjour'])
+            ->postJson($this->urlMessages('client'), ['contenu' => 'Bonjour'])
             ->assertForbidden()
             ->assertJsonPath('erreur', 'Votre compte est bloqué.');
     }
@@ -128,7 +151,7 @@ class MessagerieTest extends TestCase
         Annonce::where('id_annonce', 1)->update(['statut' => Annonce::STATUT_ARCHIVEE]);
 
         $this->actingAs(Client::find(1), 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Bonjour'])
+            ->postJson($this->urlMessages('client'), ['contenu' => 'Bonjour'])
             ->assertForbidden();
     }
 
@@ -137,23 +160,23 @@ class MessagerieTest extends TestCase
         $client = Client::find(1);
         for ($i = 1; $i <= 10; $i++) {
             $this->actingAs($client, 'client')
-                ->postJson('/api/client/conversations/1/messages', ['contenu' => "Message $i"])
+                ->postJson($this->urlMessages('client'), ['contenu' => "Message $i"])
                 ->assertCreated();
         }
         $this->actingAs($client, 'client')
-            ->postJson('/api/client/conversations/1/messages', ['contenu' => 'Message 11'])
+            ->postJson($this->urlMessages('client'), ['contenu' => 'Message 11'])
             ->assertStatus(429);
     }
 
     public function test_le_partenaire_voit_et_repond(): void
     {
         $this->actingAs(Partenaire::find(1), 'partenaire')
-            ->getJson('/api/partenaire/conversations/1/messages')
+            ->getJson($this->urlMessages('partenaire'))
             ->assertOk()
             ->assertJsonPath('moi', 'PARTENAIRE');
 
         $this->actingAs(Partenaire::find(1), 'partenaire')
-            ->postJson('/api/partenaire/conversations/1/messages', ['contenu' => "D'accord, à samedi !"])
+            ->postJson($this->urlMessages('partenaire'), ['contenu' => "D'accord, à samedi !"])
             ->assertCreated();
     }
 

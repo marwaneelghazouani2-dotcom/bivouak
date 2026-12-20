@@ -7,7 +7,7 @@
 @section('body_class', 'page-tdb')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/tableau-bord-client.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tableau-bord-client.css') }}?v={{ filemtime(public_path('css/tableau-bord-client.css')) }}">
 @endpush
 
 @section('contenu')

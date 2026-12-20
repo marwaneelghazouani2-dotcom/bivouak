@@ -3,7 +3,7 @@
 -- Propriétaire : Marouane
 -- Base « Location de matériel de loisirs » (MCD/MLD validé, 18 tables, RG1 à RG24).
 -- Les fichiers s'exécutent dans l'ordre des numéros : une clé étrangère ne vise
--- qu'une table d'un fichier précédent. Les données de démonstration vont à la fin.
+-- qu'une table d'un fichier précédent.
 -- ====================================================================
 SET NAMES utf8mb4;
 
@@ -50,9 +50,3 @@ CREATE TABLE JOURNAL_EMAIL (
     statut_envoi ENUM('envoye','echec','en_attente') DEFAULT 'en_attente',
     FOREIGN KEY (id_reservation) REFERENCES RESERVATION(id_reservation) ON DELETE SET NULL
 ) ENGINE=InnoDB;
-
--- Données de démonstration : Mehdi (client 1) écrit au partenaire de l'annonce 1 (Youssef)
-INSERT INTO CONVERSATION (id_client, id_annonce) VALUES (1, 1);
-INSERT INTO MESSAGE (id_conversation, num_message, contenu, expediteur_type) VALUES
- (1, 1, 'Bonjour, la tente est-elle disponible le week-end du 12 décembre ?', 'CLIENT'),
- (1, 2, 'Bonjour Mehdi, oui elle est libre à ces dates.', 'PARTENAIRE');

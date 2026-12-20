@@ -163,7 +163,7 @@ body.navigation-ouverte { overflow: hidden; }
 /* ---------- Titres et textes ---------- */
 .main-content h1 {
   margin: 0 0 18px;
-  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  font-size: clamp(1.65rem, 3.2vw, 2.3rem);
   line-height: 1.1;
   letter-spacing: -.02em;
   color: var(--foret);
@@ -245,6 +245,57 @@ body.navigation-ouverte { overflow: hidden; }
 }
 .main-content > form:not(.filtres) label { display: grid; gap: 6px; }
 .main-content > form:not(.filtres) label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.type-compte-choix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.main-content > form:not(.filtres) .type-compte-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 9px 11px;
+  border: 1px solid var(--carte-bord);
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 500;
+  transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.type-compte-option:hover { border-color: var(--vert); transform: translateY(-1px); }
+.type-compte-option:has(input:checked) {
+  border-color: var(--vert);
+  background: linear-gradient(135deg, #EDF4EE, #FAF8F1);
+  box-shadow: 0 0 0 2px rgb(31 77 58 / 12%), 0 8px 18px rgb(31 77 58 / 8%);
+}
+.type-compte-option:has(input:focus-visible) { outline: 3px solid rgb(196 80 27 / 35%); outline-offset: 3px; }
+.type-compte-option input { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--vert); }
+.type-compte-option__icone {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--sauge-clair);
+  color: var(--vert);
+}
+.type-compte-option__icone svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.type-compte-option__contenu { display: grid; gap: 4px; min-width: 0; }
+.type-compte-option__contenu strong { color: var(--foret); font-size: .98rem; }
 
 /* Pages de connexion, d'inscription et du code : colonne centrée */
 .main-content:has(> form input[name="mot_de_passe"]),
@@ -298,6 +349,64 @@ main .page-partenaire .carte {
 .main-content > article:not(.fiche) { margin-bottom: 14px; }
 .main-content > article h3 { margin: 0 0 6px; color: var(--foret); }
 .main-content > article p { margin: 4px 0; }
+.reservation-carte {
+  display: grid;
+  grid-template-columns: minmax(140px, 190px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding: 16px;
+  border: 1px solid var(--carte-bord);
+  border-radius: var(--rayon);
+  background: #fff;
+  box-shadow: var(--ombre-carte);
+}
+.reservation-carte__visuel { min-width: 0; }
+.reservation-carte__sans-photo {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--sauge-clair);
+}
+.reservation-carte__visuel > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.reservation-carte__sans-photo {
+  align-content: center;
+  gap: 8px;
+  color: var(--vert);
+  font-size: .82rem;
+  font-weight: 650;
+  text-align: center;
+}
+.reservation-carte__sans-photo svg { width: 32px; height: 32px; }
+.reservation-carte__details { min-width: 0; }
+.reservation-carte__details h3 { margin-top: 0; }
+.reservation-carte__meta { line-height: 1.8; }
+.reservations-page-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin: 0 0 24px;
+}
+.reservations-page-entete h1 { margin: 0; }
+.reservations-page-entete .btn { flex: 0 0 auto; margin-left: auto; }
+@media (max-width: 560px) {
+  .reservation-carte { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 14px; }
+  .reservation-carte__visuel > img,
+  .reservation-carte__sans-photo { aspect-ratio: 16 / 9; max-height: 220px; }
+  .reservations-page-entete { flex-wrap: wrap; gap: 12px; }
+  .reservations-page-entete h1 { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+  .reservations-page-entete .btn { margin-left: 0; }
+}
 .grille { gap: 18px; }
 .badge {
   display: inline-block;
@@ -366,6 +475,10 @@ body.page-tdb .site-footer { margin-top: 46px; }
   .nav a:not(.btn) { padding: 6px 10px; }
   .main-content > form:not(.filtres) { padding: 20px; }
   .main-content:has(> form[action*="mot-de-passe-oublie"]) { width: min(100% - 32px, 520px); }
+}
+@media (max-width: 480px) {
+  .type-compte-choix { grid-template-columns: 1fr; }
+  .type-compte-option { min-height: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .carte-annonce, .btn { transition: none; }

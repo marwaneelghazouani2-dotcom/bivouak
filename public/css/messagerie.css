@@ -1,5 +1,5 @@
 /* Messagerie (CU5) — Propriétaire : Marouane. Couleurs : variables de style.css */
-.messagerie { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; min-height: 480px; margin-bottom: 32px; }
+.messagerie { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; min-height: 0; margin-bottom: 12px; }
 
 /* Liste des conversations */
 .messagerie__conversations { min-width: 0; align-self: start; }
@@ -18,7 +18,7 @@
   font-weight: 700; text-align: center; }
 
 /* Fil de la conversation */
-.fil { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.fil { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 .fil-entete { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px;
   border: 1px solid var(--bordure); border-radius: 14px; background: var(--blanc); box-shadow: var(--ombre-carte); }
 .fil-entete strong { display: block; color: var(--vert); }
@@ -74,11 +74,11 @@
 }
 .reclamation-actions button { min-height: 44px; padding-inline: 18px; }
 #reclamation-message { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--vert-clair); }
-.rappel-securite { margin: 0; padding: 10px 14px; border-left: 4px solid var(--vert); border-radius: 0 8px 8px 0;
-  background: var(--vert-clair); font-size: .86rem; line-height: 1.5; color: var(--texte); }
+.rappel-securite { margin: 0; padding: 8px 12px; border-left: 4px solid var(--vert); border-radius: 0 8px 8px 0;
+  background: var(--vert-clair); font-size: .82rem; line-height: 1.4; color: var(--texte); }
 
-.messages { flex: 1; min-height: 280px; max-height: 440px; overflow-y: auto; display: flex; flex-direction: column;
-  gap: 8px; padding: 18px; border: 1px solid var(--bordure); border-radius: 14px; background: var(--beige); }
+.messages { flex: 1 1 150px; min-height: 130px; max-height: 160px; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 8px; padding: 12px 14px; border: 1px solid var(--bordure); border-radius: 14px; background: var(--beige); }
 .messages .vide { align-self: center; margin: auto; text-align: center; }
 .separateur-jour { align-self: center; margin: 6px 0; padding: 2px 12px; border-radius: 999px; background: var(--blanc);
   font-size: .78rem; color: #5b6660; }
@@ -91,7 +91,7 @@
 
 /* Formulaire d'envoi */
 .form-message { display: grid; gap: 8px; }
-.form-message textarea { width: 100%; min-height: 66px; padding: 12px; border: 1px solid var(--bordure); border-radius: 11px;
+.form-message textarea { width: 100%; min-height: 52px; padding: 9px 11px; border: 1px solid var(--bordure); border-radius: 11px;
   font: inherit; resize: vertical; }
 .form-message textarea:focus-visible { outline: 3px solid rgb(196 80 27 / 30%); outline-offset: 1px; }
 .form-message__bas { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -101,7 +101,8 @@
 
 @media (max-width: 760px) {
   .messagerie { grid-template-columns: 1fr; }
-  .conversations { max-height: 260px; }
+  .conversations { max-height: 150px; }
+  .messages { min-height: 130px; max-height: 24vh; }
   .fil-entete { align-items: flex-start; flex-direction: column; }
   .fil-entete__actions { justify-content: flex-start; }
   .message { max-width: 88%; }

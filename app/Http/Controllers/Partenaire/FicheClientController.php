@@ -22,7 +22,7 @@ class FicheClientController extends Controller
 
         $client = Client::findOrFail($id);
 
-        $reservations = Reservation::with(['annonce', 'evaluationPartenaire'])
+        $reservations = Reservation::with('annonce')
             ->where('id_client', $client->id_client)
             ->whereHas('annonce', function ($query) use ($partenaireId) {
                 $query->where('id_partenaire', $partenaireId);
@@ -68,7 +68,6 @@ class FicheClientController extends Controller
         return view('partenaire.fiche-client', [
             'titre' => 'Fiche client',
             'client' => $client,
-            'reservations' => $reservations,
             'coordonneesVisibles' => $coordonneesVisibles,
             'noteClient' => $noteClient,
             'avisClient' => $avisClient,

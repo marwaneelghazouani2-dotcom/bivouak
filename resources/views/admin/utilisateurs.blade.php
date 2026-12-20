@@ -4,7 +4,7 @@
 @section('titre', $titre)
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}?v={{ filemtime(public_path('css/espaces.css')) }}">
 @endpush
 
 @push('scripts')
@@ -14,16 +14,17 @@
 @section('contenu')
     <section class="admin-page utilisateurs-page" aria-labelledby="titre-utilisateurs">
         <div class="utilisateurs-entete">
-            <h1 id="titre-utilisateurs">{{ $titre }}</h1>
-            <label class="utilisateurs-recherche" for="recherche-utilisateurs">
-                Rechercher par surnom ou email
-                <input id="recherche-utilisateurs" type="search" autocomplete="off">
-            </label>
+            <div class="utilisateurs-entete__texte">
+                <h1 id="titre-utilisateurs">{{ $titre }}</h1>
+            </div>
+            <div class="utilisateurs-recherche">
+                <input id="recherche-utilisateurs" type="search" aria-label="Rechercher par surnom ou e-mail" autocomplete="off" placeholder="Rechercher un utilisateur…">
+            </div>
         </div>
 
         <p id="admin-action-erreur" class="categorie-erreur" role="alert" aria-live="polite" hidden></p>
 
-        <div class="tableau-responsive">
+        <div class="tableau-responsive utilisateurs-tableau-carte">
             <table class="tableau-admin" id="table-utilisateurs">
                 <thead>
                     <tr>
@@ -39,10 +40,15 @@
                     @forelse ($utilisateurs as $utilisateur)
                         <tr data-utilisateur>
                             <td>{{ $utilisateur['surnom'] }}</td>
-                            <td>{{ $utilisateur['type'] === 'client' ? 'Client' : 'Partenaire' }}</td>
+                            <td><span class="utilisateur-type utilisateur-type--{{ $utilisateur['type'] }}">{{ $utilisateur['type'] === 'client' ? 'Client' : 'Partenaire' }}</span></td>
                             <td>{{ \Illuminate\Support\Carbon::parse($utilisateur['date_inscription'])->format('d/m/Y') }}</td>
                             <td>{{ $utilisateur['email'] }}</td>
-                            <td>{{ $utilisateur['statut_compte'] === 'bloque' ? 'Bloqué' : 'Actif' }}</td>
+                            <td>
+                                <span class="utilisateur-statut utilisateur-statut--{{ $utilisateur['statut_compte'] }}">
+                                    <span aria-hidden="true"></span>
+                                    {{ $utilisateur['statut_compte'] === 'bloque' ? 'Bloqué' : 'Actif' }}
+                                </span>
+                            </td>
                             <td>
                                 @if ($utilisateur['statut_compte'] === 'bloque')
                                     <button
@@ -66,7 +72,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6">Aucun utilisateur enregistré.</td></tr>
+                        <tr><td class="utilisateurs-vide" colspan="6">Aucun utilisateur enregistré.</td></tr>
                     @endforelse
                 </tbody>
             </table>

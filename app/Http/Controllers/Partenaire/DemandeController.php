@@ -23,7 +23,7 @@ class DemandeController extends Controller
         $demandes = $this->demandesEnAttente();
 
         return view('partenaire.demandes', [
-            'titre' => 'Demandes de reservation',
+            'titre' => 'Demandes de réservation',
             'demandes' => $demandes,
             'revision' => $this->revision($demandes),
         ]);
@@ -114,7 +114,12 @@ class DemandeController extends Controller
             ->whereHas('annonce', function ($query) use ($partenaireId) {
                 $query->where('id_partenaire', $partenaireId);
             })
-            ->with(['client', 'annonce'])
+            ->with([
+                'client',
+                'annonce.photos' => fn ($requete) => $requete
+                    ->orderByDesc('est_principale')
+                    ->orderBy('num_photo'),
+            ])
             ->orderByDesc('date_demande')
             ->get();
     }

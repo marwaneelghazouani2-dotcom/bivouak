@@ -4,7 +4,7 @@
 @section('titre', $titre)
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/accueil.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/accueil.css') }}?v={{ filemtime(public_path('css/accueil.css')) }}">
 @endpush
 
 @section('contenu')

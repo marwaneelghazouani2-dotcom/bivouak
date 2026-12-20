@@ -4,8 +4,8 @@
 @section('titre', $titre)
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/partenaire.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}?v={{ filemtime(public_path('css/espaces.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/partenaire.css') }}?v={{ filemtime(public_path('css/partenaire.css')) }}">
 @endpush
 
 @push('scripts')
@@ -13,8 +13,13 @@
 @endpush
 
 @section('contenu')
-    <div class="page-partenaire">
-        <h1>{{ $titre }}</h1>
+    <div class="page-partenaire page-partenaire--demandes">
+        <header class="demandes-entete">
+            <div>
+                <h1>{{ $titre }}</h1>
+                <p>Consultez les demandes reçues et répondez avant leur échéance.</p>
+            </div>
+        </header>
 
         <div
             data-live-demandes
