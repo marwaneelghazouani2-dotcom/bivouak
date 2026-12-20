@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Partenaire;
 
 use App\Http\Controllers\Controller;
 use App\Models\Client;
+use App\Models\EvaluationPartenaire;
 use App\Models\Reservation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ class FicheClientController extends Controller
 
         $client = Client::findOrFail($id);
 
-        $reservations = Reservation::with(['annonce', 'evaluationPartenaire'])
+        $reservations = Reservation::with('annonce')
             ->where('id_client', $client->id_client)
             ->whereHas('annonce', function ($query) use ($partenaireId) {
                 $query->where('id_partenaire', $partenaireId);
@@ -47,6 +48,14 @@ class FicheClientController extends Controller
             ->where('id_client', $client->id_client)
             ->first();
 
+        $avisClient = EvaluationPartenaire::query()
+            ->where('statut_publication', EvaluationPartenaire::PUBLICATION_PUBLIE)
+            ->whereHas('reservation', fn ($query) => $query->where('id_client', $client->id_client))
+            ->with('reservation.annonce')
+            ->orderByDesc('date_publication')
+            ->orderByDesc('date_evaluation')
+            ->get();
+
         $nombreObjetsLoues = Reservation::where('id_client', $client->id_client)
             ->whereIn('statut', [
                 Reservation::STATUT_CONFIRMEE,
@@ -59,9 +68,9 @@ class FicheClientController extends Controller
         return view('partenaire.fiche-client', [
             'titre' => 'Fiche client',
             'client' => $client,
-            'reservations' => $reservations,
             'coordonneesVisibles' => $coordonneesVisibles,
             'noteClient' => $noteClient,
+            'avisClient' => $avisClient,
             'nombreObjetsLoues' => $nombreObjetsLoues,
         ]);
     }

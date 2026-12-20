@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Facture;
 use App\Models\Reservation;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Storage;
 use Dompdf\Dompdf;
 
 /**
@@ -21,7 +22,7 @@ class GenererFactures extends Command
     public function handle(): int
     {
         $generes = 0;
-        $dossier = public_path('factures');
+        $dossier = Storage::disk('local')->path('factures');
         if (! is_dir($dossier)) {
             mkdir($dossier, 0755, true);
         }

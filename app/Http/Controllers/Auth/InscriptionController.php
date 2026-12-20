@@ -23,31 +23,38 @@ class InscriptionController extends Controller
         'client' => [
             'modele' => Client::class,
             'table'  => 'CLIENT',
-            'titre'  => 'Créer un compte',
         ],
         'partenaire' => [
             'modele' => Partenaire::class,
             'table'  => 'PARTENAIRE',
-            'titre'  => 'Créer un compte partenaire',
         ],
     ];
 
     /** GET /inscription */
-    public function formulaire(): View
+    public function formulaire(Request $request): View
     {
-        return $this->afficher('client');
+        $type = $request->query('type', 'client');
+        if (! is_string($type) || ! array_key_exists($type, self::TYPES)) {
+            $type = 'client';
+        }
+
+        return $this->afficher($type);
     }
 
     /** POST /inscription */
     public function enregistrer(Request $request): RedirectResponse
     {
-        return $this->creer($request, 'client');
+        $type = $request->validate([
+            'type' => 'required|in:client,partenaire',
+        ])['type'];
+
+        return $this->creer($request, $type);
     }
 
     /** GET /inscription/partenaire */
-    public function formulairePartenaire(): View
+    public function formulairePartenaire(): RedirectResponse
     {
-        return $this->afficher('partenaire');
+        return redirect()->route('inscription', ['type' => 'partenaire']);
     }
 
     /** POST /inscription/partenaire */
@@ -59,8 +66,8 @@ class InscriptionController extends Controller
     private function afficher(string $type): View
     {
         return view('auth.inscription', [
-            'titre' => self::TYPES[$type]['titre'],
-            'type'  => $type,
+            'titre' => 'Créer un compte',
+            'type' => old('type', $type),
         ]);
     }
 

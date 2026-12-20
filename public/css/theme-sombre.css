@@ -60,17 +60,49 @@ html[data-theme="sombre"] .carte-prix { color: #E8865A; }
 html[data-theme="sombre"] :is(.carte-ville, .carte-proprio, .conversation span, .fil-entete span, .separateur-jour,
   .vide, .aide, .accueil-etapes p, .accueil-vide, .fiche-description, .fiche-infos dd, .fiche-prix, .fiche-aide,
   .fiche-partenaire__depuis, .calendrier-legende, .calendrier-jours .entete, .categorie-description,
-  .statistique-admin small, .notif small, .notif-vide, .tdb-sortie div span, .tdb-vide, .balise__repere,
+  .statistique-admin small, .admin-introduction, .reclamations-introduction,
+  .avis-partenaire-introduction, .avis-partenaire-meta, .avis-partenaire-resume span,
+  .client-page-entete > p:last-child, .avis-partenaire-resume > div > span, .avis-partenaire-meta,
+  .client-etat-vide p, .facture-reference, .facture-ligne p, .facture-montant > span,
+  .evaluation-a-donner__repere, .evaluation-a-donner__infos p,
+  .reclamation-meta, .reclamation-vide, .factures-introduction, .facture-ligne p, .factures-vide,
+  .notif small, .notif-vide, .tdb-sortie div span, .tdb-vide, .balise__repere,
   .accueil-recherche span) { color: var(--attenue); }
 
 /* ---------- Cartes et surfaces blanches ---------- */
 html[data-theme="sombre"] :is(.carte, .carte-annonce, .main-content > article:not(.fiche), main .statistique-admin,
-  main .moderation-ligne, main .categorie-formulaire, main .page-partenaire .carte, .accueil-etapes article,
-  .accueil-vide, .fiche-resa, .tableau-admin, .filtres, .main-content > form:not(.filtres)) {
+  main .moderation-ligne, main .reclamation-ligne, main .facture-ligne, main .categorie-formulaire, main .categorie-ligne,
+  main .utilisateurs-tableau-carte, main .page-partenaire .carte, .accueil-etapes article,
+  .accueil-vide, .fiche-resa, .avis-partenaire-resume, .avis-partenaire-ligne, .client-etat-vide, .facture-ligne,
+  .evaluation-a-donner, .reservation-carte, .tableau-admin, .filtres, .main-content > form:not(.filtres)) {
   border-color: var(--carte-bord);
   background: var(--surface);
 }
 html[data-theme="sombre"] .carte-annonce:hover { box-shadow: 0 14px 32px rgb(0 0 0 / 45%); }
+html[data-theme="sombre"] .avis-partenaire-resume { background: linear-gradient(120deg, var(--surface-2), var(--surface)); }
+html[data-theme="sombre"] .avis-partenaire-resume__etoile,
+html[data-theme="sombre"] .facture-icone { background: var(--surface-2); }
+html[data-theme="sombre"] .avis-partenaire-resume .avis-partenaire-resume__etoile { color: #E6B98A; }
+html[data-theme="sombre"] .avis-partenaire-ligne__badge { background: rgb(200 149 90 / 18%); color: #E6B98A; }
+html[data-theme="sombre"] .avis-partenaire-criteres li { background: var(--surface-2); }
+html[data-theme="sombre"] .facture-telecharger { color: #fff; }
+html[data-theme="sombre"] .tableau-admin th { background: #263a2b; color: var(--texte-clair); }
+html[data-theme="sombre"] .tableau-admin tbody tr:hover { background: var(--surface-2); }
+html[data-theme="sombre"] .utilisateur-statut--actif { background: #213c2a; color: #9bd5a9; }
+html[data-theme="sombre"] .utilisateur-statut--bloque { background: #462824; color: #ffb7a9; }
+html[data-theme="sombre"] .reclamation-badge--nouvelle { background: #43351e; color: #f0c77c; }
+html[data-theme="sombre"] .reclamation-badge--en-cours { background: #23364e; color: #a9cbf6; }
+html[data-theme="sombre"] .reclamation-badge--traitee { background: #213c2a; color: #9bd5a9; }
+html[data-theme="sombre"] .reclamation-description { background: var(--surface-2); }
+html[data-theme="sombre"] .type-compte-option { border-color: var(--carte-bord); background: var(--surface); }
+html[data-theme="sombre"] .type-compte-option:hover { border-color: var(--vert); }
+html[data-theme="sombre"] .type-compte-option:has(input:checked) {
+  border-color: var(--vert);
+  background: linear-gradient(135deg, var(--surface-2), var(--surface));
+  box-shadow: 0 0 0 2px rgb(140 197 162 / 15%), 0 8px 18px rgb(0 0 0 / 16%);
+}
+html[data-theme="sombre"] .type-compte-option__icone { background: var(--surface-2); }
+html[data-theme="sombre"] .type-compte-option__contenu strong { color: var(--texte-clair); }
 html[data-theme="sombre"] .photo-vide,
 html[data-theme="sombre"] .fiche-sans-photo {
   background: var(--surface-2) url('../img/tableau-bord/topo-sombre.svg') center / 420px repeat;
@@ -113,7 +145,7 @@ html[data-theme="sombre"] .statut--archivee { background: rgb(160 175 195 / 14%)
 
 /* ---------- Tableaux et listes ---------- */
 html[data-theme="sombre"] main .tableau-admin tbody tr:nth-child(even) { background: #1C281E; }
-html[data-theme="sombre"] :is(.categorie-liste, .notif-liste) { border-color: var(--bordure); }
+html[data-theme="sombre"] :is(.categorie-liste, .notif-liste, .reclamation-vide, .factures-vide) { border-color: var(--bordure); }
 html[data-theme="sombre"] :is(.categorie-ligne, .notif) { border-bottom-color: var(--bordure); }
 html[data-theme="sombre"] .notif-nouvelle { background: rgb(140 197 162 / 10%); }
 

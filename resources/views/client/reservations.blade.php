@@ -2,16 +2,18 @@
 @extends('layouts.app')
 @section('titre', $titre)
 
-@section('contenu')
-<h1>{{ $titre }}</h1>
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}?v={{ filemtime(public_path('css/espaces.css')) }}">
+@endpush
 
-{{-- On réserve depuis la fiche d'une annonce (calendrier des disponibilités) --}}
-<p>Pour réserver, choisissez un objet puis vos dates sur sa fiche.
-   <a class="btn" href="{{ route('recherche') }}">Trouver du matériel</a></p>
+@section('contenu')
+<header class="reservations-page-entete">
+    <h1>{{ $titre }}</h1>
+    <a class="btn" href="{{ route('recherche') }}">Trouver du matériel</a>
+</header>
+
 <p id="resultat" role="status"></p>
 
-
-<h2>Mes réservations</h2>
 <div
     data-live-reservations
     data-url="{{ route('api.client.reservations.actualiser', [], false) }}"

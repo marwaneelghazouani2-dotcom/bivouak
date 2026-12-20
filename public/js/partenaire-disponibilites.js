@@ -31,64 +31,58 @@ function formaterDate(date) {
     return morceaux[2] + '/' + morceaux[1] + '/' + morceaux[0];
 }
 
+function obtenirSectionPeriodes(carte) {
+    return carte.querySelector('.disponibilite-periodes');
+}
+
 // Recupere la liste des periodes d'une annonce ou la cree si necessaire.
 function obtenirListePeriodes(carte) {
-    const titres = carte.querySelectorAll('h3');
+    const section = obtenirSectionPeriodes(carte);
 
-    const titrePeriodes = Array.from(titres).find(function (titre) {
-        return titre.textContent.trim().toLowerCase()
-            === 'périodes bloquées';
-    });
-
-    if (!titrePeriodes) {
+    if (!section) {
         return null;
     }
 
-    let element = titrePeriodes.nextElementSibling;
+    let liste = section.querySelector('.disponibilite-periodes__liste');
 
-    if (element && element.tagName === 'UL') {
-        return element;
-    }
-
-    const liste = document.createElement('ul');
-
-    if (element && element.tagName === 'P') {
-        element.replaceWith(liste);
-    } else {
-        titrePeriodes.after(liste);
+    if (!liste) {
+        section.querySelector('.disponibilite-periodes__vide')?.remove();
+        liste = document.createElement('ul');
+        liste.className = 'disponibilite-periodes__liste';
+        section.appendChild(liste);
     }
 
     return liste;
 }
 
+function actualiserCompteurPeriodes(carte) {
+    const section = obtenirSectionPeriodes(carte);
+    const compteur = section?.querySelector('.disponibilite-periodes__entete > span');
+
+    if (section && compteur) {
+        compteur.textContent = String(section.querySelectorAll('[data-periode-item]').length);
+    }
+}
+
 // Affiche le message lorsqu'aucune periode n'est bloquee.
 function afficherAucunePeriode(carte) {
-    const titres = carte.querySelectorAll('h3');
+    const section = obtenirSectionPeriodes(carte);
 
-    const titrePeriodes = Array.from(titres).find(function (titre) {
-        return titre.textContent.trim().toLowerCase()
-            === 'périodes bloquées';
-    });
-
-    if (!titrePeriodes) {
+    if (!section) {
         return;
     }
 
-    const element = titrePeriodes.nextElementSibling;
+    section.querySelector('.disponibilite-periodes__liste')?.remove();
+    let message = section.querySelector('.disponibilite-periodes__vide');
 
-    if (element && element.tagName === 'UL') {
-        element.remove();
+    if (!message) {
+        message = document.createElement('p');
+        message.className = 'disponibilite-periodes__vide';
+        section.appendChild(message);
     }
 
-    const suivant = titrePeriodes.nextElementSibling;
-
-    if (suivant && suivant.tagName === 'P') {
-        suivant.textContent = 'Aucune période bloquée.';
-    } else {
-        const message = document.createElement('p');
-        message.textContent = 'Aucune période bloquée.';
-        titrePeriodes.after(message);
-    }
+    message.textContent = 'Aucune période bloquée pour cet objet.';
+    actualiserCompteurPeriodes(carte);
 }
 
 // Cree l'element HTML representant une periode bloquee.
@@ -97,27 +91,28 @@ function creerElementPeriode(periode) {
 
     element.dataset.periodeItem = '';
 
-    const texte = document.createTextNode(
-        'Du ' + formaterDate(periode.date_debut)
-        + ' au ' + formaterDate(periode.date_fin)
-    );
-
-    element.appendChild(texte);
+    const details = document.createElement('div');
+    const dates = document.createElement('strong');
+    dates.textContent = 'Du ' + formaterDate(periode.date_debut)
+        + ' au ' + formaterDate(periode.date_fin);
+    details.appendChild(dates);
 
     if (periode.motif) {
-        element.appendChild(
-            document.createTextNode(' — ' + periode.motif)
-        );
+        const motif = document.createElement('span');
+        motif.textContent = periode.motif;
+        details.appendChild(motif);
     }
+
+    element.appendChild(details);
 
     const bouton = document.createElement('button');
 
     bouton.type = 'button';
+    bouton.className = 'disponibilite-liberer';
     bouton.dataset.libererPeriode = '';
     bouton.dataset.idPeriode = periode.id_periode;
-    bouton.textContent = 'Libérer';
+    bouton.textContent = 'Libérer ces dates';
 
-    element.appendChild(document.createTextNode(' '));
     element.appendChild(bouton);
 
     return element;
@@ -207,6 +202,7 @@ document.addEventListener('submit', async function (event) {
         const elementPeriode = creerElementPeriode(resultat.periode);
 
         liste.appendChild(elementPeriode);
+        actualiserCompteurPeriodes(carte);
 
         if (message) {
             message.textContent =
@@ -302,6 +298,7 @@ document.addEventListener('click', async function (event) {
             elementPeriode.remove();
         }
 
+        actualiserCompteurPeriodes(carte);
         const liste = obtenirListePeriodes(carte);
 
         if (liste && liste.children.length === 0) {

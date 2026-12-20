@@ -14,5 +14,5 @@ Schedule::command('agent:infos-client')->everyFiveMinutes();   // Marouane
 Schedule::command('agent:notifications')->everyFifteenMinutes();   // Marouane
 Schedule::command('agent:evaluations')->dailyAt('10:00');   // Lamiae
 Schedule::command('agent:publication-avis')->hourly();   // Lamiae
-Schedule::command('agent:factures')->daily();   // Lamiae
+Schedule::command('agent:factures')->everyFifteenMinutes()->withoutOverlapping();   // Lamiae
 Schedule::command('agent:premium')->hourly();   // Taha

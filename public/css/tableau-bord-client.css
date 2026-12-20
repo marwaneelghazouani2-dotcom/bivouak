@@ -17,7 +17,7 @@ body.page-tdb .site-footer { margin-top: 0; }
   --ambre: #C8955A;          /* lumière dorée sur les crêtes */
   --brume: #EFEBE0;
   display: grid;
-  gap: 36px;
+  gap: 28px;
 }
 
 /* ---------- La carte (en-tête) ---------- */
@@ -25,7 +25,7 @@ body.page-tdb .site-footer { margin-top: 0; }
   position: relative;
   overflow: hidden;
   margin-inline: calc(50% - 50vw);  /* sort du conteneur : pleine largeur, sans coins */
-  padding: 64px calc(50vw - 50%) 200px;   /* le texte reste aligné sur le reste de la page */
+  padding: 48px calc(50vw - 50%) 150px;   /* le texte reste aligné sur le reste de la page */
   color: var(--brume);
   background: var(--foret) url('../img/tableau-bord/topo-sombre.svg') center / cover no-repeat;
 }
@@ -54,7 +54,7 @@ body.page-tdb .site-footer { margin-top: 0; }
   text-transform: uppercase;
   color: var(--ambre);
 }
-.tdb-carte h1 { margin: 0; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.05; letter-spacing: -.02em; }
+.tdb-carte h1 { margin: 0; font-size: clamp(1.8rem, 3.8vw, 2.8rem); line-height: 1.05; letter-spacing: -.02em; }
 .tdb-sous-titre { margin: 8px 0 28px; max-width: 46ch; color: rgb(239 235 224 / 80%); }
 
 .tdb-prochaine {

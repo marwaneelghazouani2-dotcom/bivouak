@@ -22,3 +22,4 @@ Route::get('/client/favoris', [FavoriController::class, 'index'])->name('client.
 Route::post('/api/client/favoris/{id}', [FavoriController::class, 'basculer'])->name('api.client.favoris.basculer')->middleware('auth:client');
 Route::get('/partenaire', [PartenaireTableauBordController::class, 'index'])->name('partenaire.tableau-bord')->middleware('auth:partenaire');
 Route::get('/partenaire/profil', [ProfilController::class, 'afficher'])->name('partenaire.profil')->middleware('auth:partenaire');
+Route::put('/partenaire/profil', [ProfilController::class, 'mettreAJour'])->name('partenaire.profil.mettre-a-jour')->middleware('auth:partenaire');

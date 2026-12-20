@@ -108,7 +108,7 @@ abstract class MessagerieBaseController extends Controller
                 function (string $attribut, mixed $valeur, \Closure $echec) use ($precedents, $cleTentatives) {
                     if (Message::contientCoordonnees($valeur) || Message::numeroDecoupe($precedents, $valeur)) {
                         RateLimiter::hit($cleTentatives, 86400);   // une tentative de plus, comptée pendant 24 h
-                        $echec('Pour votre sécurité, ne partagez ni coordonnées, ni lien, ni autre application (RG15).');
+                        $echec('Pour votre sécurité, ne partagez ni coordonnées, ni lien, ni autre application.');
                     }
                 },
             ],
