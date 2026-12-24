@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Reservation;
+use App\Services\Factures;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +15,9 @@ use Throwable;
  *
  * À lancer une seule fois sur la base en ligne :
  *   php artisan db:seed --class=DemonstrationSeeder --force
+ *
+ * Le script peut être relancé : les données de base ne sont créées qu'une fois, puis les compléments
+ * (factures, signalements, avis à laisser) sont ajoutés seulement s'ils manquent.
  *
  * Toutes les insertions passent par les triggers MariaDB (RG9, RG10, évaluation après location terminée).
  * Propriétaire : Marouane
@@ -36,10 +41,17 @@ class DemonstrationSeeder extends Seeder
             ->where('titre', self::TITRE_REPERE)
             ->exists();
         if ($dejaFait) {
-            $this->command->warn('Les données de démonstration existent déjà : rien à faire.');
-            return;
+            $this->command->info('Données de base déjà présentes : seuls les compléments manquants sont ajoutés.');
+        } else {
+            $this->donneesDeBase($client, $partenaire);
         }
 
+        $this->complements($client, $partenaire);
+    }
+
+    /** Annonces, réservations, avis, messages, réclamation et notification de départ. */
+    private function donneesDeBase(object $client, object $partenaire): void
+    {
         // Deux autres clients pour les demandes reçues par le partenaire du professeur
         $autresClients = DB::table('CLIENT')
             ->where('id_client', '<>', $client->id_client)
@@ -144,6 +156,127 @@ class DemonstrationSeeder extends Seeder
         ]));
 
         $this->command->info('Données de démonstration créées.');
+    }
+
+    /**
+     * Fonctionnalités ajoutées après la première version : factures PDF, signalements d'annonces et d'avis,
+     * locations terminées sans avis (pour tester l'évaluation). Chaque élément n'est ajouté qu'une fois.
+     */
+    private function complements(object $client, object $partenaire): void
+    {
+        $annoncesProf = DB::table('ANNONCE')
+            ->where('id_partenaire', $partenaire->id_partenaire)
+            ->orderBy('id_annonce')
+            ->get();
+        $autresAnnonces = DB::table('ANNONCE')
+            ->where('statut', 'Active')
+            ->where('id_partenaire', '<>', $partenaire->id_partenaire)
+            ->orderByDesc('id_annonce')
+            ->get();
+        $autresClients = DB::table('CLIENT')
+            ->where('id_client', '<>', $client->id_client)
+            ->where('statut_compte', 'actif')
+            ->orderBy('id_client')
+            ->limit(2)
+            ->pluck('id_client')
+            ->all();
+
+        // 1. Une location terminée sans avis : le client du professeur peut laisser une évaluation
+        if ($annonce = $autresAnnonces->get(1) ?? $autresAnnonces->first()) {
+            $this->terminerSiAbsente($client->id_client, $annonce, '2026-12-01', '2026-12-03');
+        }
+
+        // 2. Une location terminée de ses bâtons, sans avis : le partenaire du professeur peut évaluer le client
+        $clientB = $autresClients[1] ?? $autresClients[0] ?? null;
+        if (($annonceBatons = $annoncesProf->get(1)) && $clientB) {
+            $this->terminerSiAbsente($clientB, $annonceBatons, '2026-12-05', '2026-12-06');
+        }
+
+        // 3. Factures PDF de toutes les locations terminées (pages « Mes factures » et « Facture (PDF) »)
+        $terminees = Reservation::query()
+            ->where('statut', Reservation::STATUT_TERMINEE)
+            ->where(fn ($requete) => $requete->where('id_client', $client->id_client)
+                ->orWhereIn('id_annonce', $annoncesProf->pluck('id_annonce')))
+            ->get();
+        foreach ($terminees as $reservation) {
+            $this->essayer('Facture', fn () => Factures::pourReservation($reservation));
+        }
+
+        // 4. Signalements d'annonces (page Modération de l'administrateur)
+        if ($annonceSignalee = $autresAnnonces->first()) {
+            $this->signalerAnnonce($annonceSignalee->id_annonce, $client->id_client, 'Information inexacte',
+                'Le prix affiché ne correspond pas à celui indiqué dans la conversation.', 'Nouvelle');
+        }
+        if (($annonceRechaud = $annoncesProf->first()) && isset($autresClients[0])) {
+            $this->signalerAnnonce($annonceRechaud->id_annonce, $autresClients[0], 'Autre',
+                'Les photos ne montrent pas la cartouche de gaz.', 'En cours');
+        }
+
+        // 5. Signalements d'avis
+        //    a) le partenaire du professeur signale l'avis laissé par un client sur son annonce
+        $avisSurSonAnnonce = DB::table('EVALUATION_CLIENT as e')
+            ->join('RESERVATION as r', 'r.id_reservation', '=', 'e.id_reservation')
+            ->whereIn('r.id_annonce', $annoncesProf->pluck('id_annonce'))
+            ->where('e.statut_publication', 'Publie')
+            ->value('e.id_eval_client');
+        if ($avisSurSonAnnonce) {
+            $this->signalerAvis(['id_eval_client' => $avisSurSonAnnonce, 'id_partenaire' => $partenaire->id_partenaire],
+                'Information inexacte', 'La cartouche de rechange était bien fournie dans le sac.');
+        }
+        //    b) le client du professeur signale l'avis publié sur lui par un partenaire
+        $avisSurLeClient = DB::table('EVALUATION_PARTENAIRE as e')
+            ->join('RESERVATION as r', 'r.id_reservation', '=', 'e.id_reservation')
+            ->where('r.id_client', $client->id_client)
+            ->where('e.statut_publication', 'Publie')
+            ->value('e.id_eval_partenaire');
+        if ($avisSurLeClient) {
+            $this->signalerAvis(['id_eval_partenaire' => $avisSurLeClient, 'id_client' => $client->id_client],
+                'Autre', 'Je souhaite préciser que le matériel a été rendu à l\'heure prévue.');
+        }
+
+        $this->command->info('Compléments vérifiés : factures, signalements et locations à évaluer.');
+    }
+
+    /** Location terminée dans le passé, créée seulement si elle n'existe pas déjà. */
+    private function terminerSiAbsente(int $idClient, object $annonce, string $debut, string $fin): void
+    {
+        $existe = DB::table('RESERVATION')
+            ->where('id_client', $idClient)
+            ->where('id_annonce', $annonce->id_annonce)
+            ->where('date_debut', $debut)
+            ->exists();
+        if (! $existe) {
+            $this->reserverDansLePasse($idClient, $annonce, $debut, $fin);
+        }
+    }
+
+    private function signalerAnnonce(int $idAnnonce, int $idClient, string $motif, string $description, string $statut): void
+    {
+        $existe = DB::table('SIGNALEMENT_ANNONCE')
+            ->where('id_annonce', $idAnnonce)
+            ->where('id_client', $idClient)
+            ->exists();
+        if (! $existe) {
+            $this->essayer('Signalement d\'annonce', fn () => DB::table('SIGNALEMENT_ANNONCE')->insert([
+                'id_annonce'  => $idAnnonce,
+                'id_client'   => $idClient,
+                'motif'       => $motif,
+                'description' => $description,
+                'statut'      => $statut,
+            ]));
+        }
+    }
+
+    /** $cible : l'avis signalé et l'auteur du signalement, ex. ['id_eval_client' => 3, 'id_partenaire' => 2]. */
+    private function signalerAvis(array $cible, string $motif, string $description): void
+    {
+        if (! DB::table('SIGNALEMENT_AVIS')->where($cible)->exists()) {
+            $this->essayer('Signalement d\'avis', fn () => DB::table('SIGNALEMENT_AVIS')->insert($cible + [
+                'motif'       => $motif,
+                'description' => $description,
+                'statut'      => 'Nouvelle',
+            ]));
+        }
     }
 
     private function annonce(int $idAnnonce): ?object
