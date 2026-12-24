@@ -19,7 +19,7 @@ class EnvoyerFormulairesEvaluation extends Command
 {
     protected $signature = 'agent:evaluations';
 
-    protected $description = 'Formulaires d\'évaluation et relances J+2, J+5 (CU15, RG17, RG18)';
+    protected $description = 'Envoie les formulaires d\'évaluation et les relances J+2 et J+5 (CU15)';
 
     public function handle(): int
     {

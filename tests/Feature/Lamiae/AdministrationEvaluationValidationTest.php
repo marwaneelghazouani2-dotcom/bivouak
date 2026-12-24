@@ -39,4 +39,24 @@ class AdministrationEvaluationValidationTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('note_client');
     }
+
+    public function test_un_motif_inconnu_ne_peut_pas_etre_utilise_pour_signaler_un_avis(): void
+    {
+        $this->actingAs(new Client, 'client')
+            ->postJson(route('client.avis-partenaire.signaler', ['id' => 1]), [
+                'motif' => 'Motif non autorisé',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('motif');
+    }
+
+    public function test_un_motif_inconnu_ne_peut_pas_etre_utilise_pour_signaler_une_annonce(): void
+    {
+        $this->actingAs(new Client, 'client')
+            ->postJson(route('client.annonces.signaler', ['id' => 1]), [
+                'motif' => 'Motif non autorisé',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('motif');
+    }
 }

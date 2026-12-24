@@ -1,9 +1,11 @@
 /* Messagerie (CU5) — Propriétaire : Marouane. Couleurs : variables de style.css */
-.messagerie { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; min-height: 480px; margin-bottom: 32px; }
+.messagerie { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; min-height: 0; margin-bottom: 12px; }
 
 /* Liste des conversations */
-.conversations { list-style: none; margin: 0; padding: 0; border: 1px solid var(--bordure); border-radius: 12px;
-  overflow: hidden; align-self: start; }
+.messagerie__conversations { min-width: 0; align-self: start; }
+.messagerie__titre { margin: 0 0 12px; font-size: 1.1rem; }
+.conversations { list-style: none; margin: 0; padding: 0; border: 1px solid var(--bordure); border-radius: 14px;
+  overflow: hidden; max-height: min(65vh, 640px); overflow-y: auto; background: var(--blanc); box-shadow: var(--ombre-carte); }
 .conversations li + li { border-top: 1px solid var(--bordure); }
 .conversation { position: relative; display: block; width: 100%; padding: 14px 44px 14px 16px; border: 0;
   background: var(--blanc); text-align: left; font: inherit; color: var(--texte); cursor: pointer; }
@@ -16,19 +18,68 @@
   font-weight: 700; text-align: center; }
 
 /* Fil de la conversation */
-.fil { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.fil-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px;
-  border: 1px solid var(--bordure); border-radius: 12px; }
+.fil { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.fil-entete { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px;
+  border: 1px solid var(--bordure); border-radius: 14px; background: var(--blanc); box-shadow: var(--ombre-carte); }
 .fil-entete strong { display: block; color: var(--vert); }
 .fil-entete span { font-size: .88rem; color: #5b6660; }
-.fil-lien { min-height: 36px; padding: 6px 14px; white-space: nowrap; }
+.fil-entete__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.fil-entete__actions > * { min-height: 40px; }
+.fil-lien { padding: 6px 14px; white-space: nowrap; }
 .fil-lien:hover, .fil-lien:focus-visible { background: var(--vert-clair); color: var(--vert); }
 .fil-lien[hidden] { display: none; }   /* .btn force display:inline-flex, qui annulerait hidden */
-.rappel-securite { margin: 0; padding: 10px 14px; border-left: 4px solid var(--vert); border-radius: 0 8px 8px 0;
-  background: var(--vert-clair); font-size: .86rem; color: var(--texte); }
+#form-reclamation {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--bordure);
+  border-radius: 16px;
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+}
+#form-reclamation[hidden] { display: none; }
+#form-reclamation:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(180px, .8fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 16px 18px;
+}
+.reclamation-intro { grid-column: 1 / -1; }
+.reclamation-intro h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.reclamation-intro p { margin: 0; color: #5b6660; }
+.reclamation-champ label { color: var(--texte); font-weight: 700; }
+.reclamation-champ select,
+.reclamation-champ textarea {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--bordure);
+  border-radius: 9px;
+  background: var(--blanc);
+  color: var(--texte);
+  font: inherit;
+}
+.reclamation-champ { display: grid; min-width: 0; gap: 7px; }
+.reclamation-champ select { min-height: 44px; padding: 8px 11px; }
+.reclamation-champ textarea { min-height: 112px; padding: 11px; resize: vertical; }
+.reclamation-champ :is(select, textarea):focus-visible {
+  outline: 3px solid rgb(196 80 27 / 24%);
+  outline-offset: 1px;
+}
+.reclamation-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.reclamation-actions button { min-height: 44px; padding-inline: 18px; }
+#reclamation-message { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--vert-clair); }
+.rappel-securite { margin: 0; padding: 8px 12px; border-left: 4px solid var(--vert); border-radius: 0 8px 8px 0;
+  background: var(--vert-clair); font-size: .82rem; line-height: 1.4; color: var(--texte); }
 
-.messages { flex: 1; min-height: 280px; max-height: 440px; overflow-y: auto; display: flex; flex-direction: column;
-  gap: 8px; padding: 16px; border-radius: 12px; background: var(--beige); }
+.messages { flex: 1 1 150px; min-height: 130px; max-height: 160px; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 8px; padding: 12px 14px; border: 1px solid var(--bordure); border-radius: 14px; background: var(--beige); }
+.messages .vide { align-self: center; margin: auto; text-align: center; }
 .separateur-jour { align-self: center; margin: 6px 0; padding: 2px 12px; border-radius: 999px; background: var(--blanc);
   font-size: .78rem; color: #5b6660; }
 .message { max-width: 72%; padding: 9px 13px; border-radius: 14px 14px 14px 4px; background: var(--blanc);
@@ -40,7 +91,7 @@
 
 /* Formulaire d'envoi */
 .form-message { display: grid; gap: 8px; }
-.form-message textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 10px;
+.form-message textarea { width: 100%; min-height: 52px; padding: 9px 11px; border: 1px solid var(--bordure); border-radius: 11px;
   font: inherit; resize: vertical; }
 .form-message textarea:focus-visible { outline: 3px solid rgb(196 80 27 / 30%); outline-offset: 1px; }
 .form-message__bas { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -50,6 +101,14 @@
 
 @media (max-width: 760px) {
   .messagerie { grid-template-columns: 1fr; }
+  .conversations { max-height: 150px; }
+  .messages { min-height: 130px; max-height: 24vh; }
+  .fil-entete { align-items: flex-start; flex-direction: column; }
+  .fil-entete__actions { justify-content: flex-start; }
   .message { max-width: 88%; }
   .form-message__bas { flex-direction: column; align-items: stretch; }
+  #form-reclamation { padding: 16px; }
+  #form-reclamation:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .reclamation-intro, .reclamation-actions { grid-column: 1; }
+  .reclamation-actions button { flex: 1 1 100%; }
 }

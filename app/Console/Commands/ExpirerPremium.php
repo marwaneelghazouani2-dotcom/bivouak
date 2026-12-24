@@ -14,7 +14,7 @@ class ExpirerPremium extends Command
 {
     protected $signature = 'agent:premium';
 
-    protected $description = 'Retire les annonces de l\'accueil à la fin du premium (BF-46, RG8)';
+    protected $description = 'Retire les annonces de l\'accueil à la fin du premium (BF-46)';
 
     public function handle(): int
     {

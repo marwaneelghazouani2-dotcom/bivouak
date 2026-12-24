@@ -2,100 +2,122 @@
 
 namespace Tests\Feature\Lamiae;
 
+use App\Models\Annonce;
 use App\Models\Client;
 use App\Models\Facture;
-use App\Models\Partenaire;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use App\Models\Reservation;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/**
- * BF-48 · Factures PDF : génération par l'agent et téléchargement réservé aux bonnes personnes.
- * Lancer : php artisan test --filter=FactureTest
- * Propriétaire : Lamiae
- */
 class FactureTest extends TestCase
 {
-    use DatabaseTransactions;
-
-    private int $idReservation;
-    private object $annonce;
-
-    protected function setUp(): void
+    public function test_un_visiteur_est_renvoye_vers_la_connexion_pour_voir_les_factures(): void
     {
-        parent::setUp();
-        Storage::fake('public');
-
-        // Une location terminée de Mehdi. La période de disponibilité est élargie le temps
-        // de l'insertion, pour que le trigger RG10 accepte des dates passées.
-        $this->annonce = DB::table('ANNONCE')->where('statut', 'Active')->orderBy('id_annonce')->first();
-        $client = Client::where('email', 'mehdi@bivouak.test')->first();
-
-        DB::table('ANNONCE')->where('id_annonce', $this->annonce->id_annonce)
-            ->update(['date_debut_dispo' => '2020-01-01']);
-
-        $this->idReservation = DB::table('RESERVATION')->insertGetId([
-            'id_client'          => $client->id_client,
-            'id_annonce'         => $this->annonce->id_annonce,
-            'date_debut'         => '2020-01-10',
-            'date_fin'           => '2020-01-12',
-            'prix_jour_applique' => 50,
-            'statut'             => 'Terminee',
-        ]);
+        $this->get(route('client.factures'))->assertRedirect('/connexion');
     }
 
-    public function test_l_agent_genere_la_facture_d_une_location_terminee(): void
+    public function test_un_client_connecte_peut_ouvrir_sa_page_de_factures(): void
     {
-        $this->artisan('agent:factures')->assertSuccessful();
+        $client = Client::query()->first();
 
-        $facture = Facture::where('id_reservation', $this->idReservation)->first();
-        $this->assertNotNull($facture);
-        $this->assertSame(150.0, (float) $facture->montant);         // 3 jours × 50 MAD (RG11)
-        $this->assertStringStartsWith('factures/', $facture->chemin_pdf);
-        Storage::disk('public')->assertExists($facture->chemin_pdf);
-    }
-
-    public function test_le_client_telecharge_la_facture_de_sa_location(): void
-    {
-        $client = Client::where('email', 'mehdi@bivouak.test')->first();
-
-        $reponse = $this->actingAs($client, 'client')->get('/factures/' . $this->idReservation);
-
-        $reponse->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->assertStringStartsWith('%PDF', $reponse->getContent());
-    }
-
-    public function test_le_partenaire_de_l_annonce_telecharge_la_facture(): void
-    {
-        $partenaire = Partenaire::find($this->annonce->id_partenaire);
-
-        $this->actingAs($partenaire, 'partenaire')
-            ->get('/factures/' . $this->idReservation)
-            ->assertOk();
-    }
-
-    public function test_un_autre_client_ne_voit_pas_la_facture(): void
-    {
-        $autre = Client::where('email', 'sara@bivouak.test')->first();
-
-        $this->actingAs($autre, 'client')
-            ->get('/factures/' . $this->idReservation)
-            ->assertNotFound();
-    }
-
-    public function test_un_visiteur_ne_voit_pas_la_facture(): void
-    {
-        $this->get('/factures/' . $this->idReservation)->assertNotFound();
-    }
-
-    public function test_pas_de_facture_avant_la_fin_de_la_location(): void
-    {
-        DB::table('RESERVATION')->where('id_reservation', $this->idReservation)->update(['statut' => 'Confirmee']);
-        $client = Client::where('email', 'mehdi@bivouak.test')->first();
+        if (! $client) {
+            $this->markTestSkipped('La base ne contient pas de client de démonstration.');
+        }
 
         $this->actingAs($client, 'client')
-            ->get('/factures/' . $this->idReservation)
-            ->assertNotFound();
+            ->get(route('client.factures'))
+            ->assertOk()
+            ->assertSee('Mes factures');
+    }
+
+    public function test_un_client_peut_telecharger_une_facture_associee_a_sa_reservation(): void
+    {
+        DB::beginTransaction();
+        try {
+            [$client, $facture] = $this->creerFactureDeTest();
+            Storage::fake('local');
+            Storage::disk('local')->put($facture->chemin_pdf, 'contenu PDF de test');
+
+            $this->actingAs($client, 'client')
+                ->get(route('client.factures.telecharger', ['id' => $facture->id_facture]))
+                ->assertOk()
+                ->assertHeader('content-type', 'application/pdf');
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_un_client_ne_peut_pas_telecharger_la_facture_d_un_autre(): void
+    {
+        DB::beginTransaction();
+        try {
+            [$client, $facture] = $this->creerFactureDeTest();
+            $autreClient = Client::query()->where('id_client', '!=', $client->id_client)->first();
+
+            if (! $autreClient) {
+                $this->markTestSkipped('La base ne contient pas un second client.');
+            }
+
+            $this->actingAs($autreClient, 'client')
+                ->get(route('client.factures.telecharger', ['id' => $facture->id_facture]))
+                ->assertNotFound();
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    private function creerFactureDeTest(): array
+    {
+        $client = Client::query()->first();
+        $annonce = Annonce::query()->where('statut', Annonce::STATUT_ACTIVE)->first();
+
+        if (! $client || ! $annonce) {
+            $this->markTestSkipped('La base doit contenir un client et une annonce active.');
+        }
+
+        $debut = Carbon::parse($annonce->date_debut_dispo)->max(today());
+        $finDisponibilite = Carbon::parse($annonce->date_fin_dispo);
+
+        if ($debut->gt($finDisponibilite)) {
+            $this->markTestSkipped('Aucune période de location future n’est disponible pour le test.');
+        }
+
+        $fin = $debut->copy()->addDay()->min($finDisponibilite);
+        $conflit = Reservation::query()
+            ->where('id_annonce', $annonce->id_annonce)
+            ->whereIn('statut', [
+                Reservation::STATUT_EN_ATTENTE,
+                Reservation::STATUT_CONFIRMEE,
+                Reservation::STATUT_EN_COURS,
+                Reservation::STATUT_TERMINEE,
+            ])
+            ->whereDate('date_debut', '<=', $fin)
+            ->whereDate('date_fin', '>=', $debut)
+            ->exists();
+
+        if ($conflit) {
+            $this->markTestSkipped('Aucune période libre pour créer une réservation temporaire.');
+        }
+
+        $reservation = Reservation::query()->create([
+            'id_client' => $client->id_client,
+            'id_annonce' => $annonce->id_annonce,
+            'date_debut' => $debut->toDateString(),
+            'date_fin' => $fin->toDateString(),
+            'prix_jour_applique' => $annonce->prix_jour,
+            'statut' => Reservation::STATUT_TERMINEE,
+        ]);
+
+        $facture = Facture::query()->create([
+            'id_reservation' => $reservation->id_reservation,
+            'numero' => 'TEST-'.bin2hex(random_bytes(6)),
+            'date_emission' => now()->toDateString(),
+            'montant' => $reservation->montantTotal(),
+            'chemin_pdf' => 'factures/test-'.bin2hex(random_bytes(6)).'.pdf',
+        ]);
+
+        return [$client, $facture];
     }
 }

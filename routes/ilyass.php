@@ -8,6 +8,7 @@
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Auth\ConnexionController;
 use App\Http\Controllers\Auth\InscriptionController;
+use App\Http\Controllers\Auth\MotDePasseOublieController;
 use App\Http\Controllers\Client\ReservationController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,12 @@ Route::get('/inscription', [InscriptionController::class, 'formulaire'])->name('
 Route::post('/inscription', [InscriptionController::class, 'enregistrer'])->name('inscription.enregistrer')->middleware('guest:client,partenaire,admin');
 Route::get('/connexion', [ConnexionController::class, 'formulaire'])->name('connexion')->middleware('guest:client,partenaire,admin');
 Route::post('/connexion', [ConnexionController::class, 'verifier'])->name('connexion.verifier')->middleware(['guest:client,partenaire,admin', 'throttle:10,1']);
+Route::get('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'formulaire'])->name('mot-de-passe-oublie')->middleware('guest:client,partenaire,admin');
+Route::post('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'envoyerCode'])->name('mot-de-passe-oublie.envoyer')->middleware(['guest:client,partenaire,admin', 'throttle:10,1']);
+Route::get('/mot-de-passe-oublie/code', [MotDePasseOublieController::class, 'formulaireCode'])->name('mot-de-passe-oublie.code')->middleware('guest:client,partenaire,admin');
+Route::post('/mot-de-passe-oublie/code', [MotDePasseOublieController::class, 'verifierCode'])->name('mot-de-passe-oublie.code.verifier')->middleware(['guest:client,partenaire,admin', 'throttle:10,1']);
+Route::get('/mot-de-passe-oublie/nouveau', [MotDePasseOublieController::class, 'formulaireNouveauMotDePasse'])->name('mot-de-passe-oublie.nouveau')->middleware('guest:client,partenaire,admin');
+Route::post('/mot-de-passe-oublie/nouveau', [MotDePasseOublieController::class, 'changerMotDePasse'])->name('mot-de-passe-oublie.changer')->middleware(['guest:client,partenaire,admin', 'throttle:10,1']);
 Route::get('/connexion/verification', [ConnexionController::class, 'formulaireCode'])->name('connexion.code');
 Route::post('/connexion/verification', [ConnexionController::class, 'verifierCode'])->name('connexion.code.verifier')->middleware('throttle:10,1');
 Route::post('/connexion/verification/renvoyer', [ConnexionController::class, 'renvoyerCode'])->name('connexion.code.renvoyer');

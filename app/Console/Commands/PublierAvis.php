@@ -16,7 +16,7 @@ class PublierAvis extends Command
 {
     protected $signature = 'agent:publication-avis';
 
-    protected $description = 'Publie les avis selon RG21';
+    protected $description = 'Publie les avis arrivés à échéance';
 
     public function handle(): int
     {
@@ -46,7 +46,7 @@ class PublierAvis extends Command
                 }
             }, 'id_reservation');
 
-        $this->info("{$publies} avis publié(s) selon RG21.");
+        $this->info("{$publies} avis publié(s).");
         return self::SUCCESS;
     }
 }

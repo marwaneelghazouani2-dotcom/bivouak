@@ -17,6 +17,21 @@ use Illuminate\View\View;
  */
 class EvaluationController extends Controller
 {
+    /** GET /client/evaluations — Évaluations à donner */
+    public function index(): View
+    {
+        return view('client.evaluations', [
+            'titre' => 'Évaluations à donner',
+            'reservations' => Reservation::query()
+                ->where('id_client', auth('client')->id())
+                ->where('statut', Reservation::STATUT_TERMINEE)
+                ->whereDoesntHave('evaluationClient')
+                ->with('annonce')
+                ->orderByDesc('date_fin')
+                ->get(),
+        ]);
+    }
+
     /** GET /client/evaluations/{reservationId} — Évaluer la location */
     public function formulaire(string $reservationId): View
     {
@@ -54,6 +69,7 @@ class EvaluationController extends Controller
         if (str_contains($categorie, 'hiver') || str_contains($categorie, 'ski')) {
             return ['État des fixations', 'Qualité des semelles', 'Équipement de sécurité', 'Nettoyage'];
         }
+
         return ['État général', 'Propreté', 'Conformité à l’annonce', 'Accessoires fournis'];
     }
 

@@ -27,14 +27,18 @@ class DisponibiliteController extends Controller
 
         $annonces = Annonce::where('id_partenaire', $partenaireId)
             ->where('statut', '!=', Annonce::STATUT_SUPPRIMEE)
-            ->with(['periodesIndisponibles' => function ($query) {
-                $query->orderBy('date_debut');
-            }])
+            ->with([
+                'photos' => fn ($query) => $query
+                    ->orderByDesc('est_principale')
+                    ->orderBy('num_photo'),
+                'periodesIndisponibles' => fn ($query) => $query
+                    ->orderBy('date_debut'),
+            ])
             ->orderBy('titre')
             ->get();
 
         return view('partenaire.disponibilites', [
-            'titre' => 'Gestion des disponibilites',
+            'titre' => 'Gestion des disponibilités',
             'annonces' => $annonces,
         ]);
     }

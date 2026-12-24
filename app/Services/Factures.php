@@ -39,12 +39,17 @@ class Factures
         ]);
     }
 
-    /** Contenu du PDF : le fichier enregistré, ou un PDF refait s'il a disparu (ancien emplacement). */
+    /**
+     * Contenu du PDF : le fichier enregistré (volume « public », ou ancien emplacement sur le disque « local »),
+     * ou un PDF refait s'il a disparu.
+     */
     public static function contenu(Facture $facture): string
     {
-        $disque = Storage::disk('public');
-        if ($disque->exists($facture->chemin_pdf)) {
-            return $disque->get($facture->chemin_pdf);
+        foreach (['public', 'local'] as $nomDisque) {
+            $disque = Storage::disk($nomDisque);
+            if ($disque->exists($facture->chemin_pdf)) {
+                return $disque->get($facture->chemin_pdf);
+            }
         }
 
         $pdf = self::pdf($facture->reservation, $facture->numero);

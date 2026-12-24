@@ -25,6 +25,8 @@ Sous Windows, le plus simple : `powershell -ExecutionPolicy Bypass -File .\demar
 
 Au premier démarrage, le conteneur installe les dépendances (`composer install`) et crée la clé
 de l'application. La base est créée à partir de `database/sql/` (fichiers exécutés dans l'ordre).
+Pour une base déjà créée, exécuter le nouveau script SQL numéroté une seule fois après les tables
+qu'il référence (par exemple `database/sql/09_lamiae_signalements_avis.sql` pour les signalements d'annonces et d'avis).
 
 ## Où est le MVC dans Laravel ?
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Reclamation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -15,14 +16,57 @@ use Illuminate\View\View;
 class ReclamationController extends Controller
 {
     /** GET /admin/reclamations — Réclamations */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'statut' => ['nullable', Rule::in([
+                Reclamation::STATUT_NOUVELLE,
+                Reclamation::STATUT_EN_COURS,
+                Reclamation::STATUT_TRAITE,
+            ])],
+            'recherche' => ['nullable', 'string', 'max:100'],
+        ]);
+        $recherche = trim($filters['recherche'] ?? '');
+
+        $requete = Reclamation::query()
+            ->with([
+                'conversation.client',
+                'conversation.annonce.partenaire',
+                'client',
+                'partenaire',
+            ])
+            ->orderByDesc('date_reclamation');
+
+        if (! empty($filters['statut'])) {
+            $requete->where('statut', $filters['statut']);
+        }
+
+        if ($recherche !== '') {
+            $requete->where(function ($query) use ($recherche): void {
+                $terme = '%'.$recherche.'%';
+                $query->where('motif', 'like', $terme)
+                    ->orWhere('description', 'like', $terme)
+                    ->orWhere('id_conversation', 'like', $terme)
+                    ->orWhereHas('client', fn ($clientQuery) => $clientQuery
+                        ->where('surnom', 'like', $terme)
+                        ->orWhere('nom_complet', 'like', $terme)
+                        ->orWhere('email', 'like', $terme))
+                    ->orWhereHas('partenaire', fn ($partenaireQuery) => $partenaireQuery
+                        ->where('surnom', 'like', $terme)
+                        ->orWhere('nom_complet', 'like', $terme)
+                        ->orWhere('email', 'like', $terme));
+            });
+        }
+
         return view('admin.reclamations', [
             'titre' => 'Réclamations',
-            'reclamations' => Reclamation::query()
-                ->with(['conversation.annonce.partenaire', 'client', 'partenaire'])
-                ->orderByDesc('date_reclamation')
-                ->get(),
+            'reclamations' => $requete->paginate(15)->withQueryString(),
+            'compteurs' => Reclamation::query()
+                ->selectRaw('statut, COUNT(*) AS total')
+                ->groupBy('statut')
+                ->pluck('total', 'statut'),
+            'recherche' => $recherche,
+            'statutSelectionne' => $filters['statut'] ?? '',
         ]);
     }
 

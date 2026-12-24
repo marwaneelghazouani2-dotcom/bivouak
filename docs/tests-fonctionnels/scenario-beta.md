@@ -68,6 +68,7 @@ Chaque membre peut l'exécuter : cocher, et noter tout problème dans la PR conc
 | [ ] | Bloquer le client `sara@bivouak.test` | Sara ne peut plus se connecter (« Ce compte est bloqué ») ni écrire de message |
 | [ ] | Réactiver Sara | Elle peut de nouveau se connecter |
 | [ ] | Modération : supprimer une annonce | Elle disparaît de la recherche |
+| [ ] | Ouvrir `/client/factures` avec un client ayant une réservation terminée | La facture PDF peut être téléchargée uniquement par le client concerné |
 
 ## 6. Agents et cycle de vie d'une réservation — Ilyass
 

@@ -19,9 +19,16 @@ sans prévenir l'équipe sur Slack** : les autres codent leurs liens et leurs ap
 | `POST` | `/api/admin/annonces/{id}/supprimer` | `api.admin.annonces.supprimer` | auth:admin |
 | `POST` | `/api/admin/avis/{type}/{id}/masquer` | `api.admin.avis.masquer` | auth:admin |
 | `GET` | `/admin/reclamations` | `admin.reclamations` | auth:admin |
+| `POST` | `/api/admin/reclamations/{id}/statut` | `api.admin.reclamations.statut` | auth:admin |
 | `GET` | `/client/evaluations/{reservationId}` | `client.evaluations` | auth:client |
 | `POST` | `/api/client/evaluations` | `api.client.evaluations` | auth:client |
+| `GET` | `/client/evaluations` | `client.evaluations.index` | auth:client |
 | `POST` | `/api/partenaire/evaluations` | `api.partenaire.evaluations` | auth:partenaire |
+| `GET` | `/partenaire/evaluations` | `partenaire.evaluations.index` | auth:partenaire |
+| `GET` | `/client/factures` | `client.factures` | auth:client |
+| `GET` | `/client/factures/{id}/telecharger` | `client.factures.telecharger` | auth:client, propriétaire de la réservation |
+
+Les factures PDF sont enregistrées sur le disque privé `storage/app/private/factures/`. Le téléchargement passe par la route authentifiée et vérifie que la réservation appartient au client connecté.
 
 ## Format des réponses AJAX (toutes les routes `/api/...`)
 

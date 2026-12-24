@@ -4,7 +4,7 @@
 @section('titre', $titre)
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/espaces.css') }}?v={{ filemtime(public_path('css/espaces.css')) }}">
 @endpush
 
 @push('scripts')
@@ -14,8 +14,13 @@
 @section('contenu')
     <section class="admin-page categorie-page" aria-labelledby="titre-categories">
         <div class="categorie-entete">
-            <h1 id="titre-categories">{{ $titre }}</h1>
-            <button class="btn" type="button" id="bouton-ajouter-categorie">Ajouter une catégorie</button>
+            <div class="categorie-entete__texte">
+                <h1 id="titre-categories">{{ $titre }}</h1>
+            </div>
+            <div class="categorie-entete__actions">
+                <span class="admin-compteur">{{ $categories->count() }} catégorie{{ $categories->count() > 1 ? 's' : '' }}</span>
+                <button class="btn" type="button" id="bouton-ajouter-categorie">Ajouter une catégorie</button>
+            </div>
         </div>
 
         <p id="categorie-erreur" class="categorie-erreur" role="alert" aria-live="polite" hidden></p>
@@ -43,7 +48,7 @@
             <div class="categorie-liste" id="liste-categories" aria-label="Catégories enregistrées">
                 @forelse ($categories as $categorie)
                     <article class="categorie-ligne" data-id="{{ $categorie->id_categorie }}">
-                        <div>
+                        <div class="categorie-ligne__contenu">
                             <h2 class="categorie-libelle">{{ $categorie->libelle }}</h2>
                             @if ($categorie->description)
                                 <p class="categorie-description">{{ $categorie->description }}</p>
@@ -55,7 +60,7 @@
                         </div>
                     </article>
                 @empty
-                    <p class="categorie-vide">Aucune catégorie enregistrée.</p>
+                    <p class="categorie-vide">Aucune catégorie enregistrée. Ajoutez-en une pour organiser les annonces.</p>
                 @endforelse
             </div>
         </div>

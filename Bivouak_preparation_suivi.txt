@@ -1,0 +1,264 @@
+=====================================================================
+  BIVOUAK - PRÉPARATION DU SUIVI (VERSION ALPHA, 4 DÉCEMBRE 2026)
+  Projet Programmation Web Avancée - ENSA Tétouan
+=====================================================================
+
+Dépôt GitHub : https://github.com/marwaneelghazouani2-dotcom/bivouak
+Dossier local : C:\xampp\htdocs\bivouak
+Toutes les commandes se tapent dans PowerShell ou le terminal de VS Code,
+une ligne à la fois.
+
+
+---------------------------------------------------------------------
+1. LES ADRESSES (ports de ton PC)
+---------------------------------------------------------------------
+
+Site ....................... http://localhost:8082
+Emails de test (Mailpit) ... http://localhost:8025
+phpMyAdmin ................. http://localhost:8083   (bivouak / bivouak)
+
+Si tes ports sont différents, ils sont écrits dans le fichier .env
+(APP_PORT, PMA_PORT, MAILPIT_PORT).
+
+
+---------------------------------------------------------------------
+2. LES COMPTES DE DÉMONSTRATION
+---------------------------------------------------------------------
+
+Mot de passe de tous les comptes : motdepasse
+
+Rôle         Email                    Surnom       Connexion rapide (local)
+----------   ----------------------   ----------   --------------------------------
+Client       mehdi@bivouak.test       Mehdi_L      /dev/connexion/client/1
+Client       sara@bivouak.test        Sara_B       /dev/connexion/client/2
+Partenaire   youssef@bivouak.test     Youssef_A    /dev/connexion/partenaire/1
+Admin        admin@bivouak.test       -            /dev/connexion/admin/1
+
+Vraie connexion : http://localhost:8082/connexion
+  -> email + mot de passe
+  -> le code à 6 chiffres arrive dans Mailpit (http://localhost:8025)
+  -> le code est valable 10 minutes, 5 essais au plus
+
+Connexion rapide (sans code, uniquement en local) :
+  http://localhost:8082/dev/connexion/client/1
+  http://localhost:8082/dev/connexion/partenaire/1
+  http://localhost:8082/dev/connexion/admin/1
+
+Un compte par fenêtre :
+  - fenêtre normale ........ client
+  - navigation privée ...... partenaire   (Ctrl+Shift+N)
+  - autre navigateur ....... admin        (Edge, Firefox...)
+
+
+---------------------------------------------------------------------
+3. LES DONNÉES DÉJÀ DANS LA BASE
+---------------------------------------------------------------------
+
+Annonces (partenaire Youssef) :
+  1. Tente 4 places Quechua - Marrakech - 80 / jour
+     disponible du 01/12/2026 au 31/01/2027 - livraison OUI (30)
+  2. Sac à dos 65 L - Imlil - 40 / jour
+     disponible du 01/12/2026 au 28/02/2027 - livraison NON
+
+Catégories : Camping, Randonnée, Sports nautiques, Vélo et cyclisme,
+             Escalade, Sports de plage, Jeux de plein air, ...
+
+Conversation : Mehdi <-> Youssef sur la tente (2 messages)
+
+
+---------------------------------------------------------------------
+4. DONNÉES À SAISIR PENDANT LA DÉMO
+---------------------------------------------------------------------
+
+Nouveau client :
+  Surnom Amine_T | Nom Amine Test | Email amine@test.ma
+  Tél. 0612345678 | Mot de passe Test1234 (2 fois)
+
+Nouveau partenaire (http://localhost:8082/inscription/partenaire) :
+  Surnom Karim_P | Nom Karim Partenaire | Email karim@test.ma
+  Mot de passe Test1234 (2 fois)
+
+Nouvelle annonce :
+  Titre Réchaud à gaz Campingaz | Catégorie Camping | Prix 25
+  Ville Chefchaouen | Latitude 35.1688 | Longitude -5.2636
+  Du 01/12/2026 au 31/01/2027 | Livraison cochée, zone Chefchaouen, tarif 15
+  Photo : un JPG de moins de 2 Mo
+  Description : Réchaud compact avec cartouche
+
+Réservation : la Tente, du 12/12/2026 au 14/12/2026
+  -> 240 (3 jours x 80), 270 avec livraison
+
+Nouvelle catégorie : Pêche  (Escalade existe déjà -> refusée)
+
+Messages de test (messagerie) :
+  "Je viens samedi à 10h."                  -> accepté
+  "mon numéro 06 12 34 56 78"               -> refusé (RG15)
+  "contact : mehdi@gmail.com"               -> refusé (RG15)
+  "Du 2026-12-12 au 2026-12-14 pour 240 DH" -> accepté
+  "<b>test</b>"                             -> affiché tel quel (XSS)
+
+
+---------------------------------------------------------------------
+5. PARTIE 1 - SUR GITHUB (10 min)
+---------------------------------------------------------------------
+
+a) Fusionner les corrections dans develop
+   Pull requests -> New pull request
+   base : develop  <-  compare : correction/avant-alpha
+   Create pull request -> un membre approuve -> Merge pull request
+   -> Confirm merge -> Delete branch
+
+b) Publier l'alpha sur main
+   New pull request
+   base : main  <-  compare : develop
+   Titre : Version alpha (4 décembre)
+   Create pull request -> un membre approuve -> Merge pull request
+   -> Confirm merge   (NE PAS supprimer develop)
+
+
+---------------------------------------------------------------------
+6. PARTIE 2 - SUR TON PC (5 min)
+---------------------------------------------------------------------
+
+a) Récupérer l'alpha et poser l'étiquette
+
+   git switch main
+   git pull origin main
+   git tag -a v0.1-alpha -m "Version alpha - 4 décembre 2026"
+   git push origin v0.1-alpha
+
+b) Reconstruire et repartir d'une base propre
+
+   docker compose up -d --build
+   docker compose down -v
+   docker compose up -d
+
+   (attendre 30 secondes)
+
+   docker compose exec app php artisan view:clear
+   docker compose exec app chown -R www-data:www-data storage bootstrap/cache
+
+c) Vérifier
+
+   docker compose exec -u www-data app php artisan test
+   -> 43 passed
+
+   docker compose exec -u www-data app php artisan route:list --except-vendor
+   docker compose exec -u www-data app php artisan schedule:list
+
+
+---------------------------------------------------------------------
+7. TESTER L'AGENT DEVANT LE PROF
+---------------------------------------------------------------------
+
+a) Créer 3 réservations confirmées (une seule ligne) :
+
+docker compose exec db mariadb -ubivouak -pbivouak bivouak -e "INSERT INTO RESERVATION (id_client, id_annonce, date_debut, date_fin, avec_livraison, prix_jour_applique, statut) VALUES (1, 1, '2026-12-01', '2026-12-02', 0, 80, 'Confirmee'), (1, 1, CURDATE(), CURDATE(), 0, 80, 'Confirmee'), (1, 1, CURDATE() + INTERVAL 1 DAY, CURDATE() + INTERVAL 2 DAY, 0, 80, 'Confirmee');"
+
+   Si "Chevauchement" : remplacer "1, 1," par "1, 2," (sac à dos).
+
+b) Voir les statuts avant :
+
+docker compose exec db mariadb -ubivouak -pbivouak bivouak -e "SELECT id_reservation, date_debut, date_fin, statut FROM RESERVATION;"
+
+c) Lancer l'agent :
+
+   docker compose exec -u www-data app php artisan agent:statuts
+   -> 2 passée(s) en cours, 1 terminée(s)
+
+   docker compose exec -u www-data app php artisan agent:rappels
+   -> 1 rappel(s) de début
+
+d) Vérifier : relancer le SELECT du point b), puis ouvrir Mailpit
+   -> email "Bivouak : votre location commence demain"
+
+
+---------------------------------------------------------------------
+8. DÉROULÉ DE LA DÉMONSTRATION (une partie par membre)
+---------------------------------------------------------------------
+
+1. Lina - Recherche
+   http://localhost:8082/recherche
+   ville "Marrakech" -> 1 annonce, sans recharger ; "Paris" -> aucune
+
+2. Ilyass - Inscription et connexion 2FA
+   /inscription -> créer Amine_T
+   /connexion -> code dans Mailpit -> connecté ; faux code -> refusé
+   bouton "Afficher" le mot de passe
+
+3. Ilyass - Réservation
+   client -> Mes réservations -> Tente 12/12 au 14/12 -> 240 -> livraison 270
+   sac à dos -> case livraison grisée
+   mêmes dates 2 fois -> refusé (RG9) ; annuler
+
+4. Taha - Dépôt d'annonce
+   partenaire -> /partenaire/annonces/creer
+   formulaire vide -> erreurs ; puis l'annonce Réchaud -> visible dans la recherche
+
+5. Marouane - Messagerie
+   client (fenêtre normale) et partenaire (navigation privée) côte à côte
+   message -> apparaît chez l'autre en 5 s, sans recharger
+   "06 12 34 56 78" -> refusé (RG15)
+   F12 -> Network -> Fetch/XHR : requêtes AJAX toutes les 5 s + le POST
+
+6. Lamiae - Catégories
+   admin -> /admin/categories -> ajouter "Pêche" ; "Escalade" -> refusé
+   renommer, supprimer
+
+7. Agent (point 7) puis tests automatiques (43 passed)
+
+À éviter : l'accueil, /admin, /partenaire (encore "Page à réaliser").
+Si le prof les voit : prévues pour la bêta du 11 décembre.
+
+
+---------------------------------------------------------------------
+9. SI ÇA BLOQUE
+---------------------------------------------------------------------
+
+"port is already allocated"
+   -> powershell -ExecutionPolicy Bypass -File .\demarrer.ps1
+
+"touch(): Operation not permitted"
+   -> docker compose exec app php artisan view:clear
+   -> docker compose exec app chown -R www-data:www-data storage bootstrap/cache
+
+Une page affiche l'ancienne version
+   -> Ctrl+F5 dans le navigateur
+
+/admin/... renvoie vers l'accueil
+   -> tu n'es pas connecté en admin : /dev/connexion/admin/1
+
+Un compte ne se connecte pas
+   -> vérifier dans phpMyAdmin (table CLIENT ou PARTENAIRE) qu'il existe
+
+Erreur dans une page
+   -> docker compose logs app
+
+Tout repartir de zéro (efface la base locale)
+   -> docker compose down -v
+   -> docker compose up -d
+
+
+---------------------------------------------------------------------
+10. COMMANDES UTILES
+---------------------------------------------------------------------
+
+docker compose ps ................................ voir les conteneurs
+docker compose stop / start ...................... arrêter / relancer
+docker compose logs -f app ....................... journal (Ctrl+C pour quitter)
+docker compose exec -u www-data app php artisan test ............. tests
+docker compose exec -u www-data app php artisan test --filter=Lina  tests d'un membre
+docker compose exec -u www-data app php artisan route:list ....... routes
+docker compose exec -u www-data app php artisan schedule:list .... planning de l'agent
+docker compose exec -u www-data app php artisan tinker ........... essayer une requête
+
+
+---------------------------------------------------------------------
+11. DOCUMENTS À AVOIR SOUS LA MAIN
+---------------------------------------------------------------------
+
+docs/repartition.pdf ............. qui a fait quoi
+Bivouak_partie_Marouane.pdf ...... ta partie + réponses aux questions
+Bivouak_partie_Ilyass.pdf ........ la partie d'Ilyass
+Bivouak_guide_demarrage.pdf ...... lancer le projet pas à pas
+Bivouak_ce_qui_a_ete_cree.pdf .... explication du projet Laravel
