@@ -1,7 +1,7 @@
 /* Tableau de bord partenaire — même univers topographique que l'espace client. */
 body.page-tdb-partenaire {
   overflow-x: clip;
-  background: #A9B19C;
+  background: #A9B19C url('../img/tableau-bord/topo-clair.svg') 0 0 / 600px auto repeat fixed;
 }
 body.page-tdb-partenaire .main-content { padding-block: 0 56px; }
 body.page-tdb-partenaire .site-header { border-bottom: 0; }
@@ -30,7 +30,7 @@ body.page-tdb-partenaire .lien-retour { color: #1B2A1A; margin-top: 16px; }
   position: absolute;
   left: 0; right: 0; bottom: -1px;
   height: 56px;
-  background: #A9B19C;
+  background: #A9B19C url('../img/tableau-bord/topo-clair.svg') 0 0 / 600px auto repeat fixed;
   clip-path: polygon(0 70%, 7% 52%, 15% 64%, 24% 38%, 33% 58%, 43% 44%, 52% 66%, 61% 40%, 70% 60%, 79% 30%, 88% 54%, 95% 42%, 100% 50%, 100% 100%, 0 100%);
 }
 .tdbp-carte::before {
@@ -50,7 +50,7 @@ body.page-tdb-partenaire .lien-retour { color: #1B2A1A; margin-top: 16px; }
 .tdbp-carte h1 { margin: 0; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.05; letter-spacing: -.02em; }
 .tdbp-sous-titre { margin: 8px 0 28px; max-width: 46ch; color: rgb(239 235 224 / 80%); }
 .tdbp-prochaine {
-  max-width: 620px;
+  max-width: 480px;
   padding: 20px 22px;
   border: 1px solid rgb(232 226 196 / 25%);
   border-radius: 14px;
@@ -66,8 +66,10 @@ body.page-tdb-partenaire .lien-retour { color: #1B2A1A; margin-top: 16px; }
 .tdbp-prochaine h2 { margin: 8px 0 4px; font-size: 1.35rem; color: var(--blanc); }
 .tdbp-prochaine p { margin: 0; color: rgb(239 235 224 / 85%); }
 .tdbp-prochaine__bas { display: flex; margin-top: 12px; }
-.tdbp-lien-clair { color: var(--courbe); font-weight: 600; }
-.tdbp-lien-clair:hover { color: var(--ambre); }
+/* Titre clair : sinon « .main-content h1 » (theme.css) le met en vert foncé sur fond foncé */
+.tdbp-carte h1 { color: var(--blanc); }
+/* L'espace réservé doit rester >= hauteur + décalage de la crête (170 + 30), sinon elle recouvre la boîte */
+.tdbp-prochaine { z-index: 1; }
 .tdbp-crete { position: absolute; left: 0; right: 0; bottom: 30px; width: 100%; height: 170px; pointer-events: none; }
 
 .tdbp-releves h2, .tdbp-panneau h2 {
@@ -121,20 +123,12 @@ body.page-tdb-partenaire .lien-retour { color: #1B2A1A; margin-top: 16px; }
 .tdbp-gains div { padding: 14px; border-radius: 12px; background: rgb(255 255 255 / 55%); }
 .tdbp-gains strong { display: block; color: var(--vert); font: 800 1.35rem/1.2 ui-monospace, monospace; }
 .tdbp-gains span { font-size: .85rem; color: #5b6660; }
-.tdbp-raccourcis { display: grid; gap: 8px; }
-.tdbp-raccourci {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 14px;
-  border: 1px solid rgb(27 42 26 / 14%);
-  border-radius: 12px;
-  color: var(--texte);
-  font-weight: 600;
-  text-decoration: none;
-}
-.tdbp-raccourci::after { content: '→'; color: var(--orange); }
-.tdbp-raccourci:hover { border-color: var(--vert); background: var(--vert-clair); }
+.tdbp-defilement { max-height: 440px; overflow-y: auto; }   /* longue liste : elle défile dans le panneau */
+.tdbp-sous-section { margin: 0 0 8px; font-size: 1rem; color: var(--foret); }
+.tdbp-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tdbp-liste li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px;
+  padding: 12px 14px; border-radius: 12px; background: rgb(255 255 255 / 55%); }
+.tdbp-liste strong { color: var(--vert); }
 
 @media (max-width: 800px) {
   .tdbp-carte { padding-top: 36px; padding-bottom: 160px; }
@@ -144,4 +138,8 @@ body.page-tdb-partenaire .lien-retour { color: #1B2A1A; margin-top: 16px; }
   .tdbp-balises { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tdbp-reservation { grid-template-columns: auto minmax(0, 1fr); }
   .tdbp-reservation .statut { grid-column: 2; justify-self: start; }
+}
+/* Sur téléphone, « fixed » n'est pas toujours pris en charge : fond uni, sans coupure */
+@media (max-width: 800px), (hover: none) {
+  body.page-tdb-partenaire, .tdbp-carte::after { background-image: none; }
 }

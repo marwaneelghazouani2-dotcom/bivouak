@@ -8,6 +8,7 @@
 use App\Http\Controllers\Client\MessagerieController as ClientMessagerieController;
 use App\Http\Controllers\Client\NotificationController;
 use App\Http\Controllers\Client\TableauBordController as ClientTableauBordController;
+use App\Http\Controllers\ClocheController;
 use App\Http\Controllers\Partenaire\MessagerieController as PartenaireMessagerieController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,7 @@ Route::get('/api/partenaire/conversations/{id}/messages', [PartenaireMessagerieC
 Route::post('/api/partenaire/conversations/{id}/messages', [PartenaireMessagerieController::class, 'envoyer'])->name('api.partenaire.messages.envoyer')->middleware(['auth:partenaire', 'throttle:10,1']);
 Route::get('/client/notifications', [NotificationController::class, 'index'])->name('client.notifications')->middleware('auth:client');
 Route::post('/api/client/notifications', [NotificationController::class, 'mettreAJour'])->name('api.client.notifications')->middleware('auth:client');
+Route::get('/api/cloche', [ClocheController::class, 'actualiser'])->name('api.cloche')->middleware('auth:client,partenaire');
 Route::get('/client', [ClientTableauBordController::class, 'index'])->name('client.tableau-bord')->middleware('auth:client');
 
 // Exemple AJAX à garder comme modèle (voir public/js/app.js), puis à supprimer

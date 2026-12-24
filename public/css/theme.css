@@ -63,6 +63,126 @@ body { background: var(--creme); overflow-x: clip; }
 }
 .nav .btn-secondaire:hover { background: rgb(255 255 255 / 9%); color: #fff; }
 
+/* Navigation latérale repliable */
+.header-brand,
+.header-actions { display: flex; align-items: center; }
+.header-brand { gap: 14px; }
+.header-actions { gap: 8px; margin-left: auto; }
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(232 226 196 / 30%);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--courbe);
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.menu-toggle:hover,
+.menu-toggle:focus-visible,
+.menu-toggle[aria-expanded="true"] { background: rgb(255 255 255 / 10%); }
+.menu-toggle__icon { display: grid; gap: 5px; width: 20px; }
+.menu-toggle__icon span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .18s ease, opacity .18s ease;
+}
+.menu-toggle[aria-expanded="true"] .menu-toggle__icon span:first-child { transform: translateY(7px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-toggle__icon span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] .menu-toggle__icon span:last-child { transform: translateY(-7px) rotate(-45deg); }
+.site-header .header-actions .bascule-theme { flex: 0 0 38px; }
+.site-header .nav {
+  position: fixed;
+  top: 68px;
+  bottom: 0;
+  left: 0;
+  z-index: 52;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: min(320px, calc(100vw - 48px));
+  min-width: 0;
+  padding: 16px 12px;
+  overflow-y: auto;
+  border-right: 1px solid rgb(232 226 196 / 14%);
+  background: var(--foret);
+  box-shadow: 12px 0 32px rgb(0 0 0 / 20%);
+}
+.site-header .nav[hidden],
+.nav-backdrop[hidden] { display: none !important; }
+.site-header .nav > a,
+.site-header .nav > form { flex: 0 0 auto; width: 100%; white-space: normal; }
+.site-header .nav > a:not(.btn) {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 14px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: var(--courbe);
+}
+.site-header .nav > a:not(.btn):hover,
+.site-header .nav > a:not(.btn):focus-visible { color: #fff; background: rgb(255 255 255 / 9%); }
+.nav-icone {
+  display: inline-grid;
+  flex: 0 0 28px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--courbe);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.nav-icone svg { width: 18px; height: 18px; }
+.site-header .nav .btn { display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 46px; margin: 0; }
+.site-header .nav .btn-secondaire { border-color: rgb(232 226 196 / 30%); }
+.site-header .nav > form button { width: 100%; }
+.nav-separator { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid rgb(232 226 196 / 18%); }
+.nav-backdrop {
+  position: fixed;
+  inset: 68px 0 0;
+  z-index: 49;
+  background: rgb(8 15 10 / 58%);
+}
+body.navigation-ouverte { overflow: hidden; }
+
+/* Visiteur non connecté, sur ordinateur : les liens sont dans la barre, sans menu latéral */
+@media (min-width: 801px) {
+  .site-header--visiteur .menu-toggle,
+  .site-header--visiteur .nav-separator,
+  .site-header--visiteur + .nav-backdrop { display: none; }
+  .site-header--visiteur .header-inner .nav,
+  .site-header--visiteur .header-inner .nav[hidden] {
+    position: static;
+    display: flex !important;        /* le menu latéral est masqué par l'attribut hidden */
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    margin-left: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .site-header--visiteur .header-inner .nav > a { width: auto; min-height: 42px; gap: 8px; white-space: nowrap; }
+  .site-header--visiteur .header-inner .nav > a .nav-icone { flex-basis: 20px; width: 20px; height: 20px; background: none; color: inherit; }
+  .site-header--visiteur .header-inner .nav > .btn { margin-left: 6px; padding: 8px 16px; }
+  .site-header--visiteur .header-actions { margin-left: 0; }
+  body.navigation-ouverte:has(.site-header--visiteur) { overflow: visible; overflow-x: clip; }
+}
+
 /* ---------- Titres et textes ---------- */
 .main-content h1 {
   margin: 0 0 18px;
@@ -331,3 +451,64 @@ body:has(.page-404) .site-footer { margin-top: 0; }
 /* Pages qui ont déjà leur propre retour : fiche d'une annonce, page 404 */
 .main-content:has(.fiche-retour) > .lien-retour,
 .main-content:has(> .page-404) > .lien-retour { display: none; }
+
+/* ---------- Cloche des notifications (client ou partenaire connecté), à côté du bouton clair / sombre ---------- */
+.cloche-live { display: inline-flex; }
+.cloche-boite { display: inline-flex; flex: 0 0 auto; }
+.site-header .cloche-notifs {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgb(232 226 196 / 40%);
+  border-radius: 999px;
+  color: var(--courbe);
+}
+.site-header .cloche-notifs:hover,
+.site-header .cloche-notifs:focus-visible { background: rgb(255 255 255 / 9%); color: #fff; }
+.cloche-notifs svg { width: 19px; height: 19px; }
+.cloche-notifs__nombre {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font: 700 .7rem/19px system-ui, sans-serif;
+  text-align: center;
+}
+
+/* Cloche du partenaire : liste qui s'ouvre sous le bouton */
+.cloche-menu { position: relative; }
+.cloche-menu > summary { list-style: none; cursor: pointer; }
+.cloche-menu > summary::-webkit-details-marker { display: none; }
+.cloche-liste {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 4px;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(70vh, 460px);
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid rgb(232 226 196 / 22%);
+  border-radius: 14px;
+  background: var(--foret);
+  color: var(--courbe);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 35%);
+}
+.cloche-liste p { margin: 0; padding: 4px 10px; }
+.cloche-liste__titre { font: 600 .72rem/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ambre); }
+.cloche-liste a { display: grid; gap: 2px; padding: 10px; border-radius: 10px; color: var(--courbe); text-decoration: none; }
+.cloche-liste a:hover, .cloche-liste a:focus-visible { background: rgb(255 255 255 / 9%); color: #fff; }
+.cloche-liste a span { font-size: .88rem; opacity: .85; }
+.cloche-liste .cloche-liste__tout { font-weight: 700; text-decoration: underline; }
+@media (max-width: 700px) {
+  .cloche-liste { right: -46px; }              /* aligné sur le bord de la page, sous le bouton clair / sombre */
+}

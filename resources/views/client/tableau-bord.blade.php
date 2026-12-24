@@ -72,20 +72,15 @@
                 <span class="balise__valeur">{{ $compteurs['messages'] }}</span>
                 <span class="balise__libelle">Messages non lus</span>
             </a>
-            <a class="balise {{ $compteurs['notifications'] > 0 ? 'balise--alerte' : '' }}" href="{{ route('client.notifications') }}">
-                <span class="balise__repere">PT 04</span>
-                <span class="balise__valeur">{{ $compteurs['notifications'] }}</span>
-                <span class="balise__libelle">Notifications</span>
-            </a>
             <a class="balise" href="{{ route('client.favoris') }}">
-                <span class="balise__repere">PT 05</span>
+                <span class="balise__repere">PT 04</span>
                 <span class="balise__valeur">{{ $compteurs['favoris'] }}</span>
                 <span class="balise__libelle">Favoris</span>
             </a>
         </div>
     </section>
 
-    {{-- Prochaines sorties et raccourcis --}}
+    {{-- Prochaines sorties --}}
     <div class="tdb-grille">
         <section class="tdb-panneau" aria-labelledby="tdb-sorties-titre">
             <h2 id="tdb-sorties-titre">Mes prochaines sorties</h2>
@@ -108,17 +103,6 @@
                     @endforeach
                 </ul>
             @endif
-        </section>
-
-        <section class="tdb-panneau" aria-labelledby="tdb-raccourcis-titre">
-            <h2 id="tdb-raccourcis-titre">Raccourcis</h2>
-            <nav class="tdb-raccourcis">
-                <a class="tdb-raccourci" href="{{ route('recherche') }}">Explorer les annonces</a>
-                <a class="tdb-raccourci" href="{{ route('client.reservations') }}">Mes réservations</a>
-                <a class="tdb-raccourci" href="{{ route('client.messages') }}">Messages</a>
-                <a class="tdb-raccourci" href="{{ route('client.notifications') }}">Notifications</a>
-                <a class="tdb-raccourci" href="{{ route('client.favoris') }}">Favoris</a>
-            </nav>
         </section>
     </div>
 </div>
