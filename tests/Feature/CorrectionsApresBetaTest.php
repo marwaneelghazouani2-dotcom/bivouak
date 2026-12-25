@@ -60,6 +60,10 @@ class CorrectionsApresBetaTest extends TestCase
             'Réservation n°'.$reservation->id_reservation,
             $response->json('html')
         );
+        $this->assertStringContainsString(
+            'href="'.route('partenaire.fiche-client', ['id' => 1]).'"',
+            $response->json('html')
+        );
     }
 
     public function test_le_partenaire_peut_acceder_aux_demandes_depuis_son_espace(): void

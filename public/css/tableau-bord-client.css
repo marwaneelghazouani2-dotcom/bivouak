@@ -4,11 +4,16 @@
 /* ---------- La page entière : aucun fond blanc, la carte va d'un bord à l'autre ---------- */
 body.page-tdb {
   overflow-x: clip;                /* la carte pleine largeur ne doit pas créer de défilement horizontal */
-  background: #A9B19C url('../img/tableau-bord/topo-clair.svg') 0 0 / 600px auto repeat fixed;
+  background: #A9B19C;
+  --foret: #1B2A1A;
 }
 body.page-tdb .main-content { padding-block: 0 56px; }
 body.page-tdb .site-header { border-bottom: 0; }
 body.page-tdb .site-footer { margin-top: 0; }
+body.page-tdb .lien-retour {
+  color: var(--foret);
+  margin-top: 16px;
+}
 .tdb {
   --foret: #1B2A1A;          /* fond de carte sombre */
   --courbe: #E8E2C4;         /* lignes de niveau */
@@ -36,7 +41,7 @@ body.page-tdb .site-footer { margin-top: 0; }
   right: 0;
   bottom: -1px;
   height: 56px;
-  background: #A9B19C url('../img/tableau-bord/topo-clair.svg') 0 0 / 600px auto repeat fixed;
+  background: #A9B19C;
   clip-path: polygon(0 70%, 7% 52%, 15% 64%, 24% 38%, 33% 58%, 43% 44%, 52% 66%, 61% 40%, 70% 60%, 79% 30%,
     88% 54%, 95% 42%, 100% 50%, 100% 100%, 0 100%);
 }
@@ -92,7 +97,13 @@ body.page-tdb .site-footer { margin-top: 0; }
 .tdb-lien-clair { color: var(--courbe); font-weight: 600; }
 .tdb-lien-clair:hover { color: var(--ambre); }
 
-/* Crête de montagne en bas de la carte */
+/* Titre clair : sans cette règle, « .main-content h1 » (theme.css) le met en vert foncé sur fond foncé */
+.tdb-carte h1 { color: var(--blanc); }
+
+/* Crête de montagne en bas de la carte.
+   L'espace réservé doit rester >= hauteur + décalage de la crête (170 + 30), sinon elle recouvre la boîte */
+.tdb-carte { padding-bottom: 200px; }
+.tdb-prochaine { z-index: 1; }     /* la boîte reste toujours devant la crête */
 .tdb-crete { position: absolute; left: 0; right: 0; bottom: 30px; width: 100%; height: 170px; display: block; pointer-events: none; }
 
 /* ---------- Statuts ---------- */
@@ -138,7 +149,7 @@ body.page-tdb .site-footer { margin-top: 0; }
 }
 
 /* ---------- Panneaux du bas ---------- */
-.tdb-grille { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; }
+.tdb-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .tdb-panneau { padding: 22px 24px; border-radius: 18px; background: rgb(244 239 230 / 94%);
   box-shadow: 0 2px 0 rgb(27 42 26 / 12%); }
 .tdb-sorties { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -158,29 +169,12 @@ body.page-tdb .site-footer { margin-top: 0; }
 .tdb-sortie div span { font-size: .88rem; color: #5b6660; }
 .tdb-vide { margin: 0; color: #5b6660; }
 
-.tdb-raccourcis { display: grid; gap: 8px; }
-.tdb-raccourci {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 14px;
-  border: 1px solid rgb(27 42 26 / 14%);
-  border-radius: 12px;
-  color: var(--texte);
-  font-weight: 600;
-  text-decoration: none;
-}
-.tdb-raccourci::after { content: '→'; color: var(--orange); transition: transform .15s ease; }
-.tdb-raccourci:hover { border-color: var(--vert); background: var(--vert-clair); }
-.tdb-raccourci:hover::after { transform: translateX(4px); }
-
 @media (max-width: 800px) {
   .tdb-carte { padding-top: 36px; padding-bottom: 160px; }
   .tdb-crete { height: 120px; bottom: 24px; }
   .tdb-carte::after { height: 40px; }
   .tdb-prochaine { grid-template-columns: 1fr; }
   .tdb-decompte { grid-column: 1; grid-row: auto; text-align: left; }
-  .tdb-grille { grid-template-columns: 1fr; }
   .tdb-balises { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .balise { padding: 14px; }
   .balise__valeur { font-size: 1.8rem; }
@@ -193,5 +187,5 @@ body.page-tdb .site-footer { margin-top: 0; }
   body.page-tdb, .tdb-carte::after { background-image: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .balise, .tdb-raccourci::after { transition: none; }
+  .balise { transition: none; }
 }

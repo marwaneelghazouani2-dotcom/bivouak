@@ -55,6 +55,9 @@
 .accueil-hero__partenaire { margin: 18px 0 0; color: rgb(239 235 224 / 80%); }
 .main-content .accueil-hero__partenaire a { color: var(--courbe); font-weight: 700; }
 .main-content .accueil-hero__partenaire a:hover { color: #fff; }
+/* L'espace réservé doit rester >= hauteur + décalage de la crête (170 + 26), sinon elle recouvre le texte */
+.accueil-hero { padding-bottom: 200px; }
+.accueil-hero__partenaire { z-index: 1; }     /* le texte reste toujours devant la crête */
 .accueil-hero__crete { position: absolute; left: 0; right: 0; bottom: 26px; width: 100%; height: 170px; display: block; pointer-events: none; }
 
 .accueil-etapes {

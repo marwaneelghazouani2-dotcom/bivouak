@@ -160,6 +160,32 @@ body { background: var(--creme); overflow-x: clip; }
 }
 body.navigation-ouverte { overflow: hidden; }
 
+/* Visiteur non connecté, sur ordinateur : les liens sont dans la barre, sans menu latéral */
+@media (min-width: 801px) {
+  .site-header--visiteur .menu-toggle,
+  .site-header--visiteur .nav-separator,
+  .site-header--visiteur + .nav-backdrop { display: none; }
+  .site-header--visiteur .header-inner .nav,
+  .site-header--visiteur .header-inner .nav[hidden] {
+    position: static;
+    display: flex !important;        /* le menu latéral est masqué par l'attribut hidden */
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    margin-left: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .site-header--visiteur .header-inner .nav > a { width: auto; min-height: 42px; gap: 8px; white-space: nowrap; }
+  .site-header--visiteur .header-inner .nav > a .nav-icone { flex-basis: 20px; width: 20px; height: 20px; background: none; color: inherit; }
+  .site-header--visiteur .header-inner .nav > .btn { margin-left: 6px; padding: 8px 16px; }
+  .site-header--visiteur .header-actions { margin-left: 0; }
+  body.navigation-ouverte:has(.site-header--visiteur) { overflow: visible; overflow-x: clip; }
+}
+
 /* ---------- Titres et textes ---------- */
 .main-content h1 {
   margin: 0 0 18px;
@@ -542,3 +568,64 @@ body:has(.page-404) .site-footer { margin-top: 0; }
 /* Pages qui ont déjà leur propre retour : fiche d'une annonce, page 404 */
 .main-content:has(.fiche-retour) > .lien-retour,
 .main-content:has(> .page-404) > .lien-retour { display: none; }
+
+/* ---------- Cloche des notifications (client ou partenaire connecté), à côté du bouton clair / sombre ---------- */
+.cloche-live { display: inline-flex; }
+.cloche-boite { display: inline-flex; flex: 0 0 auto; }
+.site-header .cloche-notifs {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgb(232 226 196 / 40%);
+  border-radius: 999px;
+  color: var(--courbe);
+}
+.site-header .cloche-notifs:hover,
+.site-header .cloche-notifs:focus-visible { background: rgb(255 255 255 / 9%); color: #fff; }
+.cloche-notifs svg { width: 19px; height: 19px; }
+.cloche-notifs__nombre {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font: 700 .7rem/19px system-ui, sans-serif;
+  text-align: center;
+}
+
+/* Cloche du partenaire : liste qui s'ouvre sous le bouton */
+.cloche-menu { position: relative; }
+.cloche-menu > summary { list-style: none; cursor: pointer; }
+.cloche-menu > summary::-webkit-details-marker { display: none; }
+.cloche-liste {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 4px;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(70vh, 460px);
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid rgb(232 226 196 / 22%);
+  border-radius: 14px;
+  background: var(--foret);
+  color: var(--courbe);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 35%);
+}
+.cloche-liste p { margin: 0; padding: 4px 10px; }
+.cloche-liste__titre { font: 600 .72rem/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ambre); }
+.cloche-liste a { display: grid; gap: 2px; padding: 10px; border-radius: 10px; color: var(--courbe); text-decoration: none; }
+.cloche-liste a:hover, .cloche-liste a:focus-visible { background: rgb(255 255 255 / 9%); color: #fff; }
+.cloche-liste a span { font-size: .88rem; opacity: .85; }
+.cloche-liste .cloche-liste__tout { font-weight: 700; text-decoration: underline; }
+@media (max-width: 700px) {
+  .cloche-liste { right: -46px; }              /* aligné sur le bord de la page, sous le bouton clair / sombre */
+}

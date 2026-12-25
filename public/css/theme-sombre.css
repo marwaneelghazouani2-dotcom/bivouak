@@ -171,4 +171,11 @@ html[data-theme="sombre"] body.page-tdb,
 html[data-theme="sombre"] .tdb-carte::after { background: var(--nuit); }
 html[data-theme="sombre"] :is(.balise, .tdb-panneau) { background: var(--surface); color: var(--texte); box-shadow: 0 2px 0 rgb(0 0 0 / 30%); }
 html[data-theme="sombre"] .tdb-sortie { background: var(--surface-2); }
-html[data-theme="sombre"] .tdb-raccourci { border-color: var(--bordure); }
+
+/* Espace partenaire : mêmes couleurs que le tableau de bord du client */
+html[data-theme="sombre"] body.page-tdb-partenaire,
+html[data-theme="sombre"] .tdbp-carte::after { background: var(--nuit); }
+html[data-theme="sombre"] :is(.tdbp-balise, .tdbp-panneau) { background: var(--surface); color: var(--texte); box-shadow: 0 2px 0 rgb(0 0 0 / 30%); }
+html[data-theme="sombre"] :is(.tdbp-reservation, .tdbp-gains div, .tdbp-liste li) { background: var(--surface-2); }
+html[data-theme="sombre"] :is(.tdbp-releves h2, .tdbp-panneau h2, .tdbp-panneau h3) { color: var(--texte-clair); }
+html[data-theme="sombre"] :is(.tdbp-repere, .tdbp-reservation div span, .tdbp-gains span, .tdbp-vide) { color: var(--attenue); }

@@ -6,13 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Client;
 use App\Models\Favori;
 use App\Models\Message;
-use App\Models\Notification;
 use App\Models\Reservation;
 use Carbon\Carbon;
 use Illuminate\View\View;
 
 /**
- * Tableau de bord du client : prochaine sortie, compteurs et raccourcis.
+ * Tableau de bord du client : prochaine sortie et compteurs.
  * Lit les données des autres parties (réservations, favoris) sans modifier leurs fichiers.
  * Propriétaire : Marouane
  */
@@ -52,7 +51,6 @@ class TableauBordController extends Controller
                 ->where('lu', false)
                 ->whereHas('conversation', fn ($requete) => $requete->where('id_client', $client->id_client))
                 ->count(),
-            'notifications' => Notification::where('id_client', $client->id_client)->where('lue', false)->count(),
             'favoris' => Favori::where('id_client', $client->id_client)->count(),
         ];
 
