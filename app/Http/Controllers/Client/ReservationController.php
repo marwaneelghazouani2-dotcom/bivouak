@@ -62,6 +62,10 @@ class ReservationController extends Controller
             return $this->erreur422('avec_livraison', 'Livraison non proposée pour cet objet.');
         }
 
+        if ($message = $this->dureeRefusee($annonce, $data)) {
+            return $this->erreur422('date_fin', $message);
+        }
+
         return response()->json(['ok' => true] + $this->detail(
             $annonce, $data['date_debut'], $data['date_fin'], $livraison
         ));
@@ -77,6 +81,11 @@ class ReservationController extends Controller
         // RG3 : les annonces d'un partenaire bloqué sont masquées, on ne peut donc pas les réserver
         if ($this->partenaireBloque($annonce)) {
             return $this->erreur422('id_annonce', "Cette annonce n'est plus disponible.");
+        }
+
+        // Durée de location selon le matériel : minimum et maximum fixés pour la catégorie
+        if ($message = $this->dureeRefusee($annonce, $data)) {
+            return $this->erreur422('date_fin', $message);
         }
 
         $detail = $this->detail($annonce, $data['date_debut'], $data['date_fin'], $livraison);
@@ -139,6 +148,14 @@ class ReservationController extends Controller
 
         return response()->json(['ok' => true, 'statut' => Reservation::STATUT_ANNULEE]);
     }
+    /** Message si le nombre de jours ne respecte pas la durée de la catégorie de l'annonce, sinon null */
+    private function dureeRefusee(Annonce $annonce, array $data): ?string
+    {
+        $jours = (int) Carbon::parse($data['date_debut'])->diffInDays(Carbon::parse($data['date_fin']), true) + 1;
+
+        return $annonce->categorie?->erreurDuree($jours);
+    }
+
     /** Règles de validation communes au calcul et à l'enregistrement */
     private function valider(Request $request): array
     {

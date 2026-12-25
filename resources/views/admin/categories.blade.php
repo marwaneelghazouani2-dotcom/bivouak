@@ -38,6 +38,12 @@
                     <label for="categorie-description">Description</label>
                     <textarea id="categorie-description" name="description" rows="5"></textarea>
 
+                    <label for="categorie-duree-min">Durée de location minimale (jours)</label>
+                    <input id="categorie-duree-min" name="duree_min" type="number" min="1" max="365" placeholder="Pas de minimum">
+
+                    <label for="categorie-duree-max">Durée de location maximale (jours)</label>
+                    <input id="categorie-duree-max" name="duree_max" type="number" min="1" max="365" placeholder="Pas de maximum">
+
                     <div class="categorie-formulaire__actions">
                         <button class="btn" type="submit" id="categorie-enregistrer">Enregistrer</button>
                         <button class="btn btn-secondaire" type="button" id="categorie-annuler">Annuler</button>
@@ -47,12 +53,14 @@
 
             <div class="categorie-liste" id="liste-categories" aria-label="Catégories enregistrées">
                 @forelse ($categories as $categorie)
-                    <article class="categorie-ligne" data-id="{{ $categorie->id_categorie }}">
+                    <article class="categorie-ligne" data-id="{{ $categorie->id_categorie }}"
+                             data-duree-min="{{ $categorie->duree_min }}" data-duree-max="{{ $categorie->duree_max }}">
                         <div class="categorie-ligne__contenu">
                             <h2 class="categorie-libelle">{{ $categorie->libelle }}</h2>
                             @if ($categorie->description)
                                 <p class="categorie-description">{{ $categorie->description }}</p>
                             @endif
+                            <p class="categorie-duree">Durée de location : {{ $categorie->libelleDuree() ?? 'libre' }}</p>
                         </div>
                         <div class="categorie-actions">
                             <button class="btn btn-secondaire bouton-modifier" type="button" data-id="{{ $categorie->id_categorie }}">Modifier</button>

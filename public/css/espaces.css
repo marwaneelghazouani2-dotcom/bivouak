@@ -560,3 +560,6 @@ html[data-theme="sombre"] .reservation-avis-partenaire li { background: var(--su
   .profil-formulaire__actions { align-items: stretch; flex-direction: column; }
   .profil-formulaire__actions .btn { width: 100%; }
 }
+
+/* Durée de location de la catégorie (min / max en jours) — ajout : Marouane */
+.categorie-duree { margin: 6px 0 0; font-size: .92rem; font-weight: 600; color: var(--vert, #1F4D3A); }

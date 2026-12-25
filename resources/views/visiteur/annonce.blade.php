@@ -99,6 +99,12 @@
                             <dt>Catégorie</dt>
                             <dd>{{ $categorie?->libelle ?? 'Autre catégorie' }}</dd>
                         </div>
+                        @if ($categorie?->libelleDuree())
+                            <div>
+                                <dt>Durée de location</dt>
+                                <dd>{{ $categorie->libelleDuree() }}</dd>
+                            </div>
+                        @endif
                     </dl>
                 </section>
 
@@ -143,6 +149,9 @@
 
             <aside class="fiche-resa" aria-label="Réserver">
                 <p class="fiche-prix"><strong>{{ number_format($annonce->prix_jour, 2, ',', ' ') }} MAD</strong> / jour</p>
+                @if ($categorie?->libelleDuree())
+                    <p class="fiche-aide">Durée de location : {{ mb_strtolower($categorie->libelleDuree()) }}</p>
+                @endif
 
                 @if ($estClient)
                     <form id="form-fiche-resa" class="fiche-resa__form"

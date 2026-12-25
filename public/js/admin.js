@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const idInput = document.querySelector('#categorie-id');
   const libelleInput = document.querySelector('#categorie-libelle');
   const descriptionInput = document.querySelector('#categorie-description');
+  const dureeMinInput = document.querySelector('#categorie-duree-min');
+  const dureeMaxInput = document.querySelector('#categorie-duree-max');
   const erreur = document.querySelector('#categorie-erreur');
   const enregistrer = document.querySelector('#categorie-enregistrer');
 
@@ -28,6 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
       idInput.value = '';
       libelleInput.value = '';
       descriptionInput.value = '';
+      dureeMinInput.value = '';
+      dureeMaxInput.value = '';
       formulaire.hidden = false;
       libelleInput.focus();
     }
@@ -51,6 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
         idInput.value = bouton.dataset.id;
         libelleInput.value = ligne.querySelector('.categorie-libelle').textContent.trim();
         descriptionInput.value = ligne.querySelector('.categorie-description')?.textContent.trim() || '';
+        dureeMinInput.value = ligne.dataset.dureeMin || '';
+        dureeMaxInput.value = ligne.dataset.dureeMax || '';
         formulaire.hidden = false;
         libelleInput.focus();
         return;
@@ -77,7 +83,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const chemin = id ? `api/admin/categories/${encodeURIComponent(id)}` : 'api/admin/categories';
       const body = {
         libelle: libelleInput.value,
-        description: descriptionInput.value
+        description: descriptionInput.value,
+        duree_min: dureeMinInput.value === '' ? null : Number(dureeMinInput.value),
+        duree_max: dureeMaxInput.value === '' ? null : Number(dureeMaxInput.value)
       };
 
       api('POST', chemin, body)
