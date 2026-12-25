@@ -234,7 +234,35 @@ class DemonstrationSeeder extends Seeder
                 'Autre', 'Je souhaite préciser que le matériel a été rendu à l\'heure prévue.');
         }
 
-        $this->command->info('Compléments vérifiés : factures, signalements et locations à évaluer.');
+        // 6. Options Premium actives : vitrine de l'accueil et compteur « Premium actives » de l'administrateur
+        if ($annonceRechaud = $annoncesProf->first()) {
+            $this->premiumSiAbsent($annonceRechaud->id_annonce, 30);
+        }
+        if ($annonceAutre = $autresAnnonces->get(2) ?? $autresAnnonces->last()) {
+            $this->premiumSiAbsent($annonceAutre->id_annonce, 15);
+        }
+
+        $this->command->info('Compléments vérifiés : factures, signalements, locations à évaluer et Premium.');
+    }
+
+    /** Option Premium qui commence aujourd'hui, créée seulement si l'annonce n'en a pas déjà une en cours. */
+    private function premiumSiAbsent(int $idAnnonce, int $dureeJours): void
+    {
+        $aujourdhui = now()->toDateString();
+        $dejaActive = DB::table('OPTION_PREMIUM')
+            ->where('id_annonce', $idAnnonce)
+            ->where('date_debut', '<=', $aujourdhui)
+            ->where('date_fin', '>=', $aujourdhui)
+            ->exists();
+
+        if (! $dejaActive) {
+            $this->essayer('Premium', fn () => DB::table('OPTION_PREMIUM')->insert([
+                'id_annonce'  => $idAnnonce,
+                'duree_jours' => $dureeJours,
+                'date_debut'  => $aujourdhui,
+                'date_fin'    => now()->addDays($dureeJours)->toDateString(),
+            ]));
+        }
     }
 
     /** Location terminée dans le passé, créée seulement si elle n'existe pas déjà. */
